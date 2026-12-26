@@ -18,6 +18,27 @@
  ],
  "works": [
   {
+   "id": "camera-game",
+   "category": "games",
+   "chinese_page": false,
+   "en": {
+    "title": "Camera Arcade",
+    "text": "Seven games played with your hands, face or whole body. Needs a camera. In Cantonese."
+   },
+   "zh": {
+    "title": "鏡頭遊戲機",
+    "text": "用手、臉或整個身體來玩的七個遊戲，需要鏡頭。粵語。"
+   },
+   "versions": [
+    {
+     "v": "1.0",
+     "date": "2026-12-26",
+     "en": "First version, with seven games.",
+     "zh": "首個版本，共七個遊戲。"
+    }
+   ]
+  },
+  {
    "id": "sneeze-clock",
    "category": "clocks",
    "chinese_page": true,
