@@ -99,7 +99,7 @@ def shell(L, title, page, body):
 </style>
 </head>
 <body>
-<header class="wrap top"><a class="brand" href="index.html" aria-label="{u["home"]}"><img src="{'' if L == "en" else "../"}assets/ladder.svg" alt="" width="17" height="66"></a><a class="lang-top" href="{alt}" lang="{u['olang']}">{u['other']}</a><nav>{links}<a class="lang-nav" href="{alt}" lang="{u['olang']}">{u['other']}</a></nav></header>
+<header class="wrap top"><a class="brand" href="index.html" aria-label="{u["home"]}"><img src="{'' if L == "en" else "../"}assets/ladder.svg" alt="" width="38" height="66"></a><a class="lang-top" href="{alt}" lang="{u['olang']}">{u['other']}</a><nav>{links}<a class="lang-nav" href="{alt}" lang="{u['olang']}">{u['other']}</a></nav></header>
 {body}
 <footer></footer>
 </body>
