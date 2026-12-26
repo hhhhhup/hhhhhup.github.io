@@ -4,7 +4,7 @@ Clocks, games and other small things. Everything here is a static web page, with
 
 | Work | Folder |
 |---|---|
-| Cat Company, a 3D cat that lives in the browser (in Cantonese for now) | `cat-company/` |
+| Cat Company, a 3D cat that lives in the browser (in written Chinese or Cantonese) | `cat-company/` |
 | Rain Window, a clock with no hands or digits | `rain-window/` |
 | Bubble Clock, a day as 1440 soap bubbles | `soap-clock/` |
 | Snowball Duel, a phone camera game | `snowball-duel/` |

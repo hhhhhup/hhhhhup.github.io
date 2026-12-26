@@ -28,7 +28,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--must);outline-o
 #load i{display:block;width:220px;height:6px;margin:6px auto 0;border-radius:6px;background:rgba(246,239,225,.22);overflow:hidden}
 #load b{display:block;height:100%;width:8%;background:var(--must);transition:width .3s}
 </style>
-<div id="load"><h1>陪你貓貓</h1><p id="ltx">貓貓行緊過嚟……</p><i><b id="lbar"></b></i></div>
+<div id="load"><h1>陪你貓貓</h1><p id="ltx">貓貓正在走過來……</p><i><b id="lbar"></b></i></div>
 
 <style>
 #who{position:fixed;left:18px;top:14px;max-width:min(400px,calc(100vw - 210px));color:#fff;text-shadow:0 1px 3px rgba(10,20,22,.75),0 0 18px rgba(10,20,22,.45);pointer-events:none}
@@ -132,8 +132,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--must);outline-o
 #dres{margin:4px 0 0;font-size:15px}
 @media(max-width:640px){.dr{left:8px;right:8px;top:auto;bottom:8px;width:auto;height:58%}@keyframes in{from{transform:translateY(40px)}}}
 </style>
-<aside class="dr" id="dCat" hidden aria-label="揀貓"><header><h2 id="dT">揀隻貓返屋企</h2><span id="ver" style="margin:0 auto 0 10px;font-size:13px;opacity:.65">版本 18</span><button class="x" id="xCat" aria-label="閂">×</button></header><div class="bd">
+<aside class="dr" id="dCat" hidden aria-label="揀貓"><header><h2 id="dT">揀隻貓返屋企</h2><span id="ver" style="margin:0 auto 0 10px;font-size:13px;opacity:.65">版本 19</span><button class="x" id="xCat" aria-label="閂">×</button></header><div class="bd">
 <h3><label for="fnm">佢叫咩名？</label></h3><input id="fnm" maxlength="12" autocomplete="off" spellcheck="false">
+<h3>文字</h3><div class="gr" id="gLang" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button class="ch" data-lang="std" aria-pressed="true">書面語</button><button class="ch" data-lang="yue" aria-pressed="false">粵語</button></div>
 <h3>年紀</h3><div class="gr" id="gAge" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
 <h3>品種</h3><div class="gr" id="gBr"></div><p class="nt" id="nBr"></p>
 <h3>毛色</h3><div class="gr" id="gCo" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
@@ -153,6 +154,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--must);outline-o
 <script src="habits.js"></script>
 <script src="play.js"></script>
 <script src="mood.js"></script>
-<script src="app.js"></script>
+<script src="text-r19.js"></script>
+<script src="app-r19.js"></script>
 </body>
 </html>

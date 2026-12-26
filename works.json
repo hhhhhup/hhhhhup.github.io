@@ -181,6 +181,12 @@
    },
    "versions": [
     {
+     "v": "1.1",
+     "date": "2026-12-26",
+     "en": "Text now in standard written Chinese by default, with Cantonese as an option.",
+     "zh": "文字預設為書面語，可選粵語。"
+    },
+    {
      "v": "1.0",
      "date": "2026-12-25",
      "en": "First version.",
