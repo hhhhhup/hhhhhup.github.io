@@ -152,13 +152,19 @@
    "chinese_page": false,
    "en": {
     "title": "Micron Voyage",
-    "text": "Steer a tiny submarine through the body. In Cantonese."
+    "text": "Steer a tiny submarine through the body. In written Chinese or Cantonese."
    },
    "zh": {
     "title": "微米號人體大冒險",
-    "text": "駕駛小潛艇遊遍人體，粵語。"
+    "text": "駕駛小潛艇遊遍人體，書面語或粵語。"
    },
    "versions": [
+    {
+     "v": "1.1",
+     "date": "2026-12-27",
+     "en": "Text now in standard written Chinese by default, with Cantonese as an option.",
+     "zh": "文字預設為書面語，可選粵語。"
+    },
     {
      "v": "1.0",
      "date": "2026-12-25",
