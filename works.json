@@ -18,6 +18,27 @@
  ],
  "works": [
   {
+   "id": "sneeze-clock",
+   "category": "clocks",
+   "chinese_page": true,
+   "en": {
+    "title": "Sneeze Clock",
+    "text": "Its eyes tell the time. It sneezes the hour. Five small games inside."
+   },
+   "zh": {
+    "title": "乞嗤鐘",
+    "text": "眼睛報時，整點打乞嗤，還有五個小遊戲。"
+   },
+   "versions": [
+    {
+     "v": "1.0",
+     "date": "2026-12-26",
+     "en": "First web version, with five games.",
+     "zh": "首個網頁版，附五個小遊戲。"
+    }
+   ]
+  },
+  {
    "id": "rain-window",
    "category": "clocks",
    "chinese_page": true,
