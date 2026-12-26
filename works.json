@@ -19,7 +19,7 @@
  "works": [
   {
    "id": "camera-game",
-   "category": "games",
+   "category": "experiments",
    "chinese_page": false,
    "en": {
     "title": "Camera Arcade",
