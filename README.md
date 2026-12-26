@@ -9,7 +9,7 @@ Clocks, games and other small things. Everything here is a static web page, with
 | Bubble Clock, a day as 1440 soap bubbles | `soap-clock/` |
 | Snowball Duel, a phone camera game | `snowball-duel/` |
 | Sneeze Clock, a pixel face that sneezes the hour, with five small games | `sneeze-clock/` |
-| Camera Arcade, eight camera games (in Cantonese for now) | its own repository, [camera-game](https://github.com/hhhhhup/camera-game) |
+| Camera Arcade, eight camera games | its own repository, [camera-game](https://github.com/hhhhhup/camera-game) |
 | Micron Voyage, a 3D trip through the body (in written Chinese or Cantonese) | `micron-voyage/` |
 
 A Chinese version of the site is in `zh/`, and of three works in their `zh.html`.
