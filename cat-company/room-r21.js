@@ -8,7 +8,7 @@ const grain = (g, w, h, n, a, col = '0,0,0') => { for (let i = 0; i < n; i++) { 
 // 貓身影：用十幾個球計地面陰影，又軟又貼地
 const SPH = { uSph: { value: Array.from({ length: 16 }, () => new T.Vector4(0, -99, 0, .1)) } };
 N.sph = SPH.uSph.value;
-const withCat = m => { m.onBeforeCompile = s => {
+const withCat = N.withCat = m => { m.onBeforeCompile = s => {
   Object.assign(s.uniforms, SPH, { uWinP: N.light.uWinP });
   s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWPc;').replace('#include <project_vertex>', '#include <project_vertex>\nvWPc=(modelMatrix*vec4(transformed,1.)).xyz;');
   s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
@@ -73,7 +73,7 @@ N.Room = class {
     { const s = add(new T.CylinderGeometry(.018, .018, 1.9, 5), std({ color: '#efe9de' }), [this.post.x + 1.35, 6.2, this.post.z + .5]); add(new T.SphereGeometry(.26, 16, 12), std({ color: '#b8402c', roughness: .9 }), [this.post.x + 1.35, 5.2, this.post.z + .5]); }
     // 紙箱
     const card = canvas(256, 256, (g, w, h) => { g.fillStyle = '#b68a56'; g.fillRect(0, 0, w, h); for (let x = 0; x < w; x += 6) { g.fillStyle = `rgba(80,50,20,${rnd() * .08})`; g.fillRect(x, 0, 3, h); } grain(g, w, h, 1500, .12); });
-    const cm = std({ map: card, roughness: .95, side: T.DoubleSide }); this.box = { x: -1.4, y: .1, z: -11.4, s: 5.2, h: 1.9, a: .1 }; const bg = new T.Group(); bg.position.set(this.box.x, 0, this.box.z); bg.rotation.y = this.box.a; S.add(bg); const bx = (w, h, d, p, r) => { const m = new T.Mesh(box(w, h, d), cm); m.position.set(...p); if (r) m.rotation.set(...r); m.castShadow = m.receiveShadow = true; bg.add(m); }; const s = this.box.s, h = this.box.h; bx(s, .08, s, [0, .05, 0]); for (const k of [1, -1]) { bx(s, h, .08, [0, h / 2, k * s / 2]); bx(.08, h, s, [k * s / 2, h / 2, 0]); bx(s, 1.5, .06, [0, h - .05, k * (s / 2 + .72)], [k * -1.35 + Math.PI / 2 * 0, 0, 0]); bx(.06, 1.7, s, [k * (s / 2 + .75), h - .22, 0], [0, 0, k * 1.2]); }
+    const cm = std({ map: card, roughness: .95, side: T.DoubleSide }); this.box = { x: -1.4, y: .1, z: -11.4, s: 5.2, h: 1.9, a: .1 }; const bg = new T.Group(); bg.position.set(this.box.x, 0, this.box.z); bg.rotation.y = this.box.a; S.add(bg); this.boxG = bg; const bx = (w, h, d, p, r) => { const m = new T.Mesh(box(w, h, d), cm); m.position.set(...p); if (r) m.rotation.set(...r); m.castShadow = m.receiveShadow = true; bg.add(m); }; const s = this.box.s, h = this.box.h; bx(s, .08, s, [0, .05, 0]); for (const k of [1, -1]) { bx(s, h, .08, [0, h / 2, k * s / 2]); bx(.08, h, s, [k * s / 2, h / 2, 0]); bx(s, 1.5, .06, [0, h - .05, k * (s / 2 + .72)], [k * -1.35 + Math.PI / 2 * 0, 0, 0]); bx(.06, 1.7, s, [k * (s / 2 + .75), h - .22, 0], [0, 0, k * 1.2]); }
     // 矮櫃、書、植物、畫
     const oak = std({ color: '#8d5f38', roughness: .55 }); add(rbox(12, 5.2, 3.6, .12), oak, [16, .5, BZ + 2.1]); for (let i = 0; i < 3; i++) add(box(3.7, 4.3, .1), std({ color: '#9c6b41', roughness: .5 }), [12.2 + i * 3.8, 3.1, BZ + 3.98]);
     let bxX = 11.4; for (const [w2, h2, c] of [[.5, 2.4, '#33535c'], [.7, 2.1, '#c9942f'], [.45, 2.6, '#e9e1d2'], [.6, 2.2, '#a8452f'], [.5, 2.5, '#4c5a4a'], [.75, 2.0, '#e0d5c0']]) { add(box(w2, h2, 1.7), std({ color: c, roughness: .8 }), [bxX + w2 / 2, 5.75 + h2 / 2, BZ + 2.1]); bxX += w2 + .04; }

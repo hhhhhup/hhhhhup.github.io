@@ -17,8 +17,42 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--must);outline-o
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style>
+#cam,#arStart,#arAim,#arTune,#picI{display:none}
+html.arm{background:#5d757b}
+.arm #cam{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;background:linear-gradient(#6d878d,#8fa3a2 58%,#a58d6c 58%,#8d7453)}
+.arm #v{background:transparent}
+.arm #bar>*{display:none}
+.arm #bar #t-call,.arm #bar #t-blink,.arm #bar #t-shot,.arm #bar #t-move,.arm #bar #t-tune{display:grid}
+.arm #top #bTime,.arm #top #bDesk,.arm #need{display:none!important}
+.arm body:not(.ar) #bar,.arm body:not(.ar) #top #bPic,.arm .araim #bar,.arm .araim #who,.arm .araim #top>:not(#bAR){display:none}
+.arm #arStart{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(420px,calc(100vw - 28px));background:var(--pap);color:var(--ink);border-radius:22px;padding:20px;box-shadow:0 12px 40px rgba(10,20,22,.35);display:grid;gap:12px;z-index:4}
+.arm #arStart[hidden],.arm #arNo[hidden],.arm #arTune[hidden]{display:none}
+.arm #arStart h2{font:700 27px/1.2 var(--hand);margin:0}
+.arm #arStart p{margin:0;font-size:15px}
+.arm #arErr{color:#a3301d;font-weight:500}
+.arm #arErr:empty{display:none}
+.arm .arb{min-height:50px;border-radius:14px;background:#b23a26;color:#fff;font-size:17px;font-weight:700;padding:0 26px}
+.arm .arb:disabled{opacity:.45}
+.arm .arb.l{background:var(--pap2);color:var(--ink);font-weight:500}
+.arm #arAim{display:none;position:fixed;left:0;right:0;bottom:max(30px,env(safe-area-inset-bottom,0px));justify-items:center;gap:14px;pointer-events:none;z-index:4}
+.arm .araim #arAim{display:grid}
+.arm #arAim p{margin:0;background:rgba(30,50,56,.88);color:#fff;padding:8px 16px;border-radius:99px;font-size:15px}
+.arm #arAim button{pointer-events:auto}
+.arm #arTune{position:fixed;left:50%;bottom:108px;transform:translateX(-50%);width:min(380px,calc(100vw - 28px));background:var(--pap);border-radius:18px;padding:14px 16px;box-shadow:0 10px 30px rgba(10,20,22,.35);display:grid;gap:4px;z-index:4;font-size:15px}
+.arm #arTune label{display:flex;justify-content:space-between;font-weight:700}
+.arm #arTune small{font-size:13px;margin-bottom:8px}
+.arm #arTune input{width:100%;min-height:32px;accent-color:#33535c}
+.arm #arTx{min-height:44px;border-radius:12px;background:var(--pap2)}
+.arm #picC{display:none!important}
+.arm #picI{max-height:70vh;max-width:88vw;border-radius:6px;box-shadow:0 18px 60px rgba(0,0,0,.5);-webkit-touch-callout:default}
+.arm #cam,.arm #picI{display:block}
+</style>
+<script>try { if (sessionStorage.getItem('neko-ar') === '1') document.documentElement.classList.add('arm'); } catch (e) { }</script>
+<style>.arm .home{display:none}</style>
 </head>
 <body>
+<video id="cam" playsinline muted autoplay aria-hidden="true"></video>
 <canvas id="v" tabindex="0" aria-label="屋企同隻貓嘅 3D 畫面，撳住隻貓可以摸佢"></canvas>
 
 <style>
@@ -54,6 +88,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--must);outline-o
   <button class="ib" id="bCat" title="換貓" aria-label="換貓：揀品種、毛色、性格"><svg viewBox="0 0 24 24"><path d="M5 9.5V4l4 2.6a9.6 9.6 0 0 1 6 0L19 4v5.5c.7 1.1 1 2.2 1 3.4 0 4-3.6 7.1-8 7.1s-8-3.100-8-7.100c0-1.200.3-2.300 1-3.400Z"/><path d="M9 12v.6M15 12v.6M11 15.500l1 .8 1-.8"/></svg></button>
   <button class="ib" id="bLog" title="貓貓日記" aria-label="貓貓日記"><svg viewBox="0 0 24 24"><path d="M6 4h11a1.500 1.500 0 0 1 1.500 1.500V20H7.500A2.500 2.500 0 0 1 5 17.500V5a1 1 0 0 1 1-1ZM5 17.500A2.500 2.500 0 0 1 7.500 15h11M9 8.500h6"/></svg></button>
   <button class="ib" id="bPic" title="影相" aria-label="影張即影即有"><svg viewBox="0 0 24 24"><path d="M4 8h3.500L9 5.500h6L16.500 8H20a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.600"/></svg></button>
+  <button class="ib" id="bAR" title="AR：放隻貓喺你屋企" aria-label="AR：放隻貓喺你屋企"><svg viewBox="0 0 24 24"><path d="M4 8V5.500A1.500 1.500 0 0 1 5.500 4H8M16 4h2.500A1.500 1.500 0 0 1 20 5.500V8M20 16v2.500a1.500 1.500 0 0 1-1.500 1.500H16M8 20H5.500A1.500 1.500 0 0 1 4 18.500V16"/><path d="M8.500 11.300V8l2.200 1.500h2.600L15.500 8v3.300c.3.500.4 1 .4 1.600 0 1.900-1.700 3.300-3.900 3.300s-3.900-1.400-3.900-3.300c0-.6.100-1.100.4-1.600Z"/></svg></button>
   <claude-share hidden><button class="ib" title="分享" aria-label="分享"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 7.500 12 3.500l4 4M6 11.500H5V20h14v-8.500h-1"/></svg></button></claude-share>
   <button class="ib" id="bDesk" title="放隻貓上桌面" aria-label="放隻貓上電腦桌面" hidden><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12.500" rx="1.500"/><path d="M9 20h6M12 16.500V20M9.500 12.500V9l1.500 1h2l1.500-1v3.500"/></svg></button>
   <button class="ib" id="bTime" title="時間" aria-label="轉換日夜"></button>
@@ -67,6 +102,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--must);outline-o
 .tb{flex:none;width:66px;min-height:62px;border-radius:16px;display:grid;justify-items:center;align-content:center;gap:3px;font-size:13px;font-weight:500;line-height:1.2;transition:background .15s}
 .tb:hover{background:var(--pap2)}
 .tb:active{background:#dccfb4}
+.tb.due{position:relative}.tb.due::after{content:attr(data-n);position:absolute;top:4px;right:9px;min-width:18px;height:18px;border-radius:9px;background:#b3372a;color:#fff;font-size:12px;line-height:18px;text-align:center}
 .tb[aria-pressed=true]{background:#33535c;color:#fff}
 #bar hr{flex:none;width:2px;height:40px;align-self:center;margin:0 5px;border:0;background:var(--pap2);border-radius:2px}
 #tip{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);background:rgba(30,50,56,.88);color:#fff;font-size:15px;padding:7px 15px;border-radius:99px;opacity:0;transition:opacity .35s;pointer-events:none;text-align:center;max-width:calc(100vw - 32px)}
@@ -97,7 +133,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--must);outline-o
 .desk #who,.desk #top,.desk #bar,.desk #tip{display:none}
 </style>
 <div id="fl"></div>
-<div id="pic" hidden><canvas id="picC" width="900" height="1080"></canvas><div><button class="alt" id="picX">返去</button><button class="go" id="picS">儲存相片</button></div></div>
+<section id="arStart" hidden><h2>放隻貓喺你屋企</h2><p>打開鏡頭，影住地下或者枱面，隻貓就會坐喺度。鏡頭畫面淨係喺你部機用，唔會上載。</p><p id="arErr" role="alert"></p><button class="arb" id="arGo">打開鏡頭</button><button class="arb l" id="arNo" hidden>唔用鏡頭試住先</button></section>
+<div id="arAim"><p id="arMsg" role="status"></p><button class="arb" id="arPut">放喺度</button></div>
+<section id="arTune" hidden><label for="arFov"><span>鏡頭視角</span><span id="arFovV"></span></label><input id="arFov" type="range" min="45" max="85" step="1"><small>轉手機時隻貓跟得太多或者太少，就調呢個</small><label for="arLag"><span>畫面延遲</span><span id="arLagV"></span></label><input id="arLag" type="range" min="0" max="200" step="10"><small>轉得快時隻貓搶先郁，就調高</small><button id="arTx">關</button></section>
+<div id="pic" hidden><canvas id="picC" width="900" height="1080"></canvas><img id="picI" alt="合照"><div><button class="alt" id="picX">返去</button><button class="go" id="picS">儲存相片</button></div></div>
 <div id="bub"><b id="bubN"></b><span id="bubS"></span><button id="bubM" aria-label="選單">⋯</button></div>
 <div id="menu" hidden></div>
 <svg id="scr" hidden viewBox="0 0 60 60" style="position:fixed;width:64px;height:64px;pointer-events:none;z-index:5"><path d="M14 8c4 14 5 26 3 42M29 5c4 16 5 30 3 48M44 8c4 14 5 26 3 42" fill="none" stroke="#c2331d" stroke-width="3" stroke-linecap="round"/></svg>
@@ -132,7 +171,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--must);outline-o
 #dres{margin:4px 0 0;font-size:15px}
 @media(max-width:640px){.dr{left:8px;right:8px;top:auto;bottom:8px;width:auto;height:58%}@keyframes in{from{transform:translateY(40px)}}}
 </style>
-<aside class="dr" id="dCat" hidden aria-label="揀貓"><header><h2 id="dT">揀隻貓返屋企</h2><span id="ver" style="margin:0 auto 0 10px;font-size:13px;opacity:.65">版本 20</span><button class="x" id="xCat" aria-label="閂">×</button></header><div class="bd">
+<aside class="dr" id="dCat" hidden aria-label="揀貓"><header><h2 id="dT">揀隻貓返屋企</h2><span id="ver" style="margin:0 auto 0 10px;font-size:13px;opacity:.65">版本 21</span><button class="x" id="xCat" aria-label="閂">×</button></header><div class="bd">
 <h3><label for="fnm">佢叫咩名？</label></h3><input id="fnm" maxlength="12" autocomplete="off" spellcheck="false">
 <h3>文字</h3><div class="gr" id="gLang" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button class="ch" data-lang="std" aria-pressed="true">書面語</button><button class="ch" data-lang="yue" aria-pressed="false">粵語</button></div>
 <h3>年紀</h3><div class="gr" id="gAge" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
@@ -147,14 +186,15 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--must);outline-o
 <script src="sculpt-r18.js"></script>
 <script src="coat.js"></script>
 <script src="catmesh-r20.js"></script>
-<script src="rig.js"></script>
-<script src="room.js"></script>
-<script src="sound.js"></script>
-<script src="brain.js"></script>
-<script src="habits.js"></script>
+<script src="rig-r21.js"></script>
+<script src="room-r21.js"></script>
+<script src="sound-r21.js"></script>
+<script src="brain-r21.js"></script>
+<script src="habits-r21.js"></script>
 <script src="play.js"></script>
-<script src="mood.js"></script>
-<script src="text-r19.js"></script>
-<script src="app-r19.js"></script>
+<script src="mood-r21.js"></script>
+<script src="toilet-r21.js"></script>
+<script src="text-r21.js"></script>
+<script src="app-r21.js"></script>
 </body>
 </html>

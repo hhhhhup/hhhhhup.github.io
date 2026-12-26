@@ -285,7 +285,7 @@ N.Rig = class {
     for (const k of ['FL', 'FR', 'HL', 'HR']) {
       const i0 = IDX[k], ft = this.feet[k], fore = k[0] === 'F', s = k[1], base = V(p[i0], p[i0 + 1], p[i0 + 2]); let lift = 0, pit = 0;
       if (loco > .01 && !lie) { if (!fore) base.z += .05 * stk * loco; if (acc < 0) base.z -= acc * (fore ? .34 : .28); base.x *= lerp(1, track, loco); const a = (fore ? bend * .62 : -bend * .5) * loco, c = Math.cos(a), n2 = Math.sin(a); base.set(base.x * c + base.z * n2, base.y, base.z * c - base.x * n2); } if (!fore || hi > .5) base.x += ws * .02;
-      const homeW = base.clone().applyMatrix4(world); if (!this.feetInit) { ft.w.copy(homeW); ft.sw = false; ft.st = null; ft.s = { x: [homeW.x, homeW.y, homeW.z], v: [0, 0, 0] }; ft.ow = S1(); ft.pt = S1(); ft.pole = null; } let carry = false;
+      const homeW = base.clone().applyMatrix4(world); const gy = this.gnd && !this.air ? this.gnd(homeW.x, homeW.z) : null; if (gy !== null) homeW.y += clamp(gy - this.floor, -.9, .9); if (!this.feetInit) { ft.w.copy(homeW); ft.sw = false; ft.st = null; ft.s = { x: [homeW.x, homeW.y, homeW.z], v: [0, 0, 0] }; ft.ow = S1(); ft.pt = S1(); ft.pole = null; } let carry = false;
       if (this.air) { ft.st = null; ft.sw = false; if (!fore && this.airU < .24 && homeW.distanceTo(ft.w) < 3.2 * B.size) { /* 後腳仲撐住地，成個身拉長 */ } else { carry = true; ft.w.copy(homeW); } }
       else if (this.moving && this.stage !== 'eat') { ft.st = null;
         const ofs = lerp(lerp(off[k], trot[k], tr), offR[k], run), u = (this.phase + 1 - ofs) % 1;
@@ -300,7 +300,7 @@ N.Rig = class {
       }
       // 最後一重：腳掌有自己嘅重量，喺世界座標跟住目標走，永遠唔會跳格
       if (carry && this.lastRoot) { ft.s.x[0] += this.pos.x - this.lastRoot[0]; ft.s.x[1] += this.pos.y + this.floor - this.lastRoot[1]; ft.s.x[2] += this.pos.z - this.lastRoot[2]; }
-      { const fw = 44 + run * 34, o0 = ft.s.x.slice(); spr(ft.s, 0, ft.w.x, fw, 1, dt); spr(ft.s, 1, ft.w.y + lift * B.size, fw, 1, dt); spr(ft.s, 2, ft.w.z, fw, 1, dt); { const q = ft.s.x, dl = Math.hypot(q[0] - o0[0], q[1] - o0[1], q[2] - o0[2]), mx = (20 + 2.5 * Math.abs(this.speed)) * B.size * dt; if (dl > mx) { const e = mx / dl; for (let c = 0; c < 3; c++) { q[c] = o0[c] + (q[c] - o0[c]) * e; ft.s.v[c] *= e; } } } pit = sp(ft.pt, pit, 34 + run * 20, 1, dt); }
+      { const fw = 44 + run * 34, o0 = ft.s.x.slice(); spr(ft.s, 0, ft.w.x, fw, 1, dt); spr(ft.s, 1, Math.max(ft.w.y + lift * B.size, this.rimOver && !this.air ? this.rimOver(ft.s.x[0], ft.s.x[2]) : -9), fw, 1, dt); spr(ft.s, 2, ft.w.z, fw, 1, dt); { const q = ft.s.x, dl = Math.hypot(q[0] - o0[0], q[1] - o0[1], q[2] - o0[2]), mx = (20 + 2.5 * Math.abs(this.speed)) * B.size * dt; if (dl > mx) { const e = mx / dl; for (let c = 0; c < 3; c++) { q[c] = o0[c] + (q[c] - o0[c]) * e; ft.s.v[c] *= e; } } } pit = sp(ft.pt, pit, 34 + run * 20, 1, dt); }
       const loc = V(...ft.s.x).applyMatrix4(invW); if (KN > .01 && fore) { const c = Math.sin(t * 4.6 + (s === 'L' ? 0 : Math.PI)), kn = Math.max(0, c); loc.y += kn * .17 * KN; loc.z += c * .05 * KN; pit += kn * .75 * KN; }
       const ov = this.over && this.over[k], ow = clamp(sp(ft.ow, ov ? ov.w : 0, 30, 1, dt), 0, 1); if (!ov) ft.ovo = null; else { if (ft.ovo !== ov) { ft.ovo = ov; ft.ob = ft.op.clone(); ft.ot = ow > .03 ? 0 : 1; } if (ov.p.lengthSq() > 1e-8) { ft.ot = Math.min(1, ft.ot + dt * 9); ft.op.copy(ft.ob).lerp(ov.p, sstep(0, 1, ft.ot)); } ft.oq += ((ov.pit || 0) - ft.oq) * (1 - Math.exp(-dt * 30)); } if (ow > .002) { loc.lerp(ft.op, ow); pit = lerp(pit, ft.oq, ow); }
       if (fore) {

@@ -193,6 +193,12 @@
    },
    "versions": [
     {
+     "v": "1.2",
+     "date": "2026-12-27",
+     "en": "A litter tray, with digging, covering and scooping. An AR button puts the cat in your room through the phone camera. The cat now jumps or climbs into its bed.",
+     "zh": "加入貓砂盆：挖洞、埋砂、鏟砂。新增 AR，用手機鏡頭把貓放在家中。貓會跳進或爬進貓窩。"
+    },
+    {
      "v": "1.1",
      "date": "2026-12-26",
      "en": "Text now in standard written Chinese by default, with Cantonese as an option.",
