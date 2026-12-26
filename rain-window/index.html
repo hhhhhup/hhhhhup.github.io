@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rain Window</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@300;400;500&display=swap">
+<style>
+:root{color-scheme:dark;--wood:#1a1816;--wood2:#2c2926;--wall:#161412;--ink:#ece7da;--soft:#b5aea2;--lamp:#ffc56e}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--wall);color:var(--ink);font:16px/1.5 "Noto Sans",system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;position:relative}
+button{font:inherit;color:inherit;background:none;border:0;min-width:44px;height:44px;border-radius:10px;cursor:pointer;display:inline-grid;place-items:center;padding:0 10px}
+button:hover{background:#ffffff14}
+:focus-visible{outline:2px solid var(--lamp);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#win{flex:1;min-height:0;position:relative}
+#glass{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;opacity:0;transition:opacity 1.1s}
+#glass.on{opacity:1}
+#fail{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center}
+</style>
+<main id="win">
+  <canvas id="glass" role="img" aria-label="Rain Window"></canvas>
+  <p id="fail" hidden>This browser does not support WebGL 2, so the window cannot be drawn. Please try a recent Safari or Chrome.</p>
+
+  <style>
+  #sheet{position:absolute;left:0;right:0;bottom:0;max-width:560px;margin:auto;max-height:100%;overflow-y:auto;background:var(--wood);border-radius:16px 16px 0 0;padding:14px 18px 10px}
+  #sheet header{display:flex;align-items:center;justify-content:space-between}
+  #sheet h2{font-size:19px;font-weight:500;letter-spacing:.06em;margin:0;line-height:1.2}
+  #sheet dl{margin:0 0 4px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:3px 14px;align-items:baseline}
+  #sheet dl div{display:contents}
+  #sheet dt{font-weight:500}
+  #sheet dd{margin:0;color:var(--soft);font-size:15px}
+  #sheet dd+dd{color:var(--lamp);font-size:16px;text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
+  #sheet label{display:flex;justify-content:space-between;font-weight:500}
+  #sheet output{color:var(--lamp);font-variant-numeric:tabular-nums}
+  input[type=range]{width:100%;height:38px;margin:0;background:none;-webkit-appearance:none;appearance:none;cursor:pointer}
+  input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#141b38,#141b38 22%,#c97a5c 26%,#9cc0cf 34%,#b7d4dc 50%,#a9c0c4 68%,#e08a4e 74%,#141b38 79%)}
+  input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#141b38,#141b38 22%,#c97a5c 26%,#9cc0cf 34%,#b7d4dc 50%,#a9c0c4 68%,#e08a4e 74%,#141b38 79%)}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:var(--ink);border:0}
+  input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--ink);border:0}
+  #vol{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
+  #loud::-webkit-slider-runnable-track{background:#4a4540}
+  #loud::-moz-range-track{background:#4a4540}
+  #acts{display:flex;gap:10px}
+  #acts button{flex:1;background:var(--wood2)}
+  #acts button:disabled{opacity:.45;cursor:default}
+  </style>
+  <section id="sheet" aria-label="How to read the time" hidden>
+    <header><h2>How to read the time</h2><button id="close" aria-label="Close"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4l12 12M16 4L4 16"/></svg></button></header>
+    <dl>
+      <div><dt>Lamps</dt><dd>Count the lit ones for the hour</dd><dd id="rH"></dd></div>
+      <div><dt>Fog</dt><dd>Clears from left to right, fifteen minutes per pane</dd><dd id="rM"></dd></div>
+      <div><dt>Drop</dt><dd>Slides from top to bottom in one minute</dd><dd id="rS"></dd></div>
+      <div><dt>Sky</dt><dd>Follows the real sunrise and sunset</dd><dd id="rP"></dd></div>
+      <div><dt>Rain</dt><dd>Gathers faster as the next hour nears</dd><dd id="rR"></dd></div>
+    </dl>
+    <div id="vol"><label for="loud">Rain volume</label><input id="loud" type="range" min="0" max="100" step="1" value="50"></div>
+    <label for="scrub"><span>Try another time</span><output id="when" for="scrub"></output></label>
+    <input id="scrub" type="range" min="0" max="1439" step="1" value="0">
+    <div id="acts"><button id="fast">A day in one minute</button><button id="live" disabled>Back to now</button></div>
+  </section>
+</main>
+
+<style>
+#sill{flex:none;display:grid;grid-template:"t b" auto "p p" auto/minmax(0,1fr) auto;align-items:center;gap:2px 32px;padding:8px 10px 14px 20px;background:var(--wall);position:relative}
+#sill h1{grid-area:t;font-size:21px;font-weight:500;letter-spacing:.02em;line-height:1.2;margin:0}
+#sill p{grid-area:p;margin:0;padding-right:10px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 12px;font-size:15px;font-weight:300;letter-spacing:0;line-height:1.55;color:#cfc8bb}
+#btns{grid-area:b;display:flex}
+#sill svg{display:block}
+#help{white-space:nowrap}
+@media(min-width:900px){#sill{grid-template:"t p b" auto/auto minmax(0,1fr) auto;padding:10px 14px 12px 24px;gap:40px}#sill p{display:flex;flex-wrap:wrap;gap:0 30px}}
+@media(max-height:480px) and (min-width:640px){#sill{grid-template:"t p b" auto/auto minmax(0,1fr) auto;padding:4px 10px 4px 20px;gap:24px}#sill h1{font-size:18px}#sill p{display:flex;flex-wrap:wrap;gap:0 16px;font-size:13px}}
+.fs #sill{transition:opacity .6s}
+.fs.idle #sill{opacity:0}
+@media(max-width:380px){#sill{padding-left:16px}#sill p{font-size:14px}#sill button{padding:0 6px}}
+</style>
+<footer id="sill">
+  <h1>Rain Window</h1>
+  <p><span>Count the lamps for the hour</span> <span>Watch the fog for the minute</span> <span>One drop runs for sixty seconds</span> <span>Heavier rain, a new hour is near</span></p>
+  <div id="btns">
+  <button id="help" aria-expanded="false" aria-controls="sheet">How to read</button>
+  <button id="snd" aria-pressed="false" aria-label="Rain sound"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z"/><path class="on" d="M15.500 9a4.200 4.200 0 010 6M18 6.500a8 8 0 010 11"/><path class="off" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button>
+  <button id="full" aria-label="Full screen" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+  </div>
+</footer>
+<style>
+#snd[aria-pressed=true] .off,#snd[aria-pressed=false] .on{display:none}
+#snd[aria-pressed=true]{color:var(--lamp)}
+</style>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const lerp = (a, b, k) => a + (b - a) * k, clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const hash = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+
+/* 五種比例的窗：玻璃位置、茶杯位置、各層光的亮度 */
+const WIN = [
+  {"id":"a","asp":0.584,"cols":4,"rows":2,"xl":[0.08121,0.27911,0.53555,0.73345],"pw":0.18534,"gv":[0.05911,0.27473,0.28207,0.8947],"mug":[0.79302,0.899],"sc":[0.3817,0.3677,0.1614,0.1655,0.1901,0.1687,0.6847],"un":[[0.00109,0.00069,0.00043],[0.00078,0.00052,0.00033],[8e-05,6e-05,4e-05],[0.00012,8e-05,5e-05],[0.00012,8e-05,5e-05],[8e-05,5e-05,3e-05],[0.03429,0.01931,0.01046]]},
+  {"id":"b","asp":0.8,"cols":3,"rows":3,"xl":[0.07965,0.27995,0.53066,0.73096],"pw":0.18939,"gv":[0.06859,0.27701,0.28574,0.88057],"mug":[0.79602,0.88747],"sc":[0.3581,0.3489,0.2129,0.2135,0.203,0.2084,0.8078],"un":[[0.00175,0.00129,0.00091],[0.0012,0.00095,0.00069],[0.00021,0.00017,0.00013],[0.00032,0.00026,0.0002],[0.00033,0.00027,0.0002],[0.00021,0.00017,0.00013],[0.01648,0.01125,0.0073]]},
+  {"id":"c","asp":1.1,"cols":3,"rows":3,"xl":[0.08212,0.28225,0.52749,0.72762],"pw":0.19026,"gv":[0.08272,0.28059,0.29144,0.86019],"mug":[0.80009,0.87164],"sc":[0.4151,0.3353,0.2643,0.2648,0.2809,0.2628,0.8856],"un":[[0.00171,0.00127,0.0009],[0.00119,0.00094,0.00068],[0.0003,0.00024,0.00019],[0.00051,0.00042,0.00032],[0.00051,0.00042,0.00032],[0.0003,0.00025,0.00019],[0.01642,0.01127,0.00733]]},
+  {"id":"d","asp":1.6,"cols":2,"rows":4,"xl":[0.08923,0.28673,0.52478,0.72228],"pw":0.18849,"gv":[0.10663,0.28795,0.30236,0.83009],"mug":[0.80665,0.85191],"sc":[0.4079,0.3333,0.302,0.3441,0.2881,0.3011,0.8733],"un":[[0.0016,0.0012,0.00085],[0.00119,0.00095,0.00069],[0.00042,0.00034,0.00027],[0.0008,0.00067,0.00052],[0.00079,0.00066,0.00051],[0.00042,0.00035,0.00027],[0.01674,0.01155,0.00752]]},
+  {"id":"e","asp":2.3,"cols":2,"rows":4,"xl":[0.09419,0.28954,0.52381,0.71916],"pw":0.18665,"gv":[0.13613,0.2912,0.31122,0.77475],"mug":[0.81045,0.80355],"sc":[0.3452,0.3416,0.2994,0.361,0.3287,0.3179,0.7516],"un":[[0.00112,0.00085,0.00061],[0.00098,0.00079,0.00058],[0.00037,0.00031,0.00024],[0.00076,0.00064,0.00049],[0.00076,0.00063,0.00049],[0.00037,0.00031,0.00024],[0.06849,0.06104,0.05327]]}
+];
+
+/* ---------- 時間 ---------- */
+let mode = 'live', pv = 0, pvEnd = 0;           // live | hold | fast
+const nowMs = () => mode === 'live' ? Date.now() : pv;
+
+/* 太陽高度：按時區估計所在地，算出真實日出日落 */
+const PLACE = {'Asia/Hong_Kong':[22.3,114.2],'Asia/Macau':[22.2,113.5],'Asia/Taipei':[25,121.5],'Asia/Tokyo':[35.7,139.7],'Asia/Seoul':[37.6,127],'Asia/Shanghai':[31.2,121.5],'Asia/Singapore':[1.3,103.8]};
+let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch {}
+function sun(d) {
+  const off = -d.getTimezoneOffset() / 60, [lat, lon] = PLACE[tz] || [30, off * 15];
+  const day = (d - new Date(d.getFullYear(), 0, 1)) / 864e5, B = 2 * Math.PI * (day - 81) / 364, R = Math.PI / 180;
+  const eot = 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B);
+  const h = d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600 - off + lon / 15 + eot / 60;
+  const dec = -23.44 * R * Math.cos(2 * Math.PI * (day + 10) / 365), ha = (h - 12) * 15 * R;
+  return Math.asin(Math.sin(lat * R) * Math.sin(dec) + Math.cos(lat * R) * Math.cos(dec) * Math.cos(ha)) / R;
+}
+
+/* 天色：太陽高度 → 天頂、中段、天邊；早上偏粉藍，黃昏偏橙紫 */
+const SKY = [
+  [-18, '#060a18', '#0d1630', '#27264a', '#060a18', '#0d1630', '#2a2444'],
+  [-10, '#0b1636', '#20336a', '#4d5a92', '#0d1233', '#2a2a62', '#7b4a78'],
+  [-4,  '#22407c', '#6c82b8', '#eaa9a4', '#23295f', '#76508c', '#ee7a52'],
+  [1,   '#4f7db4', '#a9b9d6', '#ffd0b0', '#41518f', '#b9748c', '#ff9a4a'],
+  [9,   '#5f9ac6', '#a5cbdd', '#fbe6c8', '#5f82ad', '#c3aca6', '#ffc678'],
+  [24,  '#5597c4', '#9cc8dc', '#e3efec', '#6d9cba', '#b4c4c4', '#f0dcb4'],
+  [60,  '#4a94c8', '#93c6de', '#e2f1f0', '#5a99c2', '#a4c8d4', '#e9ebdc']
+].map(r => r.map(c => typeof c === 'string' ? [1, 3, 5].map(i => (parseInt(c.slice(i, i + 2), 16) / 255) ** 2.2) : c));
+function sky(el, h) {
+  let i = 0; while (i < SKY.length - 2 && el > SKY[i + 1][0]) i++;
+  const k = clamp((el - SKY[i][0]) / (SKY[i + 1][0] - SKY[i][0]), 0, 1), pm = clamp((h - 11) / 2, 0, 1);
+  return [1, 2, 3].map(c => [0, 1, 2].map(j => lerp(lerp(SKY[i][c][j], SKY[i + 1][c][j], k), lerp(SKY[i][c + 3][j], SKY[i + 1][c + 3][j], k), pm)));
+}
+
+/* ---------- WebGL ---------- */
+const cv = $('glass');
+const gl = cv.getContext('webgl2', {antialias: false, alpha: false, powerPreference: 'low-power'});
+const okF = gl && (gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'));
+if (!okF) { $('fail').hidden = false; }
+else {
+
+const VS = `#version 300 es
+in vec2 q;out vec2 v;void main(){v=vec2(q.x*.5+.5,.5-q.y*.5);gl_Position=vec4(q,0,1);}`;
+const HEAD = `#version 300 es
+precision highp float;precision highp sampler2D;
+in vec2 v;out vec4 o;
+#define TX(s,u) texture(s,vec2((u).x,1.-(u).y))
+#define TL(s,u,l) textureLod(s,vec2((u).x,1.-(u).y),l)
+uniform vec2 R;uniform vec4 xl;uniform float pw,t;uniform float lit[12];
+float h1(float n){return fract(sin(n*127.1+3.7)*43758.5453);}
+float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){return ns(p)*.55+ns(p*2.1+7.)*.3+ns(p*4.3+3.)*.15;}
+float lr(){return min(pw/3.*.38,30.);}
+vec2 lamp(int i){int k=i/3,j=i-k*3;float up=j==1?-.032:.012;if(k==1||k==2)up-=.02;
+ return vec2(xl[k]+(float(j)+.5)*pw/3.,R.y*(.425+up));}
+/* x 落在哪一格、最近哪一盞燈 */
+int pane(float x){return x<(xl.x+pw+xl.y)*.5?0:x<(xl.y+pw+xl.z)*.5?1:x<(xl.z+pw+xl.w)*.5?2:3;}
+int near(float x){int k=pane(x);return k*3+int(clamp(floor((x-xl[k])/pw*3.),0.,2.));}
+`;
+
+/* 窗外：天空、山、城市、海港、十二盞燈 */
+const SCENE = `
+uniform vec3 cT,cM,cH;uniform float night,rn,rs;uniform sampler2D en,ev;
+vec3 skyc(float k){return mix(mix(cT,cM,smoothstep(0.,.62,k)),cH,smoothstep(.45,1.,k));}
+vec3 city(float x){float r=h1(x);return r<.45?vec3(1.,.62,.26):r<.62?vec3(.35,.85,.95):r<.75?vec3(1.,.3,.45):vec3(1.,.9,.74);}
+vec3 far(vec2 p,float M,float hz){
+ float y=p.y/hz;vec3 c=skyc(clamp(y,0.,1.));
+ vec2 q=p/M;
+ float cl=fbm(vec2(q.x*2.2+t*.006,q.y*7.)+3.);
+ c*=.86+.34*smoothstep(.3,.75,cl);
+ float rid=hz-M*(.10+.045*sin(q.x*5.+1.)+.03*sin(q.x*11.+4.)+.012*sin(q.x*23.));
+ c=mix(c,mix(cH,cM,.55)*.62,smoothstep(-M*.006,M*.006,p.y-rid)*.8);
+ for(int l=0;l<2;l++){float f=float(l),w=M*(.062-.012*f);float X=p.x+f*w*.4+31.*f;float id=floor(X/w);float u=fract(X/w);
+  float hh=M*(.035+(.16-.05*f)*pow(h1(id+f*50.),1.6));float e=M*.004/w;
+  float m=smoothstep(0.,e*2.,u-.06)*smoothstep(0.,e*2.,.95-u)*smoothstep(-M*.004,M*.004,p.y-(hz-hh));
+  vec3 b=mix(cH,cM,.4)*mix(.42,.26,f);b*=mix(1.,.5,night);
+  c=mix(c,b,m*mix(.8,.93,f));}
+ return c;}
+/* 地平線以上：天空、城市，加上失焦成圓點的燈。gain 是燈的真實亮度，倒影用 */
+vec3 above(vec2 p,float M,float hz,float gain){
+ vec3 c=far(p,M,hz);
+ for(int l=0;l<2;l++){float f=float(l),w=min(M*(.03+.022*f),lr()*(1.05+.3*f));vec2 g=vec2(p.x,p.y-hz+M*.15)/w+f*17.;vec2 id=floor(g);
+  for(int a=-1;a<=1;a++)for(int b=-1;b<=1;b++){vec2 i=id+vec2(a,b);float s=h2(i+.5+f*9.);
+   vec2 ce=i+vec2(h2(i+3.1),h2(i+7.7));float yy=(ce.y-f*17.)*w+hz-M*.15;
+   if(yy>hz-M*.004||s<.52)continue;float r=.24+.3*h2(i+1.3);float d=length(g-ce)/r;
+   float tw=.75+.25*sin(t*(.4+s)+s*40.);
+   float k=smoothstep(1.,.86,d)*(.5+.5*smoothstep(.4,.95,d));
+   c+=city(s*91.+i.x)*k*(s-.5)*1.15*tw*night*gain*smoothstep(hz-M*.17,hz-M*.04,yy);}}
+ return c;}
+#ifdef ENV
+void main(){float M=sqrt(R.x*R.y),hz=R.y*.55;o=vec4(above(vec2((v.x*1.4-.2)*R.x,v.y*hz),M,hz,5.5),1.);}
+#else
+/* 倒影查表：en 清晰，ev 已沿垂直方向化開 */
+vec3 E(vec2 s,float hz,float rough){vec2 u=clamp(vec2((s.x/R.x+.2)/1.4,s.y/hz),.004,.996);
+ return mix(TL(en,u,1.).rgb,TL(ev,u,0.).rgb,rough);}
+/* 海浪：十一道順風的尖峰波。小於一個像素的波不畫出來，改為計入粗糙度 */
+vec3 waves(vec2 P,float fz){
+ float k=.5,va=0.;vec2 s=vec2(0);
+ float gust=.75+.6*smoothstep(.3,.75,ns(P*vec2(.05,.035)+vec2(t*.03,0.)));
+ P+=(vec2(ns(P*.21),ns(P*.21+9.))-.5)*3.;
+ for(int i=0;i<11;i++){float n=float(i),th=.3+1.05*sin(n*2.4+.6);vec2 d=vec2(sin(th),cos(th));
+  float ph=k*dot(d,P)+sqrt(9.8*k)*t*.75+n*1.9,g=cos(ph)*exp(sin(ph)-1.);
+  float ak=.125*gust*(i<3?.42:1.),w=exp(-k*k*fz*fz*.16);
+  s+=d*g*ak*w;va+=ak*ak*.108*(1.-w*w);k*=1.42;}
+ return vec3(s,va);}
+vec3 water(vec2 p,float M,float hz){
+ float X=(p.x-R.x*.5)/M,Y=max((p.y-hz)/M,.0012),z=2.6/Y;
+ vec3 w=waves(vec2(X*z,z),z*z/(2.6*M*rs));
+ float sg=sqrt(w.z+.0014+.0022*rn),ro=smoothstep(.02,.055,sg);
+ vec3 body=(cT*.3+cM*.4+cH*.3)*vec3(.075,.135,.14)+vec3(.0008,.002,.003),c=vec3(0);float q=0.;
+ for(int i=0;i<9;i++){float n=float(i)-4.,b=n*.5;
+  float sz=w.y+sg*b,sx=w.x+sg*.28*sin(n*2.4+1.),vs=Y+sz+X*sx;if(vs<=.0004)continue;
+  float nn=1.+sx*sx+sz*sz,ca=vs/sqrt(nn*(1.+X*X+Y*Y));
+  vec3 r=vec3(X-2.*vs*sx/nn,abs(2.*vs/nn-Y),1.-2.*vs*sz/nn);
+  float F=.02+.98*pow(1.-min(ca,1.),5.),g=exp(-b*b*.5)*vs;
+  vec3 e=E(vec2(R.x*.5+M*r.x/r.z,hz-M*r.y/r.z),hz,ro);float lu=dot(e,vec3(.33));e=max(mix(vec3(lu),e,1.+.4*night),0.)*mix(1.,.55+.9*smoothstep(.02,.35,lu),night);
+  c+=g*mix(body,e,F);q+=g;}
+ c=q>0.?c/q:body;
+ c=mix(c,cH*.55,exp(-Y*55.)*.3*(1.-night*.7));
+ return c*(1.-.6*exp(-Y/.0035));}
+/* 雨點落在積水上的漣漪 */
+vec2 rings(vec2 P){vec2 s=vec2(0);
+ for(int l=0;l<3;l++){vec2 g=P/(.42+.13*float(l))+float(l)*7.3,id=floor(g);float T=t*(.9+.2*float(l))+h2(id+.7)*9.,n=floor(T),ph=T-n;
+  if(h2(id+n*1.7)>.2+.7*rn)continue;vec2 e=g-id-.34-.32*vec2(h2(id+n+2.3),h2(id+n+5.9));float d=length(e)+.001,rr=d-ph*.33;
+  s+=e/d*sin(rr*62.)*exp(-rr*rr*420.)*pow(1.-ph,1.4);}
+ return s;}
+void main(){
+ vec2 p=v*R;float M=sqrt(R.x*R.y),hz=R.y*.55,gd=R.y*.765;
+ vec3 c=p.y<hz?above(p,M,hz,1.):p.y<gd+M*.012?water(p,M,hz):vec3(0);
+ /* 近岸步道 */
+ float G=smoothstep(gd-M*.004,gd+M*.004,p.y),X=(p.x-R.x*.5)/M,Y=max((p.y-hz)/M,.01),z=1.7/Y,pud=0.;
+ vec2 P=vec2(X*z,z),rg=vec2(0);
+ if(G>0.){
+  float fy=z*z/(1.7*M*rs),fx=z/(M*rs);
+  pud=smoothstep(.49,.56,fbm(P*vec2(.8,1.25)+vec2(11.3,4.)));
+  vec2 b=P*vec2(.9,1.8);b.x+=.5*mod(floor(b.y),2.);vec2 j=abs(fract(b)-.5);
+  float jt=max(smoothstep(.485-fx*.9,.5,j.x),smoothstep(.47-fy*1.8,.5,j.y)*.8);
+  rg=rings(P)*pud;
+  vec3 st=mix(cM,cH,.4)*mix(.17,.2,night)*(.72+.5*ns(P*vec2(7.,5.)))*(1.-.45*jt*(1.-pud));
+  float el=Y+rg.y*.12;
+  vec3 rf=E(vec2(p.x+rg.x*M*.05,hz-M*el),hz,.6)*(.34+.5*smoothstep(.5,.1,Y))*(1.+rg.y*.55+rg.x*.25);
+  int m=near(p.x);float px=abs(p.x+rg.x*M*.03+(ns(P*vec2(3.,9.)+t*.2)-.5)*lr()*.12-lamp(m).x);
+  rf*=1.-.55*smoothstep(lr()*.2,lr()*.06,px);
+  float rim=pud*(1.-pud)*4.;
+  st=mix(st*(1.-.3*rim),rf*.86+st*.14,pud*.9);
+  c=mix(c,st*(1.-.35*exp(-(p.y-gd)/(M*.012))),G);}
+ float rail=smoothstep(M*.005,M*.001,abs(p.y-gd+M*.055))+smoothstep(M*.004,M*.001,abs(p.y-gd+M*.028))*.7;
+ c*=1.-.45*clamp(rail,0.,1.)*(1.-G);
+ /* 十二盞燈 */
+ float r=lr();int n=near(p.x);
+ for(int a=-1;a<=1;a++){int i=n+a;if(i<0||i>11)continue;vec2 L=lamp(i);float on=lit[i];vec2 e=p-L;
+  float post=smoothstep(r*.17,r*.07,abs(e.x))*step(0.,e.y)*smoothstep(gd+r*.4,gd,p.y);c*=1.-.62*post;}
+ for(int a=-1;a<=1;a++){int i=n+a;if(i<0||i>11)continue;vec2 L=lamp(i);float on=lit[i];vec2 e=p-L;float d=length(e)/r;
+  float disc=smoothstep(1.,.9,d),rim=smoothstep(.62,.93,d)*disc;
+  vec3 warm=vec3(1.,.57,.21);
+  c=mix(c,mix(cM,cH,.5)*.55+.012,disc*(1.-on)*.28);c+=(mix(cM,cH,.5)*.3+.02)*rim*(1.-on)*.55;
+  c=mix(c,(warm*.86+vec3(.1,.13,.1)*rim+vec3(.12,.24,.2)*exp(-d*d*2.2)),disc*on*.94);
+  c+=warm*on*exp(-d*d*.42)*mix(.1,.2,night)*(1.-disc);
+  /* 濕地上的燈影：越近觀者越亮，積水處較清晰 */
+  if(G>0.){float gy=(p.y-gd)/(R.y-gd),ex=(e.x+rg.x*M*.035+(ns(P*vec2(30.,14.))-.5)*r*.35*(1.-pud))/(r*mix(.6,.44,pud));
+   float gl=mix(.26+.26*ns(P*vec2(70.,34.))+.16*ns(P*vec2(24.,15.)),1.05+rg.y*1.8,pud);
+   c+=warm*on*G*exp(-ex*ex)*mix(.16,.5,smoothstep(0.,.9,gy))*gl*mix(.55,.8,night);
+   c+=warm*on*G*exp(-e.x*e.x/(r*r*2.2)-gy*3.5)*.02*(1.-pud);}}
+ o=vec4(c,1.);}
+#endif`;
+
+const BLUR = HEAD + `uniform sampler2D s;uniform vec2 d;uniform float lod;
+void main(){vec4 c=TL(s,v,lod)*.204;
+ c+=(TL(s,v+d*1.4,lod)+TL(s,v-d*1.4,lod))*.304;c+=(TL(s,v+d*3.3,lod)+TL(s,v-d*3.3,lod))*.094;o=c;}`;
+
+/* 霧面上的細密水珠，預先烘成一張可重複的貼圖 */
+const MICRO = HEAD + `
+void main(){vec3 a=vec3(0);
+ for(int l=0;l<2;l++){float n=l==0?96.:34.;vec2 g=v*n,id=floor(g);
+  for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++){vec2 i=id+vec2(x,y);vec2 w=mod(i,n)+float(l)*200.;
+   float s=h2(w+.31);if(s<(l==0?.18:.45))continue;
+   vec2 c=i+.5+(vec2(h2(w+4.1),h2(w+9.7))-.5)*.7;float r=.2+.26*h2(w+2.2);vec2 e=(g-c)/r;float d=length(e);
+   float m=smoothstep(1.,.75,d);if(m>0.)a=mix(a,vec3(e,1.),m);}}
+ o=vec4(a.xy*.5+.5,a.z,1.);}`;
+
+const DVS = `#version 300 es
+in vec2 q;in vec4 a;in vec2 b;uniform vec2 R;out vec2 l;out vec3 s;
+void main(){l=q*1.12;s=vec3(b,a.w);vec2 p=a.xy+l*a.z*1.42*vec2(1.,a.w);gl_Position=vec4(p.x/R.x*2.-1.,1.-p.y/R.y*2.,0,1);}`;
+const DFS = `#version 300 es
+precision highp float;in vec2 l;in vec3 s;out vec4 o;
+void main(){float th=atan(l.y,l.x);vec2 k=l*(1.+.06*sin(2.*th+s.x*6.)+.045*sin(3.*th+s.x*17.));
+ k.x*=1.+.55*max(0.,s.z-1.)*(-l.y);float d=dot(k,k);if(d>1.)discard;float f=1.-d;o=vec4(-4.*k*f,f*f,f*f*s.y);}`;
+const SFS = `#version 300 es
+precision highp float;in vec2 l;in vec3 s;out vec4 o;void main(){o=vec4(smoothstep(1.,.55,length(l)));}`;
+const FLAT = `#version 300 es
+precision highp float;out vec4 o;void main(){o=vec4(1./255.);}`;
+
+/* 玻璃：霧、水珠折射、窗框 */
+const GLASS = HEAD + `
+uniform sampler2D sc,bl,dr,wp,mc;uniform vec3 av;uniform vec4 gv,mg;uniform float mi,yd,brt;
+uniform sampler2D at,tn;uniform vec3 Lc[7];uniform vec2 cell;
+/* 窗的光照圖：同一扇窗分別被天空、海面、四格街燈、室內燈照亮的樣子，第八格是輪廓 */
+float tile(vec2 u,int i){int n=int(cell.x);vec2 c=vec2(float(i-(i/n)*n),float(i/n));return texture(at,(c+clamp(u,.0008,.9992))/cell).r;}
+float wv(float m,float y){return m<.5?-9.:(sin(y*.021+m*2.4)+.6*sin(y*.047+m*5.1)+.4*sin(y*.13+m*1.7))*1.1/(pw/15.);}
+void main(){
+ vec2 p=v*R;int ki=pane(p.x);float k=float(ki),lx=p.x-xl[ki];
+ float ed=min(min(lx,pw-lx),min(min(p.y-gv.x,gv.w-p.y),max(gv.y-p.y,p.y-gv.z)));
+ float pm=pw/15.,mm=15.*k+clamp(lx,0.,pw)/pm;
+ vec4 mt=texture(mc,p/330.);vec2 mn=(mt.xy*2.-1.)*mt.z;
+ /* 分鐘：霧由左到右化開，最前一道由秒的水珠劃出 */
+ float a=mi+wv(mi,p.y),b=mi+1.+wv(mi+1.,p.y);
+ float bd=mix(b,a,smoothstep(yd-3.,yd+2.,p.y));
+ float cl=1.-smoothstep(-1.6,1.6,(mm-bd)*pm+(mt.z-.5)*1.6);
+ float col=floor(mm*2.)+k*7.;
+ float rs=smoothstep(.55,.95,h1(col*1.7+1.))*.2*smoothstep(.25,.8,ns(vec2(col,p.y*.018)))*(.4+.6*mt.z);
+ float F=mix(1.,rs,cl);
+ F*=brt>=1.?1.:smoothstep(0.,.35,brt*1.7-.25-.55*smoothstep(0.,R.y*.6,ed)-.3*ns(p*.02));
+ F*=1.-TX(wp,v).r*.93;
+ F=clamp(F+.25*smoothstep(9.,0.,ed)*(1.-F),0.,1.);
+ vec3 c=TX(sc,v).rgb;
+ vec3 fb=TX(bl,v).rgb,fg=fb*.62+av*.42+vec3(.006,.008,.012);
+ float r=lr();int n=near(p.x);
+ for(int i=max(n-1,0);i<=min(n+1,11);i++){float d=length(p-lamp(i))/r;fg+=vec3(1.,.6,.26)*lit[i]*(exp(-d*d*1.5)*.6+exp(-d*d*.3)*.1);}
+ fg*=1.+dot(mn,vec2(-.35,-.6))*.3;fg=mix(fg,TL(sc,v+mn*vec2(-.05,-.08),3.).rgb,mt.z*.2);
+ fg*=.93+.14*fbm(p*.006+2.);
+ c=mix(c,fg,F);
+ /* 水珠 */
+ vec4 D=TX(dr,v);float D2=TX(dr,v-vec2(0.,2.2)/R).b;
+ float in1=clamp(D.a/max(D.b,.001),0.,1.),vis=mix(mix(1.,.3,F),1.,in1);
+ c*=1.-.32*smoothstep(.12,.45,D2)*vis;
+ float m=smoothstep(.22,.3,D.b)*vis;
+ if(m>0.){vec2 g=D.rg;float gl=length(g);g*=min(1.,1.75/max(gl,.001));
+  vec2 u=clamp(v+g*vec2(.15,.21),.01,.99);vec3 w=TL(sc,u,1.4).rgb*1.12+av*.05;
+  w*=1.-.5*smoothstep(1.05,1.65,gl);
+  vec3 N=normalize(vec3(-g*.75,1.));
+  float sp=pow(max(dot(N,normalize(vec3(-.42,-.62,.66))),0.),42.);
+  float rf=smoothstep(.9,1.55,gl)*max(0.,-g.y)*.5;
+  w+=(av*1.5+.05)*sp*.9+cH_(av)*rf*.35;c=mix(c,w,m);}
+ /* 玻璃上淡淡的室內反光，每扇角度略有不同 */
+ float sh=(lx*.9+(p.y-gv.x)*.42)/pw-.5-h1(k+3.)*1.3;
+ c+=(av*.05+vec3(.0045,.004,.0034))*(smoothstep(0.,.1,sh)*smoothstep(.62,.5,sh)+.6*smoothstep(.72,.78,sh)*smoothstep(.95,.88,sh));
+ c*=mix(.72,1.,smoothstep(-1.,5.,ed));
+ /* 窗：以現在的天色和燈光重新照亮 */
+ float al=tile(v,7);
+ if(al>.003){vec3 w=vec3(0);for(int i=0;i<7;i++)w+=pow(tile(v,i),2.2)*Lc[i];c=mix(c,w*texture(tn,v).rgb,al);}
+ /* 茶的熱氣 */
+ vec2 sm=p-mg.xy;float sh2=-sm.y/mg.w;
+ if(sh2>0.&&sh2<1.){float w=mg.z*(.5+.9*sh2),x=(sm.x+(ns(vec2(sh2*2.6-t*.32,1.7))-.5)*mg.z*3.2*sh2)/w;
+  float q=exp(-x*x*2.6)*smoothstep(.25,.8,ns(vec2(x*1.6+4.,sh2*3.4-t*.5)))*(.4+.6*ns(vec2(x*3.+t*.1,sh2*7.-t*.8)));
+  c+=(Lc[6]*.10+av*.35+vec3(.008))*q*smoothstep(0.,.14,sh2)*smoothstep(1.,.3,sh2)*1.5;}
+ c=c/(1.+.16*c)*1.1;
+ c=pow(max(c,0.),vec3(.4545));
+ c+=(h2(gl_FragCoord.xy+fract(t)*61.)-.5)/160.;
+ o=vec4(c,1.);}`.replace('cH_(av)', 'av');
+
+function prog(vs, fs, names) {
+  const P = gl.createProgram();
+  for (const [ty, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
+    const s = gl.createShader(ty); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s));
+    gl.attachShader(P, s);
+  }
+  ['q', 'a', 'b'].forEach((n, i) => gl.bindAttribLocation(P, i, n));
+  gl.linkProgram(P);
+  const u = {}; const cnt = gl.getProgramParameter(P, gl.ACTIVE_UNIFORMS);
+  for (let i = 0; i < cnt; i++) { const n = gl.getActiveUniform(P, i).name.replace('[0]', ''); u[n] = gl.getUniformLocation(P, n); }
+  return {P, u};
+}
+const pScene = prog(VS, HEAD + SCENE), pEnv = prog(VS, HEAD + '#define ENV\n' + SCENE), pBlur = prog(VS, BLUR), pMicro = prog(VS, MICRO), pGlass = prog(VS, GLASS),
+      pDrop = prog(DVS, DFS), pStamp = prog(DVS, SFS), pFlat = prog(VS, FLAT);
+
+const quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+const vaoQ = gl.createVertexArray(); gl.bindVertexArray(vaoQ); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+const MAXD = 2400, inst = new Float32Array(MAXD * 6), ibuf = gl.createBuffer();
+const vaoD = gl.createVertexArray(); gl.bindVertexArray(vaoD); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+gl.bindBuffer(gl.ARRAY_BUFFER, ibuf); gl.bufferData(gl.ARRAY_BUFFER, inst.byteLength, gl.DYNAMIC_DRAW);
+gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 24, 0); gl.vertexAttribDivisor(1, 1);
+gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 2, gl.FLOAT, false, 24, 16); gl.vertexAttribDivisor(2, 1);
+
+function target(old, w, h, half, mip, wrap) {
+  if (old) { gl.deleteTexture(old.tex); gl.deleteFramebuffer(old.fb); }
+  const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+  const lv = mip ? Math.floor(Math.log2(Math.max(w, h))) + 1 : 1;
+  gl.texStorage2D(gl.TEXTURE_2D, lv, half ? gl.RGBA16F : gl.RGBA8, w, h);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  const W = wrap ? gl.REPEAT : gl.CLAMP_TO_EDGE; gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, W); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, W);
+  const fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+  gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+  return {tex, fb, w, h, mip};
+}
+const into = T => { gl.bindFramebuffer(gl.FRAMEBUFFER, T ? T.fb : null); gl.viewport(0, 0, T ? T.w : cv.width, T ? T.h : cv.height); };
+const bind = (P, i, name, T) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, T.tex); gl.uniform1i(P.u[name], i); };
+const full = () => { gl.bindVertexArray(vaoQ); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
+function geo(P) { gl.useProgram(P.P); gl.uniform2f(P.u.R, W, H); gl.uniform4fv(P.u.xl, G.xl); gl.uniform1f(P.u.pw, G.pw); gl.uniform1f(P.u.t, clock % 3600); if (P.u.lit) gl.uniform1fv(P.u.lit, lit); }
+
+let W = 0, H = 0, S = 1, G = {}, q = 1, clock = 0;
+let sk = 1, tEnv, tV1, tV2, tScene, tB1, tB2, tDrop, tWipe, tMicro;
+const lit = new Float32Array(12);
+
+/* 分鐘座標 → 畫面 x；和着色器用同一條曲線 */
+const wave = (m, y) => m < .5 ? 0 : (Math.sin(y * .021 + m * 2.4) + .6 * Math.sin(y * .047 + m * 5.1) + .4 * Math.sin(y * .13 + m * 1.7)) * 1.1;
+const xOf = u => { const k = clamp(Math.floor(u / 15), 0, 3); return G.xl[k] + (u - k * 15) * G.pw / 15; };
+
+function resize() {
+  const b = cv.getBoundingClientRect(); if (b.width < 10 || b.height < 10) return;
+  const dpr = Math.min(devicePixelRatio || 1, 2) * q, k = Math.min(1, Math.sqrt(2.6e6 / (b.width * b.height * dpr * dpr)));
+  const w = Math.round(b.width * dpr * k), h = Math.round(b.height * dpr * k);
+  if (w === cv.width && h === cv.height && W) return;
+  const fresh = Math.abs(b.width - W) > 2 || Math.abs(b.height - H) > 2;
+  cv.width = w; cv.height = h; W = b.width; H = b.height;
+  S = clamp(Math.min(W, H) / 600, .86, 1.4);
+  const w0 = WIN.reduce((a, b) => Math.abs(Math.log(a.asp * H / W)) < Math.abs(Math.log(b.asp * H / W)) ? a : b);
+  G = {w: w0, xl: w0.xl.map(x => x * W), pw: w0.pw * W, gt: w0.gv[0] * H, b0: w0.gv[1] * H, b1: w0.gv[2] * H, gb: w0.gv[3] * H, mug: [w0.mug[0] * W, w0.mug[1] * H]};
+  loadWin(w0);
+  sk = Math.min(.9, 1100 / Math.max(W, H));
+  tScene = target(tScene, Math.round(W * sk), Math.round(H * sk), true, true);
+  const ew = Math.round(W * .7 * sk), eh = Math.round(H * .55 * .5 * sk);
+  tEnv = target(tEnv, ew, eh, true, true); tV1 = target(tV1, ew, eh, true); tV2 = target(tV2, ew, eh, true);
+  const bw = Math.max(48, Math.round(W / 5)), bh = Math.max(48, Math.round(H / 5));
+  tB1 = target(tB1, bw, bh, true); tB2 = target(tB2, bw, bh, true);
+  tDrop = target(tDrop, Math.round(w * .8), Math.round(h * .8), true);
+  if (fresh) { tWipe = target(tWipe, Math.round(W / 2), Math.round(H / 2), false); rain.length = 0; warm = true; }
+}
+tMicro = target(null, 1024, 1024, false, true, true);
+into(tMicro); gl.useProgram(pMicro.P); full(); gl.bindTexture(gl.TEXTURE_2D, tMicro.tex); gl.generateMipmap(gl.TEXTURE_2D);
+
+/* ---------- 雨點物理 ---------- */
+const rain = []; let warm = true, debt = 0;
+const add = (x, y, r, ins, v) => { if (rain.length < 1500) rain.push({x, y, r, v: v || 0, st: 1, sd: Math.random(), ins: ins || 0, age: 0, life: 9 + Math.random() * 16, th: (4.7 + Math.random() * 2.6) * S, nx: 0, tr: 0, goal: 0}); };
+function simulate(dt, I) {
+  debt += dt * W * H / 1e5 * lerp(1.4, 14, I ** 1.7) * (calm ? .3 : 1);
+  while (debt > 1) { debt--; add(Math.random() * W, Math.random() * H, (1.1 + 5.6 * Math.random() ** 3.4) * S); }
+  for (let i = rain.length - 1; i >= 0; i--) {
+    const d = rain[i]; d.age += dt;
+    if (d.r > d.th && !calm) {
+      if (clock > d.nx) { d.nx = clock + .15 + Math.random() * .9; d.goal = Math.random() < .28 ? 4 : (d.r / S - 3) * (26 + Math.random() * 34) * S * (d.ins ? .7 : 1); }
+      d.v += (d.goal - d.v) * Math.min(1, dt * 5);
+      const dy = d.v * dt; d.y += dy; d.x += Math.sin(d.y * .05 + d.sd * 9) * dy * .1; d.tr += dy;
+      d.st += (1 + Math.min(d.v / 190, .7) - d.st) * Math.min(1, dt * 6);
+      if (d.ins) stamps.push(d.x, d.y, d.r * 1.05);
+      if (d.tr > d.r * (1.8 + d.sd * 2.6)) { d.tr = 0; add(d.x + (Math.random() - .5) * d.r * .7, d.y - d.r * 1.9, d.r * (.16 + Math.random() * .22), d.ins); d.r *= .988; }
+      for (let j = rain.length - 1; j >= 0; j--) { const e = rain[j]; if (e === d || e.r > d.r || e.dead) continue; const ex = e.x - d.x, ey = e.y - d.y, s = d.r + e.r * .5; if (ey > -d.r * .6 && ex * ex + ey * ey < s * s) { e.dead = 1; d.r = Math.min(Math.sqrt(d.r * d.r + e.r * e.r * .7), 9.5 * S); } }
+    } else { d.st += (1 - d.st) * Math.min(1, dt * 2); d.v = 0; if (d.age > d.life) d.r -= dt * (.35 + d.r * .12); }
+    if (d.y > H + 30 || d.r < .5) d.dead = 1;
+  }
+  let n = 0; for (const d of rain) if (!d.dead) rain[n++] = d; rain.length = n;
+}
+
+/* 手指抹霧 */
+let stamps = [], last = null, fade = 0;
+const at = e => { const b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+cv.addEventListener('pointerdown', e => { last = at(e); stamps.push(...last, 17); try { cv.setPointerCapture(e.pointerId); } catch {} });
+cv.addEventListener('pointermove', e => { if (!last) return; const p = at(e), d = Math.hypot(p[0] - last[0], p[1] - last[1]), n = Math.ceil(d / 5); for (let i = 1; i <= n; i++) stamps.push(lerp(last[0], p[0], i / n), lerp(last[1], p[1], i / n), 17); if (Math.random() < d / 130) add(p[0] + (Math.random() - .5) * 26, p[1] + 14, (2 + Math.random() * 3) * S, 1); last = p; });
+const lift = () => { if (last) { add(last[0], last[1] + 13, 6.4 * S, 1); last = null; } };
+cv.addEventListener('pointerup', lift); cv.addEventListener('pointercancel', () => last = null);
+
+/* ---------- 窗：預先以光線追蹤渲染的光照圖，按螢幕比例挑一套 ---------- */
+let win = null, want = '';
+async function loadWin(w) {
+  if (want === w.id) return; want = w.id;
+  const get = async (name, fmt, unit) => {
+    let im, src = 'win/' + name;
+    try { const r = await fetch(src); if (!r.ok) throw new Error(name); const b = await r.blob(); src = URL.createObjectURL(b); im = await createImageBitmap(b, {colorSpaceConversion: 'none', premultiplyAlpha: 'none'}); }
+    catch { im = new Image(); im.src = src; await im.decode(); }
+    const tex = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+    gl.texImage2D(gl.TEXTURE_2D, 0, fmt[0], fmt[1], gl.UNSIGNED_BYTE, im);
+    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    im.close?.(); return {tex};
+  };
+  try {
+    const [at, tn] = await Promise.all([get(w.id + '.webp', [gl.R8, gl.RED]), get(w.id + '-tint.webp', [gl.RGB8, gl.RGB])]);
+    if (want !== w.id) { gl.deleteTexture(at.tex); gl.deleteTexture(tn.tex); return; }
+    if (win) { gl.deleteTexture(win.at.tex); gl.deleteTexture(win.tn.tex); }
+    win = {at, tn, w};
+  } catch (e) { console.error(e); want = ''; }
+  cv.classList.add('on');
+}
+const none = target(null, 4, 4, false), Lc = new Float32Array(21); let wallAt = -1e9;
+function lightWindow(u, C, av, night) {
+  const day = 1 - night, w = (win || {w: G.w}).w, [T, M, Hz] = C, L = [];
+  L[0] = [0, 1, 2].map(j => (T[j] * .3 + M[j] * .4 + Hz[j] * .3) * (1.9 + 2.2 * night));
+  L[1] = [.5, .58, .6].map((a, j) => (M[j] + Hz[j]) * .5 * a * 1.7 + night * [.055, .046, .05][j]);
+  for (let k = 0; k < 4; k++) { const n = (lit[k * 3] + lit[k * 3 + 1] + lit[k * 3 + 2]) / 3 * lerp(1.5, 3.4, night); L[2 + k] = [n, n * .57, n * .22]; }
+  L[6] = [0, 1, 2].map(j => lerp((av[0] + av[1] + av[2]) / 3, av[j], .45) * [1.17, 1.06, .97][j] * day + night * [.225, .178, .132][j]);
+  L.forEach((c, i) => c.forEach((x, j) => Lc[i * 3 + j] = x * w.sc[i]));
+  gl.uniform3fv(u.Lc, Lc); gl.uniform2f(u.cell, w.cols, w.rows);
+  bind(pGlass, 5, 'at', win ? win.at : none); bind(pGlass, 6, 'tn', win ? win.tn : none);
+  if (Math.abs(prev - wallAt) > 400 || mode === 'fast') {                 // 窗台下的牆色，接到頁腳
+    wallAt = prev; const m = clamp([0, 1, 2].reduce((q, j) => q + L.reduce((a, l, i) => a + l[j] * w.un[i][j], 0) / 3, 0), .006, .03), c = [1.16, 1, .86].map(x => x * m);
+    document.documentElement.style.setProperty('--wall', `rgb(${c.map(x => Math.round(255 * x ** .4545))})`);
+  }
+}
+
+/* ---------- 每格畫面 ---------- */
+let prev = 0, frameNo = 0, lastMin = -1, slow = 0, seen = 0, vol = 0, info = {};
+function frame(ts) {
+  requestAnimationFrame(frame);
+  if (calm && ts - prev < 240 && prev && !last) return;
+  const raw = (ts - prev) / 1000 || .016, dt = Math.min(raw, .05); prev = ts; clock += dt; frameNo++;
+  resize(); if (!W) return;
+  if (frameNo > 30 && raw < .5) { slow += raw > .03 ? 1 : -.5; slow = Math.max(0, slow); if (slow > 50 && q > .5) { q *= .8; slow = 0; } }
+
+  if (mode === 'hold') pv += dt * 1000;
+  if (mode === 'fast') { pv += dt * 1440e3; if (pv >= pvEnd) goLive(); }
+  const ms = nowMs(), d = new Date(ms), h = d.getHours(), mi = d.getMinutes(), s = d.getSeconds() + (ms % 1000) / 1000, h12 = h % 12 || 12;
+  const el = sun(d), C = sky(el, h + mi / 60), night = clamp((3 - el) / 11, 0, 1) ** 1.2;
+  const av = [0, 1, 2].map(j => (C[0][j] + 2 * C[1][j] + C[2][j]) * .22 + night * [.012, .012, .02][j]);
+  const lk = warm ? 1 : 1 - Math.exp(-dt * (mode === 'fast' ? 14 : 2.2));
+  for (let i = 0; i < 12; i++) lit[i] += ((i < h12 ? 1 : 0) - lit[i]) * lk;
+  const I = clamp(.2 + .8 * ((mi + s / 60) / 60) ** 1.2, 0, 1);
+  info = {h, h12, mi, s, el, I, ms};
+
+  /* 雨 */
+  if (warm) { warm = false; for (let i = 0; i < 260; i++) { clock += .06; simulate(.06, I); } stamps = []; }
+  else simulate(dt, I);
+
+  /* 秒的水珠：每秒一小步 */
+  const f = s % 1, step = (Math.floor(s) + (calm ? 0 : 1 - (1 - f) ** 3)) / 60, pm = G.pw / 15;
+  const rD = clamp(pm * .8, 9, 15) * (.74 + .26 * step) * clamp(.25 + s * .8, 0, 1);
+  const yT = G.gt + 6, yB = G.gb + 16, yd = lerp(yT, yB, step), fast = mode === 'fast';
+  const xd = xOf(mi + .5) + (wave(mi, yd) + wave(mi + 1, yd)) / 2;
+
+  let n = 0; const put = (x, y, r, st, sd, ins) => { if (n < MAXD) { inst.set([x, y, r, st, sd, ins], n++ * 6); } };
+  for (const e of rain) put(e.x, e.y, Math.min(e.r, e.age * 9 * S + .6), e.st, e.sd, e.ins);
+  const hr = h + d.getDate() * 24;
+  for (let i = 0; i <= mi; i++) for (let j = 0; j < 4; j++) {           // 軌跡上留下的小水珠
+    const z = hr * 60 + i + j * .173, y = G.gt + hash(z) * (G.gb - G.gt); if (i === mi && (y > yd - rD * 2 || fast)) continue;
+    put(xOf(i + .5) + wave(i, y) + (hash(z + 5.3) - .5) * pm * .8, y, (.9 + 2.3 * hash(z + 9.1) ** 3) * S, 1.05, hash(z + 2), 1);
+  }
+  if (!fast) { const kick = calm ? 0 : Math.exp(-f * 5) * .22; put(xd, yd, rD, 1.12 + kick, .37, 1); }
+
+  /* 1 窗外 */
+  if (frameNo % 2 || fast || mode === 'hold') {
+    const look = P => { geo(P); const u = P.u; gl.uniform3fv(u.cT, C[0]); gl.uniform3fv(u.cM, C[1]); gl.uniform3fv(u.cH, C[2]); gl.uniform1f(u.night, night); };
+    /* 先畫倒影來源，再把它沿垂直方向化開 */
+    into(tEnv); look(pEnv); full(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tEnv.tex); gl.generateMipmap(gl.TEXTURE_2D);
+    gl.useProgram(pBlur.P); let es = tEnv;
+    for (const [T, y] of [[tV1, 1], [tV2, 2.4], [tV1, 5.5]]) { into(T); bind(pBlur, 0, 's', es); gl.uniform1f(pBlur.u.lod, 0); gl.uniform2f(pBlur.u.d, 0, y / T.h); full(); es = T; }
+    into(tScene); look(pScene); bind(pScene, 0, 'en', tEnv); bind(pScene, 1, 'ev', tV1);
+    gl.uniform1f(pScene.u.rn, I); gl.uniform1f(pScene.u.rs, sk); full();
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tScene.tex); gl.generateMipmap(gl.TEXTURE_2D);
+    gl.useProgram(pBlur.P); let src = tScene, lod = 1.6;
+    for (const [T, x, y] of [[tB1, 1, 0], [tB2, 0, 1], [tB1, 1.9, 0], [tB2, 0, 1.9]]) {
+      into(T); bind(pBlur, 0, 's', src); gl.uniform1f(pBlur.u.lod, lod); gl.uniform2f(pBlur.u.d, x / T.w, y / T.h); full(); src = T; lod = 0;
+    }
+  }
+  /* 2 水珠厚度 */
+  into(tDrop); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.enable(gl.BLEND); gl.blendEquation(gl.FUNC_ADD); gl.blendFunc(gl.ONE, gl.ONE);
+  gl.useProgram(pDrop.P); gl.uniform2f(pDrop.u.R, W, H); gl.bindVertexArray(vaoD); gl.bindBuffer(gl.ARRAY_BUFFER, ibuf);
+  gl.bufferSubData(gl.ARRAY_BUFFER, 0, inst.subarray(0, n * 6)); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n);
+  /* 3 抹過的霧，約二十秒後重新凝結 */
+  into(tWipe); fade += dt; if (fade > .08) { fade = 0; gl.blendEquation(gl.FUNC_REVERSE_SUBTRACT); gl.useProgram(pFlat.P); full(); }
+  if (stamps.length) {
+    const c = Math.min(stamps.length / 3, MAXD); for (let i = 0; i < c; i++) inst.set([stamps[i * 3], stamps[i * 3 + 1], stamps[i * 3 + 2] * .8, 1, 0, 0], i * 6);
+    gl.blendEquation(gl.MAX); gl.useProgram(pStamp.P); gl.uniform2f(pStamp.u.R, W, H); gl.bindVertexArray(vaoD);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, inst.subarray(0, c * 6)); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, c); stamps = [];
+  }
+  gl.disable(gl.BLEND);
+  /* 4 合成 */
+  into(null); geo(pGlass); const u = pGlass.u;
+  bind(pGlass, 0, 'sc', tScene); bind(pGlass, 1, 'bl', tB2); bind(pGlass, 2, 'dr', tDrop); bind(pGlass, 3, 'wp', tWipe); bind(pGlass, 4, 'mc', tMicro);
+  gl.uniform3fv(u.av, av); gl.uniform4f(u.gv, G.gt, G.b0, G.b1, G.gb); gl.uniform4f(u.mg, G.mug[0], G.mug[1] + H * .008, .030 * H, H * .17);
+  lightWindow(u, C, av, night); gl.uniform1f(u.mi, mi); gl.uniform1f(u.yd, fast ? -99 : yd); gl.uniform1f(u.brt, mi === 0 && !fast ? s / 12 : 1); full();
+
+  if (mi !== lastMin) { if (lastMin >= 0 && mode === 'live') { plink(.045, 330); if (mi === 0) for (let i = 0; i < h12; i++) plink(.07, 440, 2 + i * 1.8); }
+    lastMin = mi; cv.setAttribute('aria-label', `Rain Window, ${h12}:${two(mi)}, ${period().toLowerCase()}`); }
+  if (ts - seen > 200) { seen = ts; if (!$('sheet').hidden) panel(); if (A) A.rain(I); }
+}
+
+/* ---------- 說明面板 ---------- */
+function period() {
+  const {h, el} = info; if (el > -7 && el < 5) return h < 12 ? 'Around sunrise' : 'Around sunset';
+  return h < 5 ? 'Night' : h < 11 ? 'Morning' : h < 13 ? 'Midday' : h < 18 ? 'Afternoon' : h < 23 ? 'Evening' : 'Night';
+}
+const two = n => String(n).padStart(2, '0');
+function panel() {
+  const {h, h12, mi, s, I} = info;
+  $('rH').textContent = h12 + ' lit'; $('rM').textContent = mi + ' min'; $('rS').textContent = mode === 'fast' ? 'Fast' : Math.floor(s) + ' s';
+  $('rP').textContent = period(); $('rR').textContent = I < .3 ? 'Drizzle' : I < .55 ? 'Light' : I < .8 ? 'Steady' : 'Heavy';
+  $('when').textContent = two(h) + ':' + two(mi); if (document.activeElement !== $('scrub') || mode !== 'hold') $('scrub').value = h * 60 + mi;
+}
+function goLive() { mode = 'live'; $('live').disabled = true; $('fast').textContent = 'A day in one minute'; warm = true; lastMin = -1; }
+function open(on) { $('sheet').hidden = !on; $('help').setAttribute('aria-expanded', on); if (on) panel(); }
+$('help').onclick = () => open($('sheet').hidden); $('close').onclick = () => { open(false); $('help').focus(); };
+addEventListener('keydown', e => { if (e.key === 'Escape') open(false); });
+$('scrub').oninput = e => { const d = new Date(), v = +e.target.value; d.setHours(Math.floor(v / 60), v % 60, 28, 0); pv = +d; mode = 'hold'; $('live').disabled = false; $('fast').textContent = 'A day in one minute'; $('when').textContent = two(Math.floor(v / 60)) + ':' + two(v % 60); };
+$('scrub').onchange = () => { warm = true; };
+$('fast').onclick = () => { if (mode === 'fast') return goLive(); pv = nowMs(); pvEnd = pv + 864e5; mode = 'fast'; $('live').disabled = false; $('fast').textContent = 'Stop'; };
+$('live').onclick = goLive;
+
+/* ---------- 雨聲：全部即時合成 ---------- */
+let A = null, loud = 50; try { loud = clamp(+(localStorage.getItem('rain-loud') ?? 50), 0, 100); } catch {}
+const level = () => vol * 1.3 * (loud / 100) ** 1.6;
+function makeAudio() {
+  const X = new (window.AudioContext || window.webkitAudioContext)(), out = X.createGain(), wet = X.createGain(); out.gain.value = 0; out.connect(X.destination);
+  const buf = X.createBuffer(2, X.sampleRate * 6, X.sampleRate);
+  for (let c = 0; c < 2; c++) { const a = buf.getChannelData(c); let b = 0; for (let i = 0; i < a.length; i++) { const w = Math.random() * 2 - 1; b = b * .985 + w * .015; a[i] = b * 3 + w * .1; } const k = 4000; for (let i = 0; i < k; i++) a[i] = lerp(a[a.length - k + i], a[i], i / k); }
+  const src = X.createBufferSource(); src.buffer = buf; src.loop = true; src.loopEnd = 6 - 4000 / X.sampleRate;
+  const lo = X.createBiquadFilter(), hi = X.createBiquadFilter(), gL = X.createGain(), gH = X.createGain();
+  lo.type = 'lowpass'; lo.frequency.value = 480; lo.Q.value = .3; hi.type = 'bandpass'; hi.frequency.value = 1700; hi.Q.value = .4; gL.gain.value = .3; gH.gain.value = .1;
+  src.connect(lo).connect(gL).connect(out); src.connect(hi).connect(gH).connect(out); src.start();
+  /* 很慢的起伏，像一陣陣的雨 */
+  const sw = X.createOscillator(), sg = X.createGain(); sw.frequency.value = 1 / 17; sg.gain.value = .07; sw.connect(sg).connect(gL.gain); sw.start();
+  /* 滴水聲的餘韻 */
+  const dl = X.createDelay(1), fb = X.createGain(), dk = X.createBiquadFilter(); dl.delayTime.value = .23; fb.gain.value = .34; dk.type = 'lowpass'; dk.frequency.value = 850;
+  wet.connect(out); wet.connect(dl); dl.connect(dk).connect(fb).connect(dl); dk.connect(out);
+  let I = .5; const tap = () => { if (X.state === 'running') plink(.012 + Math.random() * .022, 340 + Math.random() * 420); setTimeout(tap, lerp(1500, 750, I) * (.5 + Math.random() * 1.3)); }; setTimeout(tap, 1200);
+  return {X, out, wet, rain(v) { I = v; const n = X.currentTime; gL.gain.setTargetAtTime(.26 + .16 * v, n, 3); gH.gain.setTargetAtTime(.06 + .16 * v, n, 3); }};
+}
+function plink(v, f0, wait = 0) {
+  if (!A || !vol) return; const X = A.X, n = X.currentTime + wait, o = X.createOscillator(), g = X.createGain();
+  o.frequency.setValueAtTime(f0, n); o.frequency.exponentialRampToValueAtTime(f0 * 1.18, n + .12);
+  g.gain.setValueAtTime(0, n); g.gain.linearRampToValueAtTime(v, n + .012); g.gain.exponentialRampToValueAtTime(.0001, n + .6);
+  o.connect(g).connect(A.wet); o.start(n); o.stop(n + .65);
+}
+$('snd').onclick = () => {
+  vol = vol ? 0 : 1; $('snd').setAttribute('aria-pressed', !!vol);
+  try { A ||= makeAudio(); A.X.resume(); A.rain(info.I || .5); A.out.gain.setTargetAtTime(level(), A.X.currentTime, vol ? 1.2 : .3); } catch { vol = 0; $('snd').setAttribute('aria-pressed', false); }
+};
+$('loud').value = loud;
+$('loud').oninput = e => { loud = +e.target.value; try { localStorage.setItem('rain-loud', loud); } catch {} if (!vol && loud) $('snd').click(); else if (A) A.out.gain.setTargetAtTime(level(), A.X.currentTime, .15); };
+
+/* ---------- 全螢幕 ---------- */
+if (document.fullscreenEnabled) {
+  $('full').hidden = false; let idle;
+  const wake = () => { document.body.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(() => document.body.classList.add('idle'), 5000); };
+  $('full').onclick = () => { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}); };
+  document.addEventListener('fullscreenchange', () => { document.body.classList.toggle('fs', !!document.fullscreenElement); wake(); try { document.fullscreenElement && navigator.wakeLock?.request('screen').catch(() => {}); } catch {} });
+  for (const e of ['pointermove', 'pointerdown', 'keydown']) addEventListener(e, wake);
+}
+cv.addEventListener('webglcontextlost', e => { e.preventDefault(); setTimeout(() => location.reload(), 600); });
+
+requestAnimationFrame(frame);
+}
+}
+</script>
+</body>
+</html>

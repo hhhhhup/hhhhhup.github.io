@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>雪球對決</title>
+<style>
+:root{--night:#0b1b33;--deep:#06101f;--ice:#cfe9ff;--snow:#fff;--red:#ff3b3b;--accent:#7fd4ff}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--night);color:var(--snow);font-family:-apple-system,"PingFang HK","Noto Sans TC",sans-serif;touch-action:none}
+#stage{position:fixed;inset:0;background:#000}
+#cam,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#cam{transition:filter .15s}
+#fx{pointer-events:none;position:fixed!important;z-index:6}
+.hud{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;gap:8px;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;font-weight:700;font-size:16px;text-shadow:0 1px 4px #000a;pointer-events:none;background:linear-gradient(#0008,#0000)}
+#talk{position:absolute;left:16px;right:16px;top:34%;text-align:center;pointer-events:none;text-shadow:0 2px 12px #000c}
+#msg{font-size:clamp(34px,11vw,72px);font-weight:900;line-height:1.1}
+#sub{margin-top:8px;font-size:17px;font-weight:600;opacity:.95}
+#meter{position:absolute;right:14px;top:30%;width:16px;height:34%;border-radius:9px;background:#fff3;border:2px solid #fffa;overflow:hidden;pointer-events:none}
+#meter i{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(#ff6b6b,#ffd166,#7fd4ff)}
+#meter b{position:absolute;left:-4px;right:-4px;height:3px;background:#fff;box-shadow:0 0 4px #000}
+#meterLbl{position:absolute;right:6px;top:calc(30% - 22px);font-size:12px;font-weight:700;text-shadow:0 1px 3px #000}
+#snowball{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 28px);width:118px;height:118px;margin-left:-59px;border-radius:50%;border:0;background:radial-gradient(circle at 35% 30%,#fff 0 30%,#e6f3ff 55%,#a9cdee 100%);box-shadow:0 10px 30px #0008,inset -8px -10px 18px #8fb6dd;touch-action:none;transition:transform .1s}
+#snowball.hold{transform:scale(.88)}
+#snowball.fire{animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 12px #ff5a5a66,0 10px 30px #0008,inset -8px -10px 18px #8fb6dd}}
+#sbLbl{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 6px);text-align:center;font-size:14px;font-weight:700;text-shadow:0 1px 3px #000;pointer-events:none}
+.panel{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 20px) 22px calc(env(safe-area-inset-bottom) + 20px);z-index:5}
+.panel[hidden]{display:none}
+#start{background:radial-gradient(circle at 20% 15%,#fff2 0 2px,transparent 3px) 0 0/46px 52px,radial-gradient(circle at 70% 60%,#fff3 0 1.5px,transparent 2.5px) 0 0/31px 37px,linear-gradient(#132c52,var(--deep));text-align:center}
+#start h1{font-size:clamp(44px,14vw,76px);font-weight:900;letter-spacing:2px;line-height:1}
+#start h1 span{color:var(--accent)}
+.ball{width:92px;height:92px;border-radius:50%;margin:0 auto 18px;background:radial-gradient(circle at 35% 30%,#fff 0 30%,#e6f3ff 55%,#a9cdee 100%);box-shadow:0 12px 30px #0009,inset -8px -10px 18px #8fb6dd;position:relative}
+.ball::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:var(--red);left:50%;top:50%;margin:-8px;box-shadow:0 0 14px var(--red)}
+ol{text-align:left;margin:22px auto 0;max-width:340px;padding-left:1.4em;font-size:16px;line-height:1.7}
+.note{margin-top:14px;font-size:13px;opacity:.75;max-width:340px}
+.btn{font:inherit;font-weight:800;font-size:18px;border:0;border-radius:999px;padding:15px 30px;min-height:52px;background:var(--snow);color:var(--night);margin-top:22px;box-shadow:0 8px 24px #0007}
+.btn:disabled{opacity:.5}
+.btn.ghost{background:#fff2;color:#fff;border:2px solid #fff8;box-shadow:none}
+#loading{margin-top:14px;min-height:1.5em;font-size:15px;color:var(--ice);max-width:340px}
+#result{padding:0;justify-content:flex-end;background:#000}
+#freeze{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;will-change:transform}
+#stage.shake,#result.shake{animation:shake .35s}
+@keyframes shake{20%{transform:translate(-9px,6px)}40%{transform:translate(8px,-7px)}60%{transform:translate(-6px,-4px)}80%{transform:translate(4px,5px)}}
+.card{transition:opacity .3s,transform .3s}.card.hide{opacity:0;transform:translateY(40px);pointer-events:none}
+.card{position:relative;width:100%;padding:18px 18px calc(env(safe-area-inset-bottom) + 18px);background:linear-gradient(#0000,#06101fee 30%);text-align:center}
+#rTitle{font-size:clamp(36px,11vw,60px);font-weight:900;text-shadow:0 2px 12px #000}
+#rStats{font-size:16px;font-weight:600;margin-top:4px}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.row .btn{margin-top:0;padding:13px 20px;font-size:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <video id="cam" playsinline muted autoplay></video>
+  <div class="hud"><span id="hScore">分數 0</span><span id="hRound">第 1／5 球</span><span id="hBest">最高 0</span></div>
+  <div id="talk"><div id="msg"></div><div id="sub"></div></div>
+  <div id="meterLbl">力度</div>
+  <div id="meter"><i></i><b></b></div>
+  <button id="snowball" aria-label="雪球"></button>
+  <div id="sbLbl">點雪球開始</div>
+</div>
+
+<div id="start" class="panel">
+  <div class="ball"></div>
+  <h1>雪球<span>對決</span></h1>
+  <ol>
+    <li>點一下雪球，擺好投擲姿勢</li>
+    <li>聽着「3、2、1」，一聽到「甩！」就用力甩手機，記得握緊</li>
+    <li>畫面變清晰後，用準星對準朋友鼻尖的紅點</li>
+    <li>對準就點雪球，擊中後，照片裏的臉會變形並沾滿雪</li>
+  </ol>
+  <p class="note">每局投 5 次。甩得愈用力，雪球飛得愈遠。鏡頭畫面只在你的手機上處理，不會上傳。</p>
+  <button id="go" class="btn">開始（開啟鏡頭和動作感應）</button>
+  <p id="loading"></p>
+</div>
+
+<div id="result" class="panel" hidden>
+  <canvas id="freeze"></canvas>
+  <div class="card hide">
+    <div id="rTitle">命中！</div>
+    <div id="rStats"></div>
+    <div class="row">
+      <button id="saveBtn" class="btn ghost">儲存／分享</button>
+      <button id="nextBtn" class="btn">下一球</button>
+    </div>
+  </div>
+</div>
+
+<canvas id="fx"></canvas>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const video=$('#cam'),fx=$('#fx'),ctx=fx.getContext('2d');
+const fz=$('#freeze'),fctx=fz.getContext('2d');
+const VER='0.10.14';
+const CDN=`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${VER}`;
+const MODEL='https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
+const ROUNDS=5,HIT=0.38,HOLD=1500,AIM_MAX=6000,FLICK_MAX=3000;
+const store={get(k){try{return localStorage.getItem('snow_'+k)}catch(e){return null}},set(k,v){try{localStorage.setItem('snow_'+k,v)}catch(e){}}};
+
+let lm=null,face=null,faceT=0,W=0,H=0,lastVT=-1;
+let state='off',score=0,throws=0,best=+(store.get('best')||0);
+let timers=[],aimHist=[],flick=null,motionSeen=false,recentAcc=[],hold={v:0,t:0};
+let power=0,clearT=0,waitT=0,lastFw=150,lastNow=0;
+let ball=null,parts=[],flash=null,shot=null;
+const baseCv=document.createElement('canvas'),outCv=document.createElement('canvas');
+
+function resize(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;fx.width=W*d;fx.height=H*d;ctx.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',resize);resize();
+
+// ---------- 座標換算（影片 object-fit: cover） ----------
+function vscale(){const vw=video.videoWidth||1,vh=video.videoHeight||1;const s=Math.max(W/vw,H/vh);return{vw,vh,s,ox:(W-vw*s)/2,oy:(H-vh*s)/2}}
+function toScreen(p){const v=vscale();return{x:v.ox+p.x*v.vw*v.s,y:v.oy+p.y*v.vh*v.s}}
+function toVideo(q){const v=vscale();return{x:(q.x-v.ox)/v.s,y:(q.y-v.oy)/v.s}}
+function faceInfo(f){const n=toScreen(f[1]),a=toScreen(f[234]),b=toScreen(f[454]);return{dot:n,fw:Math.max(40,Math.hypot(a.x-b.x,a.y-b.y))}}
+
+// ---------- 聲效 ----------
+let ac=null;
+function initAudio(){try{ac=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){ac=null}}
+function noise(dur,f0,f1,vol){if(!ac)return;const n=Math.floor(ac.sampleRate*dur),b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);const s=ac.createBufferSource();s.buffer=b;const fl=ac.createBiquadFilter();fl.type='bandpass';const t=ac.currentTime;fl.frequency.setValueAtTime(f0,t);fl.frequency.linearRampToValueAtTime(f1,t+dur);const g=ac.createGain();g.gain.value=vol;s.connect(fl).connect(g).connect(ac.destination);s.start()}
+function beep(f,d,v=.25){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start();o.stop(t+d)}
+function say(t){try{if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t);u.lang='zh-TW';u.rate=1.3;u.volume=1;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+
+// ---------- 開始 ----------
+const setLoad=t=>$('#loading').textContent=t;
+$('#go').addEventListener('click',async()=>{
+  const btn=$('#go');btn.disabled=true;initAudio();say(' ');
+  try{if(window.DeviceMotionEvent&&typeof DeviceMotionEvent.requestPermission==='function')await DeviceMotionEvent.requestPermission()}catch(e){}
+  addEventListener('devicemotion',onMotion);
+  setLoad('正在開啟鏡頭…');
+  try{
+    const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
+    video.srcObject=st;await video.play();
+  }catch(e){setLoad('無法開啟鏡頭：請用手機瀏覽器經 https 網址打開，並允許使用相機。');btn.disabled=false;return}
+  setLoad('正在載入臉部偵測（第一次需要幾秒）…');
+  try{lm=await loadLM()}catch(e){setLoad('AI 模型載入失敗，請檢查網絡再試。');btn.disabled=false;return}
+  $('#start').hidden=true;newGame();requestAnimationFrame(loop);
+});
+async function loadLM(){
+  const v=await import(`${CDN}/vision_bundle.mjs`);
+  const fs=await v.FilesetResolver.forVisionTasks(`${CDN}/wasm`);
+  const opt=d=>({baseOptions:{modelAssetPath:MODEL,delegate:d},runningMode:'VIDEO',numFaces:1});
+  try{return await v.FaceLandmarker.createFromOptions(fs,opt('GPU'))}catch(e){return await v.FaceLandmarker.createFromOptions(fs,opt('CPU'))}
+}
+
+// ---------- 遊戲流程 ----------
+const sb=$('#snowball');
+function show(m,s){$('#msg').textContent=m||'';$('#sub').textContent=s||''}
+function label(t){$('#sbLbl').textContent=t}
+function hud(){$('#hScore').textContent='分數 '+score;$('#hRound').textContent=`第 ${Math.min(throws+1,ROUNDS)}／${ROUNDS} 球`;$('#hBest').textContent='最高 '+best}
+function setBlur(b){video.style.filter=b?'blur(24px) brightness(1.15)':'none'}
+function later(f,ms){timers.push(setTimeout(f,ms))}
+function clearTimers(){timers.forEach(clearTimeout);timers=[]}
+function newGame(){score=0;throws=0;state='idle';hud();show('對着朋友的臉','點雪球，擺好投擲姿勢');label('點雪球開始')}
+
+// 1. 撳雪球 → 3、2、1
+function startCount(){
+  state='count';setBlur(true);label('擺好姿勢…');
+  const n=['3','2','1'],w=['三','二','一'];
+  n.forEach((x,i)=>later(()=>{show(x,'擺好投擲姿勢');beep(520,.15);say(w[i])},i*850));
+  later(startFlick,3*850);
+}
+// 2. 一之後甩手機（決定力度）
+function startFlick(){
+  if(!motionSeen){power=.6;startAim(true);return}
+  state='flick';flick=null;show('甩！','用力甩手機，記得握緊');label('甩手機！');beep(990,.3,.35);say('甩');
+  later(()=>{if(state!=='flick')return;state='wait';waitT=performance.now();setBlur(false);show('沒有甩動','再點雪球重新開始');later(()=>{state='idle';label('點雪球開始')},1200)},FLICK_MAX);
+}
+// 3. 畫面變清，瞄準
+function startAim(noMotion){
+  state='aim';clearT=performance.now();aimHist=[];setBlur(false);sb.classList.add('fire');
+  show('瞄準！',noMotion?'偵測不到動作感應，使用標準力度':'對準紅點就點雪球');label('對準就點雪球！');beep(700,.08);
+  later(()=>{if(state==='aim')show('','')},900);
+}
+function afterRound(ms){state='wait';waitT=performance.now();sb.classList.remove('fire');later(()=>{
+  if(throws>=ROUNDS){const rec=score>best;if(rec){best=score;store.set('best',best)}state='over';hud();show('總分 '+score,rec?'新紀錄！點雪球再玩一次':`最高分 ${best}・點雪球再玩一次`);label('點雪球再玩一次')}
+  else{state='idle';hud();show('','點雪球投下一球');label('點雪球開始')}
+},ms)}
+
+// ---------- 雪球掣 ----------
+sb.addEventListener('pointerdown',e=>{
+  e.preventDefault();sb.classList.add('hold');setTimeout(()=>sb.classList.remove('hold'),140);
+  if(state==='wait'&&!ball&&performance.now()-waitT>3000&&$('#result').hidden){clearTimers();state=throws>=ROUNDS?'over':'idle'}
+  if(state==='over'){newGame()}
+  if(state==='idle'){startCount();return}
+  if(state==='aim')fire();
+});
+
+// ---------- 動作感應：甩手機 ----------
+const powerOf=p=>Math.max(0,Math.min(1,(p-5)/20));
+function onMotion(e){
+  const a=e.acceleration;if(!a||a.x==null)return;motionSeen=true;
+  const m=Math.hypot(a.x,a.y,a.z),t=performance.now();
+  recentAcc.push({t,m});while(recentAcc.length&&t-recentAcc[0].t>HOLD)recentAcc.shift();
+  const p=powerOf(m);if(p>=hold.v||t-hold.t>HOLD)hold={v:p,t};
+  if(state!=='flick')return;
+  if(!flick){if(m>8)flick={t0:t,peak:m};return}
+  if(m>flick.peak)flick.peak=m;
+  const age=t-flick.t0;
+  if(age>=240&&flick.peak>11){power=powerOf(flick.peak);flick=null;noise(.25,500,1800,.35);startAim(false)}
+  else if(age>500)flick=null;
+}
+const needPow=wr=>Math.max(.12,Math.min(.5,.15+(.3-wr)*1.2)); // 塊面愈細＝愈遠＝要愈大力
+const pct=v=>Math.round(v*100)+'%';
+
+// 4. 對準撳雪球 → 判斷
+function fire(){
+  const now=performance.now(),rt=(now-clearT)/1000;sb.classList.remove('fire');
+  let s=aimHist[aimHist.length-1];if(s&&now-s.t>250)s=null;
+  let res;
+  if(!s)res={hit:false,why:'看不到臉',sub:'把鏡頭對準朋友再試'};
+  else{
+    const d=Math.hypot(s.dx,s.dy)/s.fw,need=needPow(s.fw/s.ww);
+    if(power<need)res={hit:false,short:true,why:'力度不夠！',sub:`雪球掉到地上了（力度 ${pct(power)}，要 ${pct(need)}）`};
+    else if(d>HIT)res={hit:false,why:'投歪了！',sub:'差一點，下次瞄準些'};
+    else{const acc=1-d/HIT,spd=Math.max(0,Math.min(1,(2.2-rt)/1.8)),bull=d<.07;
+      res={hit:true,bull,pts:Math.round(acc*600+spd*300+(bull?200:0)+(power>.85?50:0))}}
+  }
+  res.rt=rt;res.power=power;res.aim=s;throws++;
+  noise(.35,400,2200,.5);
+  if(res.hit){
+    try{shot=captureShot(res)}catch(e){shot=null}
+    if(shot){startHitAnim();return}
+  }
+  state='fly';ball={t0:now,dur:520,res,trail:[]};show('','');
+}
+
+// ---------- 掟中：先定格，雪球再飛埋去爆開 ----------
+const mid=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
+const eyeL=f=>f[468]||mid(f[33],f[133]),eyeR=f=>f[473]||mid(f[362],f[263]),mouth=f=>mid(f[13],f[14]);
+const FX=[
+  {name:'爆眼怪',ops:f=>[[eyeL(f),.32,.9],[eyeR(f),.32,.9]]},
+  {name:'大豬鼻',ops:f=>[[f[4],.36,.92],[eyeL(f),.18,-.75],[eyeR(f),.18,-.75]]},
+  {name:'大口怪',ops:f=>[[mouth(f),.5,.9],[eyeL(f),.15,-.6],[eyeR(f),.15,-.6]]},
+  {name:'外星人',ops:f=>[[f[151],.6,.85],[eyeL(f),.24,.85],[eyeR(f),.24,.85],[f[152],.4,-.85]]},
+  {name:'河豚',ops:f=>[[f[50],.45,.85],[f[280],.45,.85],[mouth(f),.22,-.85],[eyeL(f),.15,-.6],[eyeR(f),.15,-.6]]},
+  {name:'大小眼',ops:f=>[[eyeL(f),.4,.92],[eyeR(f),.22,-.85],[mouth(f),.3,.6]]},
+  {name:'小頭鬼',ops:f=>[[f[4],.75,-.6],[mouth(f),.35,.85]]},
+];
+function captureShot(res){
+  const vw=video.videoWidth,vh=video.videoHeight;
+  if(baseCv.width!==vw||baseCv.height!==vh){baseCv.width=vw;baseCv.height=vh}
+  baseCv.getContext('2d').drawImage(video,0,0,vw,vh);
+  const f=face?face.map(p=>({x:p.x*vw,y:p.y*vh})):null;
+  let ops=[],name='';
+  if(f){const i=Math.floor(Math.random()*FX.length);ops=FX[i].ops(f);name=FX[i].name;
+    if(Math.random()<.45){const Q=FX[(i+1+Math.floor(Math.random()*(FX.length-1)))%FX.length];ops.push(Q.ops(f)[0])}}
+  return{base:baseCv,res,face:f,ops,name,hit:toVideo({x:W/2,y:H/2}),seed:1+Math.floor(Math.random()*1e6)};
+}
+function startHitAnim(){
+  state='shotanim';show('','');
+  renderShot(0);
+  fz.style.transition='none';fz.style.transform='none';
+  $('.card').classList.add('hide');$('#result').hidden=false;
+  ball={t0:performance.now(),dur:520,res:shot.res,trail:[],to:{x:W/2,y:H/2}};
+}
+function onHitLand(){
+  score+=shot.res.pts;hud();
+  burst(W/2,H/2,Math.max(3,lastFw/40),44);noise(.3,1800,250,1);shake($('#result'));
+  [.45,.8,1].forEach((m,i)=>later(()=>{try{renderShot(m)}catch(e){}},i*90));
+  later(()=>{
+    const v=vscale(),f=shot.face,c=f?mid(f[234],f[454]):shot.hit,p={x:v.ox+c.x*v.s,y:v.oy+c.y*v.s};shot.zoomAt=p;
+    fz.style.transformOrigin=`${p.x}px ${p.y}px`;void fz.offsetWidth;
+    fz.style.transition='transform .6s cubic-bezier(.2,1.5,.4,1)';
+    fz.style.transform=`translate(${W/2-p.x}px,${H*.4-p.y}px) scale(2)`;
+  },300);
+  later(()=>{
+    state='shot';const r=shot.res;
+    $('#rTitle').textContent=r.bull?'正中紅心！':'命中！';
+    $('#rStats').textContent=`${shot.name?'變成「'+shot.name+'」・':''}+${r.pts} 分・反應 ${r.rt.toFixed(2)} 秒・力度 ${pct(r.power)}`;
+    $('.card').classList.remove('hide');
+  },950);
+}
+function warp(img,cx,cy,r,s){
+  const w=img.width,h=img.height,d=img.data,src=new Uint8ClampedArray(d);
+  const x0=Math.max(0,Math.floor(cx-r)),x1=Math.min(w-1,Math.ceil(cx+r)),y0=Math.max(0,Math.floor(cy-r)),y1=Math.min(h-1,Math.ceil(cy+r));
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+    const dx=x-cx,dy=y-cy,dd=Math.hypot(dx,dy);if(dd>=r)continue;
+    const t=dd/r,f=1-s*(1-t*t);let sx=cx+dx*f,sy=cy+dy*f;
+    sx=Math.max(0,Math.min(w-1.001,sx));sy=Math.max(0,Math.min(h-1.001,sy));
+    const ix=sx|0,iy=sy|0,fx2=sx-ix,fy=sy-iy,i00=(iy*w+ix)*4,i10=i00+4,i01=i00+w*4,i11=i01+4,o=(y*w+x)*4;
+    for(let c=0;c<3;c++)d[o+c]=(src[i00+c]*(1-fx2)+src[i10+c]*fx2)*(1-fy)+(src[i01+c]*(1-fx2)+src[i11+c]*fx2)*fy;
+  }
+}
+function rng(seed){return()=>((seed=(seed*16807)%2147483647)/2147483647)}
+function blob(c,x,y,r){c.beginPath();c.arc(x,y,r,0,7);c.fill()}
+function drawSplat(c,x,y,r,seed){
+  const rand=rng(seed);c.save();c.fillStyle='rgba(255,255,255,.96)';c.shadowColor='rgba(110,160,215,.7)';c.shadowBlur=r*.18;
+  blob(c,x,y,r*.7);
+  for(let i=0;i<10;i++){const a=rand()*7,dd=r*(.5+rand()*.4);blob(c,x+Math.cos(a)*dd,y+Math.sin(a)*dd,r*(.22+rand()*.25))}
+  for(let i=0;i<12;i++){const a=rand()*7,dd=r*(1.1+rand()*.9);blob(c,x+Math.cos(a)*dd,y+Math.sin(a)*dd,r*(.05+rand()*.1))}
+  c.shadowBlur=0;c.fillStyle='rgba(200,225,250,.6)';
+  for(let i=0;i<5;i++){const a=rand()*7,dd=r*rand()*.5;blob(c,x+Math.cos(a)*dd,y+Math.sin(a)*dd,r*.08)}
+  c.restore();
+}
+// 痴喺塊面嘅雪：額頭、面珠、下巴、頭髮，仲有啲溶緊向下流
+const STICK=[10,67,297,109,338,50,280,205,425,152,172,397,234,454,151,4];
+function drawStuck(c,f,fw,seed,m){
+  const rand=rng(seed+7);c.save();c.fillStyle='rgba(255,255,255,.95)';c.shadowColor='rgba(110,160,215,.6)';c.shadowBlur=fw*.02;
+  const pool=STICK.slice();
+  for(let i=0;i<7;i++){
+    const p=f[pool.splice(Math.floor(rand()*pool.length),1)[0]],r=fw*(.035+rand()*.06)*m;
+    if(!p||r<=0)continue;
+    const ox=(rand()-.5)*fw*.08,oy=(rand()-.5)*fw*.08,x=p.x+ox,y=p.y+oy;
+    blob(c,x,y,r);for(let j=0;j<4;j++){const a=rand()*7;blob(c,x+Math.cos(a)*r*.7,y+Math.sin(a)*r*.7,r*(.4+rand()*.3))}
+    if(rand()<.6){const len=r*(1.5+rand()*2.5);c.beginPath();c.moveTo(x-r*.3,y);c.quadraticCurveTo(x-r*.2,y+len,x,y+len+r*.25);c.quadraticCurveTo(x+r*.2,y+len,x+r*.3,y);c.fill();blob(c,x,y+len,r*.28)}
+  }
+  c.restore();
+}
+function renderShot(m){
+  const {base,face:f,hit,seed,ops}=shot,w=base.width,h=base.height;
+  if(fz.width!==w||fz.height!==h){fz.width=w;fz.height=h}fctx.drawImage(base,0,0);
+  if(m<=0)return;
+  let fw=w*.25;
+  if(f){fw=Math.hypot(f[234].x-f[454].x,f[234].y-f[454].y);
+    const img=fctx.getImageData(0,0,w,h);for(const [p,rr,s] of ops)warp(img,p.x,p.y,rr*fw,s*m);fctx.putImageData(img,0,0);
+    drawStuck(fctx,f,fw,seed,m);
+  }
+  drawSplat(fctx,hit.x,hit.y,fw*.26*(.6+.4*m),seed);
+}
+$('#saveBtn').addEventListener('click',()=>{
+  if(!shot||!shot.zoomAt)return;const v=vscale(),p=shot.zoomAt;
+  const sx=(p.x-W/4-v.ox)/v.s,sy=(p.y-H*.2-v.oy)/v.s,sw=W/2/v.s,shh=H/2/v.s;
+  const out=outCv,k=Math.min(2,1600/Math.max(sw,shh));
+  out.width=Math.round(sw*k);out.height=Math.round(shh*k);const o=out.getContext('2d');
+  o.fillStyle='#000';o.fillRect(0,0,out.width,out.height);o.drawImage(fz,sx,sy,sw,shh,0,0,out.width,out.height);
+  const fs=Math.round(out.width*.07);o.save();o.font=`900 ${fs}px -apple-system,"PingFang HK",sans-serif`;
+  o.fillStyle='#fff';o.shadowColor='#000';o.shadowBlur=fs*.4;o.textBaseline='top';o.fillText(`雪球對決 +${shot.res.pts}`,fs*.5,fs*.5);o.restore();
+  out.toBlob(async b=>{
+    if(!b)return;const file=new File([b],'snowball.jpg',{type:'image/jpeg'});
+    try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'雪球對決'});return}}catch(e){if(e.name==='AbortError')return}
+    const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='snowball.jpg';document.body.appendChild(a);a.click();a.remove();
+  },'image/jpeg',.9);
+});
+$('#nextBtn').addEventListener('click',()=>{$('#result').hidden=true;$('.card').classList.add('hide');fz.style.transition='none';fz.style.transform='none';shot=null;afterRound(0)});
+
+// ---------- 掟唔中：喺現場畫面落地爆開 ----------
+function onMissLand(res,tx,ty){
+  burst(tx,ty,Math.max(2,lastFw/40)*(res.short?.6:.8),18);noise(.2,300,90,.6);shake($('#stage'));
+  if(res.hit){score+=res.pts;show(res.bull?'正中紅心！':'命中！',`+${res.pts} 分`)}else show(res.why,res.sub);
+  hud();afterRound(1700);
+}
+
+// ---------- 爆開嘅雪粒 ----------
+function burst(x,y,s,n){
+  for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=s*(1.5+Math.random()*5);
+    parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-s*1.5,r:s*(.5+Math.random()*1.4),t:0,life:450+Math.random()*450})}
+  flash={x,y,t0:performance.now(),r:s*16};
+}
+function drawParts(now){
+  const dt=Math.min(3,(now-lastNow)/16.7);lastNow=now;
+  ctx.save();
+  if(flash){const k=(now-flash.t0)/320;if(k>=1)flash=null;else{
+    ctx.globalAlpha=1-k;ctx.fillStyle='#fff';blob(ctx,flash.x,flash.y,flash.r*(.3+k*.5));
+    ctx.strokeStyle='#dff3ff';ctx.lineWidth=6*(1-k);ctx.beginPath();ctx.arc(flash.x,flash.y,flash.r*(.4+k*1.4),0,7);ctx.stroke()}}
+  for(const p of parts){p.t+=16.7*dt;p.vy+=.35*dt;p.vx*=.98;p.x+=p.vx*dt;p.y+=p.vy*dt;
+    ctx.globalAlpha=Math.max(0,1-p.t/p.life);ctx.fillStyle='#fff';blob(ctx,p.x,p.y,p.r)}
+  ctx.restore();parts=parts.filter(p=>p.t<p.life);
+}
+function shake(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
+
+// ---------- 主迴圈 ----------
+function loop(now){
+  requestAnimationFrame(loop);
+  const live=state!=='shotanim'&&state!=='shot';
+  if(live&&lm&&video.readyState>=2&&video.currentTime!==lastVT){
+    lastVT=video.currentTime;
+    try{const r=lm.detectForVideo(video,now);if(r.faceLandmarks&&r.faceLandmarks.length){face=r.faceLandmarks[0];faceT=now}else if(now-faceT>300)face=null}catch(e){}
+  }
+  const cx=W/2,cy=H/2,fi=face?faceInfo(face):null;if(fi&&live)lastFw=fi.fw;
+  if(state==='aim'&&fi){aimHist.push({t:now,dx:fi.dot.x-cx,dy:fi.dot.y-cy,fw:fi.fw,ww:W});while(aimHist.length&&now-aimHist[0].t>1500)aimHist.shift()}
+  if(state==='aim'&&now-clearT>AIM_MAX){throws++;sb.classList.remove('fire');show('太慢了！','畫面變清晰後要快點出手');noise(.2,300,90,.6);hud();afterRound(1600)}
+  ctx.clearRect(0,0,W,H);
+  if(live){
+    if(fi&&state!=='count'&&state!=='flick')drawDot(fi);
+    drawCross(cx,cy,!!(fi&&state==='aim'&&Math.hypot(fi.dot.x-cx,fi.dot.y-cy)<fi.fw*.08));
+  }
+  // 力度表：甩完之後顯示今次嘅力度
+  const age=now-hold.t,shown=(state==='aim'||state==='fly')?power:(age<HOLD?hold.v:hold.v*Math.max(0,1-(age-HOLD)/300));
+  $('#meter i').style.height=pct(shown);
+  $('#meterLbl').textContent=shown>.02?'力度 '+pct(shown):'力度';
+  $('#meter b').style.bottom=pct(fi?needPow(fi.fw/W):.3);
+  if(ball){
+    const k=Math.min(1,(now-ball.t0)/ball.dur),r=ball.res,e=1-(1-k)*(1-k);
+    let tx=cx,ty=cy;
+    if(ball.to){tx=ball.to.x;ty=ball.to.y}
+    else if(r.aim&&fi){tx=fi.dot.x-r.aim.dx;ty=fi.dot.y-r.aim.dy}
+    if(r.short){tx=cx;ty=H*.9}
+    const sx=cx+W*.12,sy=H+60,x=sx+(tx-sx)*e,y=sy+(ty-sy)*e-Math.sin(e*Math.PI)*H*(r.short?.1:.22);
+    const end=r.short?18:Math.max(12,lastFw*.16),rad=end+(95-end)*Math.pow(1-e,1.4);
+    const pv=ball.trail[ball.trail.length-1]||{x,y},vx=x-pv.x,vy=y-pv.y,sp=Math.hypot(vx,vy);
+    ball.trail.push({x,y,r:rad});if(ball.trail.length>9)ball.trail.shift();
+    ball.trail.forEach((p,i)=>{ctx.globalAlpha=.06+.3*i/ball.trail.length;ctx.fillStyle='#fff';blob(ctx,p.x,p.y,p.r*.85)});
+    ctx.globalAlpha=1;
+    drawBall(x,y,rad,Math.atan2(vy,vx),1+Math.min(sp/60,.45),k*16);
+    if(k>=1){const b=ball;ball=null;if(b.to)onHitLand();else onMissLand(r,tx,ty)}
+  }
+  drawParts(now);
+}
+function drawCross(x,y,on){ctx.strokeStyle=on?'#ff5a5a':'rgba(255,255,255,.92)';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x,y,22,0,7);
+  for(const [a,b,c,d] of [[-36,0,-12,0],[12,0,36,0],[0,-36,0,-12],[0,12,0,36]]){ctx.moveTo(x+a,y+b);ctx.lineTo(x+c,y+d)}ctx.stroke()}
+function drawDot(fi){const r=Math.max(5,fi.fw*.045);ctx.save();ctx.fillStyle='#ff2d2d';ctx.shadowColor='#ff2d2d';ctx.shadowBlur=14;blob(ctx,fi.dot.x,fi.dot.y,r);ctx.restore()}
+function drawBall(x,y,r,ang,st,rot){
+  ctx.save();ctx.translate(x,y);ctx.rotate(ang);ctx.scale(st,1/st);ctx.rotate(-ang);
+  const g=ctx.createRadialGradient(-r*.35,-r*.35,r*.1,0,0,r);g.addColorStop(0,'#fff');g.addColorStop(.6,'#eaf5ff');g.addColorStop(1,'#a9cdee');
+  ctx.fillStyle=g;blob(ctx,0,0,r);
+  ctx.strokeStyle='rgba(140,180,225,.75)';ctx.lineWidth=Math.max(1.5,r*.09);ctx.lineCap='round';
+  ctx.beginPath();ctx.arc(0,0,r*.62,rot,rot+1.9);ctx.stroke();ctx.beginPath();ctx.arc(0,0,r*.35,rot+3.2,rot+4.4);ctx.stroke();
+  ctx.restore();
+}
+hud();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bubble Clock</title>
+<style>
+html,body{margin:0;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;height:100%;overflow:hidden;background:#05081a;color:#fff;font-family:system-ui,sans-serif}
+canvas{display:block;position:fixed;inset:0;width:100vw;height:100vh;touch-action:none}
+.hide{opacity:0!important;pointer-events:none!important}
+body.idle{cursor:none}
+input{-webkit-user-select:text;user-select:text}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<style>
+#hud{position:fixed;left:max(24px,3vw);bottom:max(20px,3vh);pointer-events:none;transition:opacity .6s;text-shadow:0 2px 14px rgba(0,0,0,.5)}
+#time{font-size:clamp(30px,5.5vw,60px);font-weight:200;letter-spacing:.06em;font-variant-numeric:tabular-nums;opacity:.88}
+#count,#alarmInfo{font-size:14px;opacity:.65;margin-top:4px;letter-spacing:.04em}
+#alarmInfo{color:#ffe2a0;opacity:.85}
+#hours{display:flex;gap:2px;margin-top:9px;width:min(300px,70vw)}
+#hours i{flex:1;height:5px;border-radius:3px;transition:opacity 1s}
+#ctrl{position:fixed;top:14px;right:14px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;max-width:calc(100vw - 28px);transition:opacity .6s}
+button{min-height:40px;background:rgba(20,26,56,.55);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:999px;padding:8px 15px;font:inherit;font-size:14px;cursor:pointer;}
+button:hover{background:rgba(255,255,255,.16)}
+button:focus-visible,input:focus-visible{outline:2px solid #9fd4ff;outline-offset:2px}
+button.on{background:rgba(150,205,255,.3);border-color:rgba(190,225,255,.5)}
+#intro{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;pointer-events:none;transition:opacity 1.8s;padding:24px;font-size:clamp(15px,2vw,21px);line-height:2;letter-spacing:.08em;text-shadow:0 2px 16px rgba(0,0,0,.7)}
+#intro b{font-weight:500;color:#cfe8ff}
+#panel{position:fixed;top:66px;right:14px;width:min(280px,calc(100vw - 28px));padding:16px;border-radius:18px;background:rgba(12,16,40,.92);border:1px solid rgba(255,255,255,.18);;transition:opacity .3s;font-size:14px;line-height:1.6}
+#panel input{width:100%;margin:10px 0;font:inherit;font-size:18px;padding:8px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;color-scheme:dark}
+#panel .row{display:flex;gap:8px}#panel .row button{flex:1}
+#panel p{margin:8px 0 0;opacity:.6;font-size:13px}
+#toast{position:fixed;left:50%;top:22%;transform:translateX(-50%);padding:14px 26px;border-radius:999px;background:rgba(255,205,110,.22);border:1px solid rgba(255,220,150,.55);font-size:clamp(18px,2.6vw,26px);letter-spacing:.1em;transition:opacity .8s;pointer-events:none;text-shadow:0 2px 12px rgba(0,0,0,.5)}
+</style>
+<div id="intro"><div>1440 soap bubbles for the 1440 minutes in a day, one color per hour<br>Every minute, a big bubble splits into <b>60</b> small ones<br>Every second, one pops and becomes a star<br>On the hour, the big bubbles spell out the hour<br><small style="opacity:.65">Tap: bubbles show the time &nbsp; Drag: make wind</small></div></div>
+<div id="hud"><div id="time">--:--:--</div><div id="count"></div><div id="alarmInfo"></div><div id="hours"></div></div>
+<div id="ctrl">
+  <button id="bTime" class="on" title="T">Time</button>
+  <button id="bSound" title="S">Sound: off</button>
+  <button id="bRain" title="R">Rain</button>
+  <button id="bAlarm">Alarm</button>
+  <button id="bFull" title="F">Full screen</button>
+</div>
+<div id="panel" class="hide">
+  <div>Alarm / countdown</div>
+  <input id="alarmIn" type="time" aria-label="Alarm time">
+  <div class="row"><button id="aSet">Set</button><button id="aClear">Clear</button></div>
+  <p>The bubble for that minute grows and glows gold, then bursts into golden bubbles when the time comes.</p>
+</div>
+<div id="toast" class="hide">Time is up</div>
+<pre id="diag" class="hide" style="position:fixed;left:12px;top:12px;margin:0;padding:10px 12px;border-radius:10px;background:rgba(0,0,0,.75);font:12px/1.5 ui-monospace,Menlo,monospace;color:#9f9;pointer-events:none;z-index:9;white-space:pre"></pre>
+
+<script>
+{
+const TAU = Math.PI * 2, rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const ease = t => t * t * (3 - 2 * t);
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1, R = 12, RS = 4, CR = 40, T = 0, lastT = performance.now();
+let big = [], small = [], rings = [], drops = [], flashes = [], form = null, dayKey = '';
+let anchor = { x: 0, y: 0, a: 0 }, doomed = null, splitMin = null, graceKey = -1, curHour = 0;
+let raining = false, rain = [], alarmK = null, goldMin = -1;
+const minuteId = d => Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 60000);
+const RISE = 13, hourHue = h => (200 + h * 15) % 360;
+
+/* ---------- 泡泡圖樣：每個鐘一種顏色 ---------- */
+function makeSprite(px, hue, small) {
+  const c = document.createElement('canvas'); c.width = c.height = px;
+  const g = c.getContext('2d'), cx = px / 2, r = px / 2 - Math.max(1, px * .02);
+  const rg = g.createRadialGradient(cx - r * .25, cx - r * .3, r * .05, cx, cx, r);
+  rg.addColorStop(0, 'rgba(255,255,255,0.04)');
+  rg.addColorStop(.7, `hsla(${hue},80%,82%,${small ? .12 : .06})`);
+  rg.addColorStop(.93, `hsla(${hue},85%,80%,${small ? .5 : .34})`);
+  rg.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = rg; g.beginPath(); g.arc(cx, cx, r, 0, TAU); g.fill();
+  const light = rand(0, TAU), N = 40;
+  g.lineWidth = Math.max(1.2, px * .035);
+  for (let i = 0; i < N; i++) {
+    const a0 = i / N * TAU, a1 = (i + 1.25) / N * TAU, k = .5 + .5 * Math.cos(a0 - light);
+    const hh = (hue + Math.sin(a0 * 2 + light) * 40 + 360) % 360;
+    g.strokeStyle = `hsla(${hh},95%,${small ? 76 : 72}%,${(small ? .3 : .18) + .34 * k})`;
+    g.beginPath(); g.arc(cx, cx, r * .93, a0, a1); g.stroke();
+  }
+  g.save(); g.translate(cx - r * .4, cx - r * .42); g.rotate(-.75);
+  g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.ellipse(0, 0, r * .2, r * .085, 0, 0, TAU); g.fill(); g.restore();
+  g.fillStyle = 'rgba(255,255,255,.4)'; g.beginPath(); g.arc(cx + r * .45, cx + r * .4, r * .07, 0, TAU); g.fill();
+  return c;
+}
+// 每個泡預先畫好幾個尺寸，畫嘅時候揀最接近嘅，避免縮細時閃爍
+const BIG_PX = [12, 16, 20, 24, 30, 38, 48, 64, 96], SMALL_PX = [6, 8, 10, 12, 15, 19, 24, 32, 48];
+// 所有圖案合併入一張大圖（atlas），避免開幾百塊canvas令顯示卡重新載入而閃爍
+const DG = { frames: 0, gap: 0, long: 0, resizes: 0, taps: 0, splits: 0, errs: [], fps: 0, aMin: 1, aMax: 0, aAvg: 0 };
+window.addEventListener('error', e => { DG.errs.push(String(e.message).slice(0, 80)); });
+const ATLAS = document.createElement('canvas'); ATLAS.width = 2048; ATLAS.height = 1536;
+const actxA = ATLAS.getContext('2d');
+let ax = 0, ay = 0, rowH = 0;
+function toAtlas(c) {
+  const sz = c.width;
+  if (ax + sz + 2 > ATLAS.width) { ax = 0; ay += rowH + 2; rowH = 0; }
+  actxA.drawImage(c, ax, ay); const e = { x: ax, y: ay, s: sz };
+  ax += sz + 2; rowH = Math.max(rowH, sz); return e;
+}
+function blit(e, x, y, w, h) { ctx.drawImage(ATLAS, e.x, e.y, e.s, e.s, x, y, w, h); }
+const SPR = [], SPS = [];
+for (let h = 0; h < 24; h++) {
+  SPR.push([0, 1].map(() => BIG_PX.slice().reverse().map(px => toAtlas(makeSprite(px, hourHue(h), false))).reverse()));
+}
+for (let h = 0; h < 24; h++) SPS.push(SMALL_PX.slice().reverse().map(px => toAtlas(makeSprite(px, hourHue(h), true))).reverse());
+function pick(set, px) { for (const e of set) if (e.s >= px) return e; return set[set.length - 1]; }
+// 排字用嘅遮罩canvas：只開一塊，重複使用
+const MASK = document.createElement('canvas'), MG = MASK.getContext('2d', { willReadFrequently: true });
+function mask(mw, mh) { if (MASK.width !== mw || MASK.height !== mh) { MASK.width = mw; MASK.height = mh; } else MG.clearRect(0, 0, mw, mh); return MG; }
+function makeGlow(c0, c1) {
+  const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+  const rg = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  rg.addColorStop(0, c0); rg.addColorStop(.45, c1); rg.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = rg; g.fillRect(0, 0, 128, 128); return c;
+}
+const GLOW = toAtlas(makeGlow('rgba(255,240,255,.55)', 'rgba(180,220,255,.22)'));
+const GOLD = toAtlas(makeGlow('rgba(255,235,170,.8)', 'rgba(255,190,80,.28)'));
+
+/* ---------- 星空層：爆咗嘅細泡變成星 ---------- */
+const MAXS = 86400, starXY = new Float32Array(MAXS * 3);
+let starN = 0;
+const layer = document.createElement('canvas'), lctx = layer.getContext('2d');
+function starDraw(i) {
+  const x = starXY[i * 3] * W, y = starXY[i * 3 + 1] * H, a = starXY[i * 3 + 2], sz = a > .4 ? 1.7 : 1.1;
+  lctx.globalAlpha = a; lctx.fillStyle = '#fff'; lctx.fillRect(x - sz / 2, y - sz / 2, sz, sz);
+  if (a > .4) { lctx.globalAlpha = a * .35; lctx.fillRect(x - sz * 1.8, y - .4, sz * 3.6, .8); lctx.fillRect(x - .4, y - sz * 1.8, .8, sz * 3.6); }
+}
+function addStar(x, y) {
+  if (starN >= MAXS) return;
+  const a = Math.random() < .012 ? rand(.45, .8) : rand(.03, .11);
+  starXY[starN * 3] = x / W; starXY[starN * 3 + 1] = y / H; starXY[starN * 3 + 2] = a;
+  starDraw(starN); starN++;
+}
+function rebuildStars() {
+  layer.width = W * DPR; layer.height = H * DPR; lctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  for (let i = 0; i < starN; i++) starDraw(i);
+}
+function clearStars() { starN = 0; lctx.clearRect(0, 0, W, H); }
+
+/* ---------- 整點排字 ---------- */
+function digitTargets(txt, list) {
+  const mw = Math.ceil(W / 4), mh = Math.ceil(H / 4), g = mask(mw, mh);
+  const fs = Math.min(mh * .66, mw * .88 / (txt.length * .6));
+  g.font = `800 ${fs}px "Avenir Next","Helvetica Neue",Arial,sans-serif`;
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(txt, mw / 2, mh / 2);
+  const data = g.getImageData(0, 0, mw, mh).data;
+  let F = 0; for (let i = 3; i < data.length; i += 4) if (data[i] > 128) F++;
+  const N = list.length, map = new Map();
+  if (!N || !F) return { map, sc: 1 };
+  const sp = Math.max(.6, Math.sqrt(F / N) * .92), pts = [];
+  for (let y = sp / 2, row = 0; y < mh; y += sp, row++)
+    for (let x = (row % 2) * sp / 2; x < mw; x += sp)
+      if (data[((y | 0) * mw + (x | 0)) * 4 + 3] > 128) pts.push([x * 4, y * 4]);
+  for (let i = pts.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [pts[i], pts[j]] = [pts[j], pts[i]]; }
+  pts.length = Math.min(pts.length, N);
+  pts.sort((a, b) => a[0] - b[0]);
+  const bs = list.slice().sort((a, b) => a.x - b.x), step = bs.length / pts.length;
+  for (let i = 0; i < pts.length; i++) map.set(bs[Math.floor(i * step)], pts[i]);
+  return { map, sc: clamp(sp * 4 / (2 * R * .85), .45, 1) };
+}
+
+/* ---------- 尺寸 ---------- */
+function resize() {
+  DG.resizes++;
+  const oW = W, oH = H;
+  DPR = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+  cv.width = W * DPR; cv.height = H * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  R = clamp(Math.sqrt(W * H / 1440) * .34, 6, 22); RS = Math.max(3, R * .42); CR = RS * Math.sqrt(60) * 1.35;
+  if (oW) {
+    for (const b of big) { b.x *= W / oW; b.y *= H / oH; }
+    anchor.x *= W / oW; anchor.y *= H / oH;
+    for (const s of small) { s.x *= W / oW; s.y *= H / oH; }
+  }
+  form = null; rebuildStars(); makeRain();
+}
+
+/* ---------- 建立泡泡（k = 代表一日入面第幾分鐘） ---------- */
+function newBig(k, delay) {
+  return { k, x: rand(0, W), y: rand(0, H), z: rand(.45, 1), a: rand(0, TAU), sp: rand(4, 12), f: rand(.2, .6), ph: rand(0, TAU),
+    v: Math.random() < .5 ? 0 : 1, born: delay == null ? -1 : T + delay, kx: 0, ky: 0, wob: -9, wa: .18 };
+}
+function newSmall(x, y, burst, grow) {
+  const ang = rand(0, TAU), d = Math.sqrt(Math.random()) * CR;
+  const s = { ox: Math.cos(ang) * d, oy: Math.sin(ang) * d, x, y, vx: 0, vy: 0, z: rand(.75, 1.15), ph: rand(0, TAU), born: grow ? T : -1 };
+  if (burst) { const sp = rand(70, 260); s.vx = Math.cos(ang) * sp; s.vy = Math.sin(ang) * sp; }
+  else { s.x = x + s.ox; s.y = y + s.oy; }
+  return s;
+}
+
+/* ---------- 聲音 ---------- */
+let actx = null, soundOn = false;
+function audio() { try { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch (e) {} }
+function tone(freq, dur, vol, force, type) {
+  if (!(soundOn || force) || !actx) return;
+  const t = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
+  o.type = type || 'sine';
+  if (type) o.frequency.setValueAtTime(freq, t);
+  else { o.frequency.setValueAtTime(freq * rand(.85, 1.2), t); o.frequency.exponentialRampToValueAtTime(freq * .22, t + dur); }
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g).connect(actx.destination); o.start(t); o.stop(t + dur + .03);
+}
+function chime() { [880, 1108.7, 1318.5, 1760].forEach((f, i) => setTimeout(() => tone(f, 1.4, .12, true, 'triangle'), i * 180)); }
+
+/* ---------- 效果 ---------- */
+function popFx(s) {
+  flashes.push({ x: s.x, y: s.y, t0: T });
+  rings.push({ x: s.x, y: s.y, r: RS * s.z, t0: T, dur: .4, w: 1.4, c: '#eaf6ff' });
+  for (let i = 0; i < 7; i++) { const a = rand(0, TAU), sp = rand(40, 120); drops.push({ x: s.x, y: s.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 20, t0: T, life: rand(.35, .7), sz: rand(.8, 1.8), c: '#fff' }); }
+  tone(1100, .06, .12);
+}
+function split(x, y, animated, gold) {
+  anchor = { x: clamp(x, CR + 30, W - CR - 30), y: clamp(y, CR + 30, H - CR - 30), a: rand(0, TAU) };
+  for (let i = 0; i < 60; i++) small.push(newSmall(x, y, animated, false));
+  if (!animated) return;
+  const c = gold ? '#ffd98a' : '#eaf6ff', n = gold ? 50 : 16;
+  rings.push({ x, y, r: R, t0: T, dur: .8, w: 2.5, c });
+  if (gold) { rings.push({ x, y, r: R * 2, t0: T + .15, dur: 1.4, w: 3, c }); rings.push({ x, y, r: R * 3, t0: T + .35, dur: 1.8, w: 2, c }); }
+  for (let i = 0; i < n; i++) { const a = rand(0, TAU), sp = rand(60, gold ? 340 : 200); drops.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, t0: T, life: rand(.5, gold ? 1.8 : 1), sz: rand(1, 2.4), c }); }
+  tone(330, .28, .2); setTimeout(() => tone(1500, .05, .06), 60); setTimeout(() => tone(1800, .05, .05), 130);
+}
+
+/* ---------- 由時間重建狀態 ---------- */
+function init(fade) {
+  const d = new Date(), mins = d.getHours() * 60 + d.getMinutes(), s = d.getSeconds();
+  big = []; for (let k = mins + 1; k < 1440; k++) big.push(newBig(k, fade ? rand(0, 2.5) : null));
+  big.sort((a, b) => a.z - b.z);
+  small = []; anchor = { x: rand(W * .3, W * .7), y: rand(H * .3, H * .7), a: rand(0, TAU) };
+  for (let i = 0; i < 60 - s; i++) small.push(newSmall(anchor.x, anchor.y, false, false));
+  doomed = null; splitMin = minuteId(d); rings = []; drops = []; flashes = []; form = null;
+  dayKey = d.toDateString(); clearStars();
+  for (let i = 0, n = mins * 60 + s; i < n; i++) addStar(rand(0, W), rand(0, H));
+}
+
+/* ---------- 背景：一日天色 ---------- */
+const SKY = [[0, '#05081a', '#141a3d'], [5, '#12122f', '#33264f'], [7, '#1c2f52', '#5e4474'], [12, '#0e3656', '#246683'],
+  [17, '#262b58', '#7a4258'], [19, '#191640', '#42264f'], [22, '#070b20', '#18204a'], [24, '#05081a', '#141a3d']];
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const lerpA = (A, B, t) => A.map((v, i) => v + (B[i] - v) * t), rgb = A => `rgb(${A.map(Math.round).join(',')})`, GREY = [32, 40, 58];
+function sky(hf, dim) {
+  let i = 0; while (SKY[i + 1][0] <= hf) i++;
+  const [h0, t0, b0] = SKY[i], [h1, t1, b1] = SKY[i + 1], k = (hf - h0) / (h1 - h0);
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, rgb(lerpA(lerpA(hex(t0), hex(t1), k), GREY, dim)));
+  g.addColorStop(1, rgb(lerpA(lerpA(hex(b0), hex(b1), k), GREY, dim * .6)));
+  return g;
+}
+
+/* ---------- 雨 ---------- */
+function makeRain() { rain = []; for (let i = 0; i < Math.round(W * H / 7000); i++) rain.push({ x: rand(0, W), y: rand(0, H), l: rand(10, 24), v: rand(500, 800) }); }
+let rainDim = 0;
+
+/* ---------- 互動：戳同吹 ---------- */
+let ptr = null;
+function nearestBig(x, y) {
+  let best = null, bd = 1e9;
+  for (const b of big) { if (b.born >= 0 && T < b.born) continue; const d = Math.hypot(b.x - x, b.y - y); if (d < bd) { bd = d; best = b; } }
+  return best && bd < R * best.z * 1.5 + 6 ? best : null;
+}
+function poke(x, y) {
+  let si = -1, sd = 1e9;
+  small.forEach((s, i) => { const d = Math.hypot(s.x - x, s.y - y); if (d < sd) { sd = d; si = i; } });
+  if (si >= 0 && sd < RS * 2.2 + 6) {
+    const sb = small.splice(si, 1)[0]; addStar(sb.x, sb.y); popFx(sb);
+    graceKey = Math.floor(Date.now() / 1000); return;
+  }
+  showTime();
+  const b = nearestBig(x, y);
+  if (!b) return;
+  b.wob = T; b.wa = .22;
+  for (const o of big) {
+    const dx = o.x - x, dy = o.y - y, d = Math.hypot(dx, dy) || 1;
+    if (d < 110) { const f = (1 - d / 110) * 220; o.kx += dx / d * f; o.ky += dy / d * f; if (o !== b && d < 60) { o.wob = T; o.wa = .1; } }
+  }
+  rings.push({ x: b.x, y: b.y, r: R * b.z, t0: T, dur: .5, w: 1.2, c: '#eaf6ff' });
+  tone(520, .12, .08);
+}
+// 㩒一下：大泡排出「時:分」，停一陣再慢慢散開
+// 用少量泡、揀最就近嘅泡去排字
+function sparseTargets(txt, list) {
+  const mw = Math.ceil(W / 4), mh = Math.ceil(H / 4), g = mask(mw, mh);
+  const fs = Math.min(mh * .5, mw * .8 / (txt.length * .6));
+  g.font = `700 ${fs}px "Avenir Next","Helvetica Neue",Arial,sans-serif`;
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(txt, mw / 2, mh / 2);
+  const data = g.getImageData(0, 0, mw, mh).data, sp = Math.max(2, R * 2.15 / 4), pts = [];
+  for (let y = sp / 2, row = 0; y < mh; y += sp, row++)
+    for (let x = (row % 2) * sp / 2; x < mw; x += sp)
+      if (data[((y | 0) * mw + (x | 0)) * 4 + 3] > 128) pts.push([x * 4 + rand(-2, 2), y * 4 + rand(-2, 2)]);
+  for (let i = pts.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [pts[i], pts[j]] = [pts[j], pts[i]]; }
+  const free = list.filter(b => b.born < 0 || T > b.born + 1), map = new Map(), used = new Set();
+  for (const pt of pts) {
+    let best = null, bd = 1e12;
+    for (const b of free) { if (used.has(b)) continue; const dd = (b.x - pt[0]) ** 2 + (b.y - pt[1]) ** 2; if (dd < bd) { bd = dd; best = b; } }
+    if (!best) break;
+    used.add(best); map.set(best, pt);
+  }
+  return { map, sc: 1 };
+}
+// 㩒一下：少量大泡用 4 秒聚埋排出「時:分」，再自然咁散開
+function showTime() {
+  DG.taps++;
+  const d = new Date(), txt = `${p2(d.getHours())}:${p2(d.getMinutes())}`;
+  if (form && form.key === txt && T - form.t0 < form.in + form.hold) { form.t0 = Math.min(form.t0, T - form.in); return; }
+  if (form) releaseForm();
+  form = Object.assign({ key: txt, t0: T, in: 4, hold: 3.5, out: 0, fade: .7 }, sparseTargets(txt, big));
+  tone(700, .3, .06);
+}
+// 散開：泡泡由字嘅位置出發，輕輕被推開，跟返平時咁飄
+function releaseForm() {
+  if (!form) return;
+  const e = T - form.t0, w = ease(clamp(e / form.in, 0, 1)) * (form.out ? 1 - ease(clamp((e - form.in - form.hold) / form.out, 0, 1)) : 1);
+  let cx = 0, cy = 0, n = 0;
+  for (const tg of form.map.values()) { cx += tg[0]; cy += tg[1]; n++; }
+  cx /= n || 1; cy /= n || 1;
+  for (const [b, tg] of form.map) {
+    b.x += (tg[0] + Math.sin(T * 1.3 + b.ph) * 2 - b.x) * w; b.y += (tg[1] + Math.cos(T * 1.1 + b.ph) * 2 - b.y) * w;
+    // 由字嘅中心向外輕輕散開，方向帶少少隨機
+    const a = Math.atan2(tg[1] - cy, tg[0] - cx) + rand(-.6, .6), sp = rand(10, 26) * w;
+    b.rx = Math.cos(a) * sp; b.ry = Math.sin(a) * sp; b.a = a; b.rel = T;
+  }
+  form = null;
+}
+function wind(x, y, dx, dy) {
+  const RAD = 150;
+  for (const b of big) {
+    const d = Math.hypot(b.x - x, b.y - y); if (d > RAD) continue;
+    const f = (1 - d / RAD) * 7; b.kx = clamp(b.kx + dx * f, -700, 700); b.ky = clamp(b.ky + dy * f, -700, 700);
+  }
+  for (const s of small) {
+    const d = Math.hypot(s.x - x, s.y - y); if (d > RAD) continue;
+    const f = (1 - d / RAD) * 7; s.vx += dx * f; s.vy += dy * f;
+  }
+}
+cv.addEventListener('pointerdown', e => { ptr = { x: e.clientX, y: e.clientY, moved: 0 }; try { cv.setPointerCapture(e.pointerId); } catch (err) {} });
+cv.addEventListener('pointermove', e => {
+  if (!ptr) return;
+  const dx = e.clientX - ptr.x, dy = e.clientY - ptr.y;
+  ptr.moved += Math.hypot(dx, dy); if (ptr.moved > 8) wind(e.clientX, e.clientY, dx, dy);
+  ptr.x = e.clientX; ptr.y = e.clientY;
+});
+cv.addEventListener('pointerup', e => { if (ptr && ptr.moved <= 8) poke(e.clientX, e.clientY); ptr = null; });
+cv.addEventListener('pointercancel', () => { ptr = null; });
+
+/* ---------- 主循環 ---------- */
+const $ = id => document.getElementById(id);
+const elTime = $('time'), elCount = $('count'), elAlarm = $('alarmInfo'), elHours = $('hours');
+elHours.innerHTML = Array.from({ length: 24 }, (_, h) => `<i style="background:hsl(${hourHue(h)},85%,70%)"></i>`).join('');
+let lastSecKey = -1, toastTimer = 0, lastHourForm = '', othersDim = 0;
+const p2 = n => String(n).padStart(2, '0');
+
+function frame(now) {
+  DG.frames++; DG.gap = Math.max(DG.gap, now - lastT); if (now - lastT > 50) DG.long++;
+  const dt = Math.min(.05, (now - lastT) / 1000); lastT = now; T = now / 1000;
+  const d = new Date(), h = d.getHours(), m = d.getMinutes(), s = d.getSeconds(), ms = d.getMilliseconds();
+  const mins = h * 60 + m, mid = minuteId(d), tLarge = 1439 - mins, tSmall = 60 - s, secKey = Math.floor(d.getTime() / 1000);
+  curHour = h;
+  let anim = 4;
+
+  // 新一分鐘：剩低嘅細泡爆晒，代表呢分鐘嘅大泡化成 60 個細泡
+  if (mid !== splitMin) {
+    for (const sb of small) { addStar(sb.x, sb.y); if (anim > 0) { popFx(sb); anim--; } }
+    small = [];
+    let x, y, idx = big.findIndex(b => b.k === mins);
+    if (idx >= 0) { x = big[idx].x; y = big[idx].y; big.splice(idx, 1); } else { x = rand(W * .3, W * .7); y = rand(H * .3, H * .7); }
+    doomed = null;
+    const gold = alarmK === mins && mid - splitMin === 1;
+    split(x, y, mid - splitMin === 1, gold);
+    if (gold) { goldMin = mid; chime(); showToast(`${p2(h)}:${p2(m)} · Time is up`); }
+    splitMin = mid; DG.splits++;
+  }
+  if (d.toDateString() !== dayKey) { dayKey = d.toDateString(); clearStars(); }
+  // 校正大泡：只留 k > 而家嘅分鐘
+  if (big.length > tLarge) big = big.filter(b => b.k > mins);
+  if (big.length < tLarge) {
+    const have = new Set(big.map(b => b.k)), many = tLarge - big.length > 3;
+    for (let k = mins + 1; k < 1440; k++) if (!have.has(k)) big.push(newBig(k, many ? rand(0, 4) : 0));
+    big.sort((a, b) => a.z - b.z);
+  }
+  // 每秒爆一個細泡；俾人戳走咗嘅，下一秒先補返
+  while (small.length > tSmall) { const sb = small.splice((Math.random() * small.length) | 0, 1)[0]; addStar(sb.x, sb.y); if (anim > 0) { popFx(sb); anim--; } }
+  if (secKey !== graceKey) while (small.length < tSmall) small.push(newSmall(anchor.x + rand(-CR, CR) * .5, anchor.y + rand(-CR, CR) * .5, false, true));
+  // 差唔多嘅時候：下一分鐘嘅大泡開始發光
+  if (s >= 57 && !doomed) doomed = big.find(b => b.k === mins + 1) || null;
+  if (s < 57) doomed = null;
+  const prog = doomed ? clamp(((s - 57) * 1000 + ms) / 3000, 0, 1) : 0;
+  // 整點頭 12 秒：大泡排出鐘數
+  const hp = m * 60 + s + ms / 1000;
+  const hKey = 'h' + d.toDateString() + h;
+  if (hp < 9 && (!form || form.key !== hKey) && lastHourForm !== hKey) {
+    lastHourForm = hKey;
+    form = Object.assign({ key: hKey, t0: T - hp, in: 2.5, hold: 6.5, out: 3 }, digitTargets(h === 0 ? '00' : String(h), big));
+  }
+  let fw = 0;
+  if (form) {
+    const e = T - form.t0;
+    if (!form.out && e >= form.in + form.hold) releaseForm();
+    else if (e > form.in + form.hold + form.out) form = null;
+    else fw = ease(clamp(e / form.in, 0, 1)) * (form.out > 0 ? 1 - ease(clamp((e - form.in - form.hold) / form.out, 0, 1)) : 1);
+    if (!Number.isFinite(fw)) fw = 0;
+  }
+  // 其他泡嘅暗度：聚埋時跟住變暗，散開後用幾秒慢慢光返
+  const dimT = form ? fw * (form.fade ?? .75) : 0;
+  othersDim += (dimT - othersDim) * Math.min(1, dt * (dimT > othersDim ? 8 : .6));
+  if (!Number.isFinite(othersDim)) othersDim = 0;
+  rainDim += ((raining ? 1 : 0) - rainDim) * Math.min(1, dt * 1.5);
+
+  /* 移動 */
+  const kd = Math.exp(-1.6 * dt), rd = Math.exp(-.45 * dt), rise = RISE * (1 - rainDim * .65);
+  for (const b of big) {
+    b.a += (Math.random() - .5) * 2.4 * dt;
+    const z = b.z, r = R * z * 1.2;
+    // 啱啱散開嘅泡：平時嘅飄動用 5 秒慢慢恢復
+    const mf = b.rel ? ease(clamp((T - b.rel) / 5, 0, 1)) : 1;
+    b.x += ((Math.cos(b.a) * b.sp + Math.sin(T * b.f + b.ph) * 8) * z * mf + b.kx + (b.rx || 0)) * dt;
+    b.y += (-(rise + Math.sin(b.a) * b.sp * .5) * z * mf + b.ky + (b.ry || 0)) * dt;
+    b.kx *= kd; b.ky *= kd;
+    if (b.rx) { b.rx *= rd; b.ry *= rd; if (Math.abs(b.rx) + Math.abs(b.ry) < .2) b.rx = b.ry = 0; }
+    if (b.y < -r) { b.y = H + r; b.x = rand(0, W); } else if (b.y > H + r + 6) { b.y = -r; }
+    if (b.x < -r) b.x = W + r; else if (b.x > W + r) b.x = -r;
+  }
+  if (raining && big.length) {
+    let hits = dt * 30; while (hits > 0) {
+      if (hits >= 1 || Math.random() < hits) {
+        const b = big[(Math.random() * big.length) | 0];
+        b.ky += rand(60, 120); b.wob = T; b.wa = .12;
+        for (let i = 0; i < 3; i++) drops.push({ x: b.x, y: b.y - R * b.z, vx: rand(-50, 50), vy: rand(-90, -30), t0: T, life: rand(.25, .45), sz: rand(.6, 1.2), c: '#cfe2ff' });
+      }
+      hits -= 1;
+    }
+  }
+  // 細泡群：一樣向上升，升出頂之後由底部再升上嚟
+  anchor.a += (Math.random() - .5) * 1.6 * dt;
+  anchor.x += Math.cos(anchor.a) * 12 * dt; anchor.y += (Math.sin(anchor.a) * 5 - rise * .9) * dt;
+  const mg = CR + 24;
+  if (anchor.x < mg || anchor.x > W - mg) { anchor.x = clamp(anchor.x, mg, W - mg); anchor.a = Math.PI - anchor.a; }
+  if (anchor.y < -CR * 1.6) { const dy = H + CR * 3.2; anchor.y += dy; for (const sb of small) sb.y += dy; }
+  else if (anchor.y > H + CR * 1.6) { const dy = H + CR * 3.2; anchor.y -= dy; for (const sb of small) sb.y -= dy; }
+  const damp = Math.exp(-2.2 * dt);
+  for (const sb of small) {
+    const tx = anchor.x + sb.ox + Math.sin(T * .9 + sb.ph) * RS * 1.3, ty = anchor.y + sb.oy + Math.cos(T * .7 + sb.ph * 1.3) * RS * 1.3;
+    sb.vx = (sb.vx + (tx - sb.x) * 3 * dt) * damp; sb.vy = (sb.vy + (ty - sb.y) * 3 * dt) * damp;
+    sb.x += sb.vx * dt; sb.y += sb.vy * dt;
+  }
+
+  /* 繪畫 */
+  ctx.globalAlpha = 1; ctx.fillStyle = sky(h + m / 60 + s / 3600, rainDim * .45); ctx.fillRect(0, 0, W, H);
+  ctx.globalAlpha = 1 - rainDim * .6; ctx.drawImage(layer, 0, 0, W, H);
+  flashes = flashes.filter(f => {
+    const k = (T - f.t0) / 1.6; if (k >= 1) return false;
+    const gr = RS * (2.6 - k * 1.8); ctx.globalAlpha = (1 - k) * .9;
+    blit(GLOW, f.x - gr, f.y - gr, gr * 2, gr * 2); return true;
+  });
+  let aS = 0, aN = 0, aMn = 1, aMx = 0;
+  for (const b of big) {
+    const al = b.born < 0 ? 1 : clamp((T - b.born) / 1.6, 0, 1);
+    if (al <= 0) continue;
+    let r = R * b.z, x = b.x, y = b.y, fa = 1, sx = 1, sy = 1;
+    const tg = fw > 0 && form.map.get(b);
+    if (tg) {
+      x += (tg[0] + Math.sin(T * 1.3 + b.ph) * 2 - x) * fw; y += (tg[1] + Math.cos(T * 1.1 + b.ph) * 2 - y) * fw;
+      r *= 1 - (1 - form.sc) * fw;
+    }
+    const wt = T - b.wob;
+    if (wt < 1.2) { const q = Math.sin(wt * 24) * b.wa * (1 - wt / 1.2); sx = 1 + q; sy = 1 - q; }
+    if (b.k === alarmK) {
+      r *= 1.75; const pulse = .55 + .25 * Math.sin(T * 3), gr = r * 2.8;
+      ctx.globalAlpha = pulse * al; blit(GOLD, x - gr, y - gr, gr * 2, gr * 2);
+    }
+    if (b === doomed) {
+      r *= 1 + prog * .35 + Math.sin(T * 22) * .07 * prog;
+      ctx.globalAlpha = .35 + prog * .65; const gr = r * 3.2;
+      blit(b.k === alarmK ? GOLD : GLOW, x - gr, y - gr, gr * 2, gr * 2);
+      ctx.globalAlpha = 1;
+    } else { const q = tg ? fw : b.rel ? ease(clamp(1 - (T - b.rel) / 5, 0, 1)) : 0; fa = 1 - othersDim * (1 - q); ctx.globalAlpha = b.k === alarmK ? al : al * fa * ((.45 + b.z * .55) * (1 - q) + q); }
+    { const A = ctx.globalAlpha; aS += A; aN++; if (A < aMn) aMn = A; if (A > aMx) aMx = A; }
+    blit(pick(SPR[(b.k / 60) | 0][b.v], r * 2 * Math.max(sx, sy) * DPR), x - r * sx, y - r * sy, r * 2 * sx, r * 2 * sy);
+  }
+  DG.aAvg = aN ? aS / aN : 0; DG.aMin = aMn; DG.aMax = aMx;
+  if (goldMin === mid) { const gr = CR * 2.2; ctx.globalAlpha = .45 + .15 * Math.sin(T * 3); blit(GOLD, anchor.x - gr, anchor.y - gr, gr * 2, gr * 2); }
+  const SP = SPS[curHour];
+  for (const sb of small) {
+    const r = RS * sb.z * (sb.born < 0 ? 1 : ease(clamp((T - sb.born) / .6, 0, 1)));
+    if (r < .3) continue; ctx.globalAlpha = .95; blit(pick(SP, r * 2 * DPR), sb.x - r, sb.y - r, r * 2, r * 2);
+  }
+  ctx.lineCap = 'round';
+  rings = rings.filter(g => {
+    const k = (T - g.t0) / g.dur; if (k >= 1) return false; if (k < 0) return true;
+    ctx.globalAlpha = (1 - k) * .85; ctx.strokeStyle = g.c; ctx.lineWidth = g.w * (1 - k * .6);
+    ctx.beginPath(); ctx.arc(g.x, g.y, g.r * (1 + k * 1.8), 0, TAU); ctx.stroke(); return true;
+  });
+  drops = drops.filter(p => {
+    const k = (T - p.t0) / p.life; if (k >= 1) return false;
+    p.vy += 140 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+    ctx.globalAlpha = (1 - k) * .9; ctx.fillStyle = p.c;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.sz, 0, TAU); ctx.fill(); return true;
+  });
+  if (rainDim > .01) {
+    ctx.globalAlpha = .32 * rainDim; ctx.strokeStyle = '#cfe0ff'; ctx.lineWidth = 1; ctx.beginPath();
+    for (const p of rain) {
+      p.y += p.v * dt; p.x -= p.v * .12 * dt;
+      if (p.y > H) { p.y = -p.l; p.x = rand(0, W + 100); }
+      ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + p.l * .12, p.y - p.l);
+    }
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+
+  /* 文字 */
+  if (secKey !== lastSecKey) {
+    lastSecKey = secKey;
+    elTime.textContent = `${p2(h)}:${p2(m)}:${p2(s)}`;
+    elCount.textContent = `${big.length.toLocaleString()} big bubbles (minutes) · ${small.length} small (seconds)`;
+    [...elHours.children].forEach((el, i) => { el.style.opacity = i < h ? .12 : i === h ? .35 + .65 * (1 - m / 60) : 1; });
+    if (alarmK == null) elAlarm.textContent = '';
+    else if (alarmK === mins) elAlarm.textContent = `Alarm ${p2(h)}:${p2(m)} · Time is up`;
+    else {
+      let left = alarmK * 60 - (mins * 60 + s); const tmr = left <= 0; if (tmr) left += 86400;
+      const hh = Math.floor(left / 3600), mm = Math.floor(left % 3600 / 60), ss = left % 60;
+      elAlarm.textContent = `Alarm ${p2(alarmK / 60 | 0)}:${p2(alarmK % 60)}${tmr ? ' (tomorrow)' : ''} · ${hh ? hh + ' h ' : ''}${mm} min ${hh ? '' : ss + ' s '}left`;
+    }
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ---------- 控制 ---------- */
+const hud = $('hud'), ctrl = $('ctrl'), panel = $('panel');
+function showToast(txt) { const t = $('toast'); t.textContent = txt; t.classList.remove('hide'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add('hide'), 9000); }
+function toggleTime() { hud.classList.toggle('hide'); $('bTime').classList.toggle('on', !hud.classList.contains('hide')); }
+function toggleSound() {
+  soundOn = !soundOn; if (soundOn) audio();
+  $('bSound').textContent = 'Sound: ' + (soundOn ? 'on' : 'off'); $('bSound').classList.toggle('on', soundOn);
+}
+function toggleRain() { raining = !raining; $('bRain').classList.toggle('on', raining); }
+function toggleFull() { try { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); else document.exitFullscreen(); } catch (e) {} }
+function setAlarm(k) {
+  alarmK = k; $('bAlarm').classList.toggle('on', k != null);
+  $('bAlarm').textContent = k == null ? 'Alarm' : `Alarm ${p2(k / 60 | 0)}:${p2(k % 60)}`;
+  try { if (k == null) localStorage.removeItem('bubbleClockAlarm'); else localStorage.setItem('bubbleClockAlarm', String(k)); } catch (e) {}
+  lastSecKey = -1;
+}
+$('bTime').onclick = toggleTime; $('bSound').onclick = toggleSound; $('bRain').onclick = toggleRain; $('bFull').onclick = toggleFull;
+$('bAlarm').onclick = () => {
+  panel.classList.toggle('hide');
+  if (!panel.classList.contains('hide')) { const n = new Date(Date.now() + 3600000); $('alarmIn').value = alarmK != null ? `${p2(alarmK / 60 | 0)}:${p2(alarmK % 60)}` : `${p2(n.getHours())}:00`; }
+};
+$('aSet').onclick = () => {
+  const v = $('alarmIn').value; if (!/^\d\d:\d\d/.test(v)) return;
+  audio(); setAlarm(+v.slice(0, 2) * 60 + +v.slice(3, 5)); panel.classList.add('hide');
+};
+$('aClear').onclick = () => { setAlarm(null); panel.classList.add('hide'); };
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  const k = e.key.toLowerCase();
+  if (k === 'd') { $('diag').classList.toggle('hide'); return; }
+  if (k === 't') toggleTime(); else if (k === 's') toggleSound(); else if (k === 'f') toggleFull(); else if (k === 'r') toggleRain();
+});
+let idleTimer = 0;
+function wake() {
+  ctrl.classList.remove('hide'); document.body.classList.remove('idle');
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(() => { if (!panel.classList.contains('hide')) return; ctrl.classList.add('hide'); document.body.classList.add('idle'); }, 3500);
+}
+addEventListener('mousemove', wake); addEventListener('touchstart', wake, { passive: true }); wake();
+setTimeout(() => $('intro').classList.add('hide'), 8000);
+addEventListener('resize', resize);
+try { const v = localStorage.getItem('bubbleClockAlarm'); if (v != null && v !== '') setAlarm(+v); } catch (e) {}
+
+setInterval(() => {
+  DG.fps = DG.frames; DG.frames = 0;
+  const el = $('diag'); if (el.classList.contains('hide')) { DG.gap = 0; return; }
+  const rel = big.filter(b => b.rel && T - b.rel < 10).length;
+  el.textContent = [
+    `fps ${DG.fps}   max gap ${DG.gap.toFixed(0)}ms   slow frames ${DG.long}`,
+    `canvas ${cv.width}×${cv.height}  DPR ${DPR}  window ${W}×${H}`,
+    `resize ${DG.resizes}  taps ${DG.taps}  splits ${DG.splits}`,
+    `form ${form ? form.key : '-'}  othersDim ${othersDim.toFixed(3)}  releasing ${rel}`,
+    `big alpha avg ${DG.aAvg.toFixed(3)}  min ${DG.aMin.toFixed(3)}  max ${DG.aMax.toFixed(3)}`,
+    `big ${big.length}  small ${small.length}  stars ${starN}`,
+    `errors ${DG.errs.length ? DG.errs.join(' | ') : 'none'}`
+  ].join('\n');
+  DG.gap = 0;
+}, 1000);
+resize(); init(true); requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

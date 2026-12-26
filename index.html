@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Moyu Works</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Small things made with AI: clocks, games and a cat, all in your browser.">
+<meta name="referrer" content="no-referrer">
+<style>
+*{box-sizing:border-box;min-width:0}
+html{color-scheme:dark}
+body{margin:0;background:#2a1230;color:#fff;font:17px/1.55 "Avenir Next",Avenir,"Segoe UI","Noto Sans",system-ui,sans-serif}
+header{padding:26px max(4vw,18px) 18px}
+h1{margin:0;font-size:clamp(32px,5vw,48px);line-height:1.1;font-weight:900}
+header p{margin:6px 0 0}
+nav{display:flex;flex-wrap:wrap;gap:0 24px;margin-top:8px;font-weight:700}
+nav a{padding:9px 0}nav .lang{margin-left:auto}
+a{color:inherit}
+a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.sec>h2{margin:0;padding:22px max(4vw,18px) 14px;font-size:24px;line-height:1.2;font-weight:900}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.w{position:relative;display:flex;align-items:flex-end;min-height:max(410px,44vh);padding:120px max(4vw,18px) 26px;text-decoration:none;overflow:hidden;isolation:isolate;background:var(--s)}
+.w img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;z-index:-2;transition:transform .6s}
+.w::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(transparent 20%,var(--s) 60%)}
+.w:hover img{transform:scale(1.03)}
+.w:focus-visible{outline:4px solid #fff;outline-offset:-8px}
+.w h3{margin:0 0 4px;font-size:clamp(25px,3vw,34px);line-height:1.15;font-weight:900}
+.w p{margin:0;max-width:30em}
+.w small{display:block;margin-top:8px;font-size:14px}
+.go{display:inline-block;margin-top:14px;padding:9px 20px;border-radius:99px;background:#fff;color:#2a1230;font-weight:700}
+.rain{--s:#2b1a33}.soap{--s:#1d3157}.snow{--s:#0a1a33}.cat{--s:#4b2f22}.micron{--s:#ffc3a8;color:#430d20}
+.micron .go{background:#430d20;color:#fff}.micron:focus-visible{outline-color:#430d20}
+.w:last-child:nth-child(odd){grid-column:1/-1}
+@media(min-width:960px){.w:last-child:nth-child(odd) img{left:30%;width:70%;object-position:50% 45%}.w:last-child:nth-child(odd)::before{background:linear-gradient(90deg,var(--s) 31%,transparent 58%)}.w:last-child:nth-child(odd) p,.w:last-child:nth-child(odd) small{max-width:24em}}
+@media(max-width:959px){.w:last-child:nth-child(odd){min-height:560px}.w:last-child:nth-child(odd) img{height:62%;object-position:50% 40%}.w:last-child:nth-child(odd)::before{background:linear-gradient(transparent 38%,var(--s) 61%)}}
+@media(max-width:640px){.grid{grid-template-columns:minmax(0,1fr)}.w{min-height:440px}}
+.log{padding:8px max(4vw,18px) 30px;max-width:900px}
+.log h2{margin:26px 0 4px;font-size:24px;line-height:1.2}
+.log dl{margin:0;display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:4px 18px}
+.log dt{font-weight:700}.log dd{margin:0}
+footer{padding:26px max(4vw,18px) 40px;font-size:15px}
+footer p{margin:0;max-width:44em}
+@media(prefers-reduced-motion:reduce){.w img{transition:none}}
+</style>
+</head>
+<body>
+<header><h1>Moyu Works</h1><p>Small things made with AI.</p><nav><a href="#companions">Companions</a><a href="#clocks">Clocks</a><a href="#games">Games</a><a href="updates.html">Updates</a><a class="lang" href="zh/index.html" lang="zh-Hant">中文</a></nav></header>
+<main>
+<section class="sec" id="companions"><h2>Companions</h2><div class="grid">
+<a class="w cat" href="cat-company/index.html"><img src="assets/cat-company.jpg" alt=""><div>
+<h3>Cat Company</h3><p>A cat that lives in your browser. Choose its breed, coat and temper, then stroke it, feed it and play. Ignore it, and it gets on with its day.</p>
+<small>Phone or computer, best on a computer. In Cantonese for now.</small><small>v1.0 · Made 25 Dec 2026</small><span class="go">Bring it home</span></div></a>
+</div></section>
+<section class="sec" id="clocks"><h2>Clocks</h2><div class="grid">
+<a class="w rain" href="rain-window/index.html"><img src="assets/rain-window.jpg" alt=""><div>
+<h3>Rain Window</h3><p>A clock with no hands and no digits. Count the lit lamps for the hour, and watch the fog clear for the minutes.</p>
+<small>Phone or computer. Wipe the glass with a finger, or run a whole day in one minute.</small><small>v1.1 · Made 25 Dec 2026 · updated 26 Dec 2026</small><span class="go">Open the clock</span></div></a>
+<a class="w soap" href="soap-clock/index.html"><img src="assets/soap-clock.jpg" alt=""><div>
+<h3>Bubble Clock</h3><p>A day is 1440 soap bubbles. Each minute one splits into sixty, and each second one pops and becomes a star.</p>
+<small>Phone or computer. Tap, and the bubbles spell out the time.</small><small>v1.1 · Made 7 Dec 2026 · updated 26 Dec 2026</small><span class="go">Open the clock</span></div></a>
+</div></section>
+<section class="sec" id="games"><h2>Games</h2><div class="grid">
+<a class="w snow" href="snowball-duel/index.html"><img src="assets/snowball-duel.jpg" alt=""><div>
+<h3>Snowball Duel</h3><p>Swing your phone to throw, then aim for your friend’s nose. A hit leaves a warped, snowy face in the photo.</p>
+<small>Needs a phone with a camera. The picture stays on your device and is never uploaded.</small><small>v1.1 · Made 7 Dec 2026 · updated 26 Dec 2026</small><span class="go">Start a duel</span></div></a>
+<a class="w micron" href="micron-voyage/index.html"><img src="assets/micron-voyage.jpg" alt=""><div>
+<h3>Micron Voyage</h3><p>Steer a shrunken submarine through the human body: sixteen levels, from delivering oxygen to building bone.</p>
+<small>For children of about ten, best on a computer. In Cantonese for now. It teaches, but does not replace a doctor.</small><small>v1.0 · Made 25 Dec 2026</small><span class="go">Set off</span></div></a>
+</div></section>
+</main>
+<footer><p>No sign-in, no ads and no added trackers. Settings and progress stay in your own browser. Some pages load a typeface or face detection from Google or jsDelivr.</p></footer>
+</body>
+</html>
