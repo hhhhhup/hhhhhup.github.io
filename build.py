@@ -93,6 +93,10 @@ def shell(L, title, page, body):
 <meta name="description" content="{u['desc']}">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="{'' if L == "en" else "../"}assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="apple-mobile-web-app-title" content="hhhhhup">
+<meta name="theme-color" content="#fbfbfc">
 <link rel="stylesheet" href="{u['href']}">
 <style>
 {CSS.replace('SANS', u['sans']).replace('SERIF', u['serif'])}
