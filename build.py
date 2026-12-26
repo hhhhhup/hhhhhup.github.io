@@ -11,10 +11,10 @@ MAX = 4
 FONTS = 'https://fonts.googleapis.com/css2?family='
 UI = {
  'en': dict(lang='en', href=FONTS + 'Figtree:wght@400&family=Source+Serif+4:opsz,wght@8..60,400&display=swap', serif='"Source Serif 4",Georgia,serif', sans='Figtree,"Helvetica Neue",Arial,sans-serif',
-  desc='Clocks, games and other small things that run in your browser.', hero='Clocks, games and other small things.', sub='This window is a clock. It reads 6:40.', upd='Updates', other='中文', olang='zh-Hant', more='See more', alt='A wooden window at night, with harbour lights beyond the rain',
+  desc='Clocks, games and other small things that run in your browser.', hero='Clocks, games and other small things.', sub='This window is a clock. It reads 6:40.', upd='Updates', other='中文', home='Home', olang='zh-Hant', more='See more', alt='A wooden window at night, with harbour lights beyond the rain',
   note='No sign-in, no ads and no added trackers. Settings and progress stay in your own browser. Pages load typefaces from Google, and Snowball Duel and Camera Arcade load camera detection from Google and jsDelivr. The camera picture stays on your device.'),
  'zh': dict(lang='zh-Hant', href=FONTS + 'Noto+Sans+TC:wght@400&family=Noto+Serif+TC:wght@400&family=Source+Serif+4:opsz,wght@8..60,400&display=swap', serif='"Source Serif 4","Noto Serif TC","Songti TC",serif', sans='"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif',
-  desc='時鐘、遊戲和其他小玩意，打開瀏覽器就能玩。', hero='時鐘、遊戲，<br>和其他小玩意。', sub='這扇窗是一個時鐘，<br>現在是六時四十分。', upd='更新紀錄', other='English', olang='en', more='查看更多', alt='夜裏的木窗，雨中的海港燈火',
+  desc='時鐘、遊戲和其他小玩意，打開瀏覽器就能玩。', hero='時鐘、遊戲，<br>和其他小玩意。', sub='這扇窗是一個時鐘，<br>現在是六時四十分。', upd='更新紀錄', other='English', home='主頁', olang='en', more='查看更多', alt='夜裏的木窗，雨中的海港燈火',
   note='不用登入，沒有廣告，也沒有加入追蹤程式。設定和進度只會儲存在你自己的瀏覽器。頁面會從 Google 載入字型，雪球對決和鏡頭遊戲機會從 Google 和 jsDelivr 載入鏡頭偵測程式，鏡頭畫面不會離開你的裝置。')}
 CSS = '''*{box-sizing:border-box;min-width:0}
 html{color-scheme:light;-webkit-text-size-adjust:100%}
@@ -22,11 +22,11 @@ body{margin:0;background:#fbfbfc;color:#23262d;font:400 16px/1.6 SANS;-webkit-fo
 .wrap{max-width:1040px;margin:0 auto;padding-left:32px;padding-right:32px}
 a{color:inherit;text-decoration:none}
 a:focus-visible{outline:2px solid #2f6db5;outline-offset:4px;border-radius:4px}
-h1,h2,h3,.brand{font-family:SERIF;font-weight:400;margin:0}
+h1,h2,h3{font-family:SERIF;font-weight:400;margin:0}
 p{margin:0}
 img{display:block;width:100%;object-fit:cover}
 .top{display:flex;align-items:center;justify-content:space-between;gap:24px;padding-top:26px;padding-bottom:26px}
-.brand{font-size:23px}
+.brand{display:block;padding:0 14px 0 2px}.brand img{width:auto;height:66px}
 nav{display:flex;gap:34px;color:#5c626d}
 nav a{padding:10px 0}nav a:hover,.more:hover{color:#2f6db5}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.62fr);align-items:center;gap:40px;padding-top:12px}
@@ -54,12 +54,12 @@ h3{font-size:23px;line-height:1.35}
 .log dl{margin:0;display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:6px 22px;color:#5c626d}
 .log dt{color:#23262d}.log dd{margin:0}
 .log .note{margin-top:64px;font-size:14px;color:#626873}
-footer{display:flex;justify-content:space-between;gap:20px;padding-top:88px;padding-bottom:40px;font-size:14px;color:#626873}
+footer{height:112px}
 @media(max-width:820px){.wrap{padding-left:24px;padding-right:24px}.hero{gap:28px}.hero h1{font-size:36px}.hero p{font-size:17px;margin-top:16px}nav{gap:22px}.solo{gap:28px}.grid{gap:22px}}
 @media(max-width:640px){
 .wrap{padding-left:20px;padding-right:20px}
 .top{flex-wrap:wrap;gap:4px 20px;padding-top:18px;padding-bottom:18px}
-.brand{font-size:21px}
+.brand img{height:54px}
 nav{order:3;width:100%;justify-content:space-between;gap:0 14px;font-size:15px}
 .lang-top{display:block!important}.lang-nav{display:none}
 .hero{grid-template-columns:minmax(0,1fr);gap:26px;padding-top:20px}
@@ -75,7 +75,7 @@ h3,.solo h3{font-size:21px}
 .card .ver,.solo .ver{margin-top:8px}
 .solo{grid-template-columns:minmax(0,1fr);gap:18px}.solo p{margin-top:4px}
 .log{padding-top:16px}.log h1{font-size:32px}.log dl{gap:4px 14px;font-size:15px}
-footer{padding-top:64px;padding-bottom:32px}}
+footer{height:80px}}
 .lang-top{display:none;color:#5c626d;font-size:15px;padding:10px 0}
 @media(prefers-reduced-motion:reduce){.card{transition:none}}'''
 def day(iso, L):
@@ -92,15 +92,16 @@ def shell(L, title, page, body):
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="{u['desc']}">
 <meta name="referrer" content="no-referrer">
+<link rel="icon" href="{'' if L == "en" else "../"}assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="{u['href']}">
 <style>
 {CSS.replace('SANS', u['sans']).replace('SERIF', u['serif'])}
 </style>
 </head>
 <body>
-<header class="wrap top"><a class="brand" href="index.html">Moyu Works</a><a class="lang-top" href="{alt}" lang="{u['olang']}">{u['other']}</a><nav>{links}<a class="lang-nav" href="{alt}" lang="{u['olang']}">{u['other']}</a></nav></header>
+<header class="wrap top"><a class="brand" href="index.html" aria-label="{u["home"]}"><img src="{'' if L == "en" else "../"}assets/ladder.svg" alt="" width="17" height="66"></a><a class="lang-top" href="{alt}" lang="{u['olang']}">{u['other']}</a><nav>{links}<a class="lang-nav" href="{alt}" lang="{u['olang']}">{u['other']}</a></nav></header>
 {body}
-<footer class="wrap"><span>Moyu Works</span></footer>
+<footer></footer>
 </body>
 </html>
 '''
@@ -120,10 +121,10 @@ for L in UI:
         more = ''
         if len(ws) > MAX:
             more = f'<a class="more" href="{c["id"]}.html">{u["more"]} →</a>'
-            write(c['id'] + '.html', f'{c[L]} – Moyu Works', f'<main class="wrap"><section><div class="head"><h2>{c[L]}</h2></div>\n{group(ws)}</section></main>')
+            write(c['id'] + '.html', c[L], f'<main class="wrap"><section><div class="head"><h2>{c[L]}</h2></div>\n{group(ws)}</section></main>')
         b += f'<section id="{c["id"]}"><div class="head"><h2>{c[L]}</h2>{more}</div>\n{group(ws[:MAX])}</section>\n'
-    write('index.html', 'Moyu Works', b + '</main>')
+    write('index.html', u['hero'].replace('<br>', '').rstrip('.。'), b + '</main>')
     b = f'<main class="wrap log"><h1>{u["upd"]}</h1>\n'
     for w in sorted(D['works'], key=lambda w: w['versions'][0]['date'], reverse=True):
         b += f'<h2>{e(w[L]["title"])}</h2>\n<dl>' + ''.join(f'<dt>v{v["v"]}</dt><dd>{day(v["date"], L)}</dd><dd>{e(v[L])}</dd>' for v in w['versions']) + '</dl>\n'
-    write('updates.html', f'{u["upd"]} – Moyu Works', b + f'<p class="note">{u["note"]}</p></main>')
+    write('updates.html', u["upd"], b + f'<p class="note">{u["note"]}</p></main>')
