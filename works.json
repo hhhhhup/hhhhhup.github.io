@@ -193,6 +193,12 @@
    },
    "versions": [
     {
+     "v": "1.2.1",
+     "date": "2026-12-27",
+     "en": "The cat turns round before leaping down, climbs down from the window seat front paws first, and no longer runs on the spot at a wall.",
+     "zh": "貓會先轉身才跳下，從窗台下來時前腳先探；追球到牆邊不再原地奔跑。"
+    },
+    {
      "v": "1.2",
      "date": "2026-12-27",
      "en": "A litter tray, with digging, covering and scooping. An AR button puts the cat in your room through the phone camera. The cat now jumps or climbs into its bed.",
