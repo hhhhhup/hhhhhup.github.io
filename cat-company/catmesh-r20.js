@@ -68,7 +68,7 @@ void main(){
   float up=mix(uLift,1.,uPuff*.7);
   vec3 d=n*(up*h+ (1.-up)*.45*h*(1.-h*.5)) + f*(1.-up*.55)*.95*h*h + cl*(.16+.22*sst(.2,.7,L))*h*h;
   d+=vec3(0.,-1.,0.)*h*h*sst(.2,.8,L)*.35;
-  w=soft(w,n,position.y,uFloor); vec3 td=w-uTouch.xyz; float tk=exp(-dot(td,td)/.10)*uTouch.w; d=mix(d,n*h*.18+uTouchDir*.9*h*h+f*.5*h*h,tk*.8); w-=n*tk*.035;
+  w=soft(w,n,position.y,uFloor); vec3 td=w-uTouch.xyz; float tk=exp(-dot(td,td)/.10)*uTouch.w; d=mix(d,n*h*.18+uTouchDir*.9*h*h+f*.5*h*h,tk*.8); w-=n*tk*.035*(lid.z>.5?0.:lid.z<-.5?sst(1.05,2.2,lid.x):1.);
   vec3 wp=w+d*L; 
   float fl=uFloor+.004+h*.01; if(wp.y<fl){ wp.y=fl; }
   vN=n; vT=normalize(n*(up*.8+.12)+f*(.35+1.2*h)+cl*.25); vW=wp;
