@@ -23,13 +23,19 @@
    "chinese_page": false,
    "en": {
     "title": "Camera Arcade",
-    "text": "Seven games played with your hands, face or whole body. Needs a camera. In Cantonese."
+    "text": "Eight games played with your hands, face or whole body. Needs a camera. In Cantonese."
    },
    "zh": {
     "title": "鏡頭遊戲機",
-    "text": "用手、臉或整個身體來玩的七個遊戲，需要鏡頭。粵語。"
+    "text": "用手、臉或整個身體來玩的八個遊戲，需要鏡頭。粵語。"
    },
    "versions": [
+    {
+     "v": "1.1",
+     "date": "2026-12-27",
+     "en": "Added Finger Painting: draw in the air with one finger.",
+     "zh": "加入隔空畫畫：舉起食指在空中畫畫。"
+    },
     {
      "v": "1.0",
      "date": "2026-12-26",
