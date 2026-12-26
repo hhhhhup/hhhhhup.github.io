@@ -237,7 +237,11 @@ N.buildCat = (B) => {
   const cutN = [0, .72, .69], cutD = (J.neck[1] + (J.head[1] - J.neck[1]) * .62) * cutN[0 + 1] + (J.neck[2] + (J.head[2] - J.neck[2]) * .62) * cutN[2];
   const side = p => p[1] * cutN[1] + p[2] * cutN[2] - cutD;
   const cH = .023, cB = .036;
-  const head = surfaceNets(sdf, [-.72, J.head[1] - .75, J.head[2] - .55], [.72, J.HC[1] + .62, J.HC[2] + .95], cH, p => side(p) > -.03 && p[2] > J.head[2] - .5);
+  // 計算範圍要包得晒成個頭：闊面幼貓（加菲、波斯）會闊過預設，量到掂邊就加闊，否則兩邊面會俾人切穿
+  const hB = [.72, J.HC[1] + .62, J.HC[2] + .95], y0 = J.head[1] - .75, z0 = J.head[2] - .55, hit = (ax, v) => { const m = cH * 1.5, p = [0, 0, 0], r = ax === 0 ? [[y0, hB[1]], [z0, hB[2]]] : ax === 1 ? [[-hB[0], hB[0]], [z0, hB[2]]] : [[-hB[0], hB[0]], [y0, hB[1]]], o = [0, 1, 2].filter(i => i !== ax); p[ax] = v; for (let a = r[0][0]; a <= r[0][1]; a += .05) for (let b = r[1][0]; b <= r[1][1]; b += .05) { p[o[0]] = a; p[o[1]] = b; if (sdf(p[0], p[1], p[2]) < m && side(p) > -.03 && p[2] > J.head[2] - .5) return true; } return false; };
+  for (const ax of [0, 1, 2]) for (let i = 0; i < 40 && hit(ax, hB[ax]); i++) hB[ax] += cH;
+  N.headGrid = hB.map((v, i) => +(v - [.72, J.HC[1] + .62, J.HC[2] + .95][i]).toFixed(3));
+  const head = surfaceNets(sdf, [-hB[0], y0, z0], hB, cH, p => side(p) > -.03 && p[2] > J.head[2] - .5);
   const body = surfaceNets(sdf, [-1.15, -.02, J.t8[2] - .25], [1.15, J.HC[1] + .2, J.HC[2] + .5], cB, p => side(p) < .02);
   const pos = [], nor = [], idx = [], part = [], lid = [];
   const grad = (p, e) => { const a = sdf(p[0] + e, p[1], p[2]) - sdf(p[0] - e, p[1], p[2]), b = sdf(p[0], p[1] + e, p[2]) - sdf(p[0], p[1] - e, p[2]), c = sdf(p[0], p[1], p[2] + e) - sdf(p[0], p[1], p[2] - e), l = Math.hypot(a, b, c) || 1; return [a / l, b / l, c / l]; };
