@@ -15,6 +15,8 @@ input{-webkit-user-select:text;user-select:text}
 </head>
 <body>
 <canvas id="c"></canvas>
+<style>.home{position:fixed;left:calc(12px + env(safe-area-inset-left,0px));top:calc(12px + env(safe-area-inset-top,0px));z-index:8;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(18,20,30,.42);transition:opacity .8s}.home:hover{background:rgba(18,20,30,.65)}.home:focus-visible{outline:2px solid #fff;outline-offset:2px}</style>
+<a class="home" id="home" href="../zh/index.html" aria-label="主頁" title="主頁"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.500 12 5l8 6.500M6.500 10v9h11v-9"/></svg></a>
 
 <style>
 #hud{position:fixed;left:max(24px,3vw);bottom:max(20px,3vh);pointer-events:none;transition:opacity .6s;text-shadow:0 2px 14px rgba(0,0,0,.5)}
@@ -561,9 +563,9 @@ addEventListener('keydown', e => {
 });
 let idleTimer = 0;
 function wake() {
-  ctrl.classList.remove('hide'); document.body.classList.remove('idle');
+  ctrl.classList.remove('hide'); $('home').classList.remove('hide'); document.body.classList.remove('idle');
   clearTimeout(idleTimer);
-  idleTimer = setTimeout(() => { if (!panel.classList.contains('hide')) return; ctrl.classList.add('hide'); document.body.classList.add('idle'); }, 3500);
+  idleTimer = setTimeout(() => { if (!panel.classList.contains('hide')) return; ctrl.classList.add('hide'); $('home').classList.add('hide'); document.body.classList.add('idle'); }, 3500);
 }
 addEventListener('mousemove', wake); addEventListener('touchstart', wake, { passive: true }); wake();
 setTimeout(() => $('intro').classList.add('hide'), 8000);

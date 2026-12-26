@@ -1,6 +1,6 @@
 # Moyu Works
 
-Small things made with AI. Everything here is a static web page, with nothing to install.
+Clocks, games and other small things. Everything here is a static web page, with nothing to install.
 
 | Work | Folder |
 |---|---|
@@ -14,7 +14,7 @@ A Chinese version of the site is in `zh/`, and of three works in their `zh.html`
 
 ## Adding or updating a work
 
-1. Put the work in its own folder, and a 4:3 picture in `assets/`.
+1. Put the work in its own folder, and a 16:9 picture named after it in `assets/`.
 2. Add it to `works.json`, or add a new version with its date at the top of its `versions` list.
 3. Run `python3 build.py`. It rebuilds the home and update pages in both languages.
 

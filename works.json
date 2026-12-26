@@ -1,11 +1,6 @@
 {
  "categories": [
   {
-   "id": "companions",
-   "en": "Companions",
-   "zh": "陪伴"
-  },
-  {
    "id": "clocks",
    "en": "Clocks",
    "zh": "時鐘"
@@ -14,53 +9,33 @@
    "id": "games",
    "en": "Games",
    "zh": "遊戲"
+  },
+  {
+   "id": "experiments",
+   "en": "Experiments",
+   "zh": "實驗"
   }
  ],
  "works": [
   {
-   "id": "cat-company",
-   "category": "companions",
-   "skin": "cat",
-   "chinese_page": false,
-   "en": {
-    "title": "Cat Company",
-    "text": "A cat that lives in your browser. Choose its breed, coat and temper, then stroke it, feed it and play. Ignore it, and it gets on with its day.",
-    "note": "Phone or computer, best on a computer. In Cantonese for now.",
-    "button": "Bring it home"
-   },
-   "zh": {
-    "title": "陪你貓貓",
-    "text": "一隻住在瀏覽器裏的貓。可以選牠的品種、毛色和性格，摸牠、餵牠、陪牠玩；不理牠，牠也會自己過日子。",
-    "note": "手機、電腦都可以，電腦最好。遊戲文字是粵語。",
-    "button": "帶牠回家"
-   },
-   "versions": [
-    {
-     "v": "1.0",
-     "date": "2026-12-25",
-     "en": "First version.",
-     "zh": "第一版。"
-    }
-   ]
-  },
-  {
    "id": "rain-window",
    "category": "clocks",
-   "skin": "rain",
    "chinese_page": true,
    "en": {
     "title": "Rain Window",
-    "text": "A clock with no hands and no digits. Count the lit lamps for the hour, and watch the fog clear for the minutes.",
-    "note": "Phone or computer. Wipe the glass with a finger, or run a whole day in one minute.",
-    "button": "Open the clock"
+    "text": "A clock with no hands and no digits."
    },
    "zh": {
     "title": "雨窗時光",
-    "text": "一個沒有指針、沒有數字的時鐘。數亮了幾盞燈，就是幾點；看霧散了多少，就是幾分。",
-    "note": "手機、電腦都可以。用手指抹開霧氣，或用一分鐘看完一天。",
-    "button": "打開時鐘"
+    "text": "沒有指針，也沒有數字的時鐘。"
    },
    "versions": [
+    {
+     "v": "1.2",
+     "date": "2026-12-26",
+     "en": "Words fade after five idle seconds.",
+     "zh": "閒置五秒後收起文字。"
+    },
     {
      "v": "1.1",
      "date": "2026-12-26",
@@ -78,19 +53,14 @@
   {
    "id": "soap-clock",
    "category": "clocks",
-   "skin": "soap",
    "chinese_page": true,
    "en": {
     "title": "Bubble Clock",
-    "text": "A day is 1440 soap bubbles. Each minute one splits into sixty, and each second one pops and becomes a star.",
-    "note": "Phone or computer. Tap, and the bubbles spell out the time.",
-    "button": "Open the clock"
+    "text": "A day is 1440 soap bubbles."
    },
    "zh": {
     "title": "肥皂泡時鐘",
-    "text": "一天是 1440 個肥皂泡。每分鐘一個大泡化成六十個小泡，每秒破一個，變成天上一顆星。",
-    "note": "手機、電腦都可以。輕點畫面，泡泡會排出現在的時間。",
-    "button": "打開時鐘"
+    "text": "一天是 1440 個肥皂泡。"
    },
    "versions": [
     {
@@ -110,19 +80,14 @@
   {
    "id": "snowball-duel",
    "category": "games",
-   "skin": "snow",
    "chinese_page": true,
    "en": {
     "title": "Snowball Duel",
-    "text": "Swing your phone to throw, then aim for your friend’s nose. A hit leaves a warped, snowy face in the photo.",
-    "note": "Needs a phone with a camera. The picture stays on your device and is never uploaded.",
-    "button": "Start a duel"
+    "text": "Swing your phone to throw. Needs a camera."
    },
    "zh": {
     "title": "雪球對決",
-    "text": "甩動手機蓄力，瞄準朋友的鼻尖投出雪球。擊中後，照片裏的臉會變形並沾滿雪。",
-    "note": "需要有鏡頭的手機。畫面只在你的裝置上處理，不會上傳。",
-    "button": "開始對決"
+    "text": "甩動手機投出雪球，需要鏡頭。"
    },
    "versions": [
     {
@@ -142,19 +107,35 @@
   {
    "id": "micron-voyage",
    "category": "games",
-   "skin": "micron",
    "chinese_page": false,
    "en": {
     "title": "Micron Voyage",
-    "text": "Steer a shrunken submarine through the human body: sixteen levels, from delivering oxygen to building bone.",
-    "note": "For children of about ten, best on a computer. In Cantonese for now. It teaches, but does not replace a doctor.",
-    "button": "Set off"
+    "text": "Steer a tiny submarine through the body. In Cantonese."
    },
    "zh": {
     "title": "微米號人體大冒險",
-    "text": "駕駛縮小了的潛艇遊遍人體。五章十六關，由運送氧氣玩到砌骨橋。",
-    "note": "適合十歲左右的孩子，用電腦玩最好。遊戲文字是粵語。內容只供學習，不能代替醫生。",
-    "button": "出發"
+    "text": "駕駛小潛艇遊遍人體，粵語。"
+   },
+   "versions": [
+    {
+     "v": "1.0",
+     "date": "2026-12-25",
+     "en": "First version.",
+     "zh": "第一版。"
+    }
+   ]
+  },
+  {
+   "id": "cat-company",
+   "category": "experiments",
+   "chinese_page": false,
+   "en": {
+    "title": "Cat Company",
+    "text": "A cat that lives in your browser. Stroke it, feed it, play with it. Ignore it, and it gets on with its day."
+   },
+   "zh": {
+    "title": "陪你貓貓",
+    "text": "一隻住在瀏覽器裏的貓。摸牠、餵牠、陪牠玩；不理牠，牠也會自己過日子。"
    },
    "versions": [
     {

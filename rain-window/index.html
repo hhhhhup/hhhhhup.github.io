@@ -26,6 +26,7 @@ button:hover{background:#ffffff14}
 #fail{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center}
 </style>
 <main id="win">
+  <a class="home" id="home" href="../index.html" aria-label="Home" title="Home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.500 12 5l8 6.500M6.500 10v9h11v-9"/></svg></a>
   <canvas id="glass" role="img" aria-label="Rain Window"></canvas>
   <p id="fail" hidden>This browser does not support WebGL 2, so the window cannot be drawn. Please try a recent Safari or Chrome.</p>
 
@@ -77,8 +78,10 @@ button:hover{background:#ffffff14}
 #help{white-space:nowrap}
 @media(min-width:900px){#sill{grid-template:"t p b" auto/auto minmax(0,1fr) auto;padding:10px 14px 12px 24px;gap:40px}#sill p{display:flex;flex-wrap:wrap;gap:0 30px}}
 @media(max-height:480px) and (min-width:640px){#sill{grid-template:"t p b" auto/auto minmax(0,1fr) auto;padding:4px 10px 4px 20px;gap:24px}#sill h1{font-size:18px}#sill p{display:flex;flex-wrap:wrap;gap:0 16px;font-size:13px}}
-.fs #sill{transition:opacity .6s}
-.fs.idle #sill{opacity:0}
+#sill{transition:opacity 1s}
+.idle #sill,.idle .home{opacity:0;pointer-events:none}
+.idle #glass{cursor:none}
+.home{position:fixed;left:calc(12px + env(safe-area-inset-left,0px));top:calc(12px + env(safe-area-inset-top,0px));z-index:8;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(18,20,30,.42);transition:opacity .8s}.home:hover{background:rgba(18,20,30,.65)}.home:focus-visible{outline:2px solid #fff;outline-offset:2px}
 @media(max-width:380px){#sill{padding-left:16px}#sill p{font-size:14px}#sill button{padding:0 6px}}
 </style>
 <footer id="sill">
@@ -632,12 +635,18 @@ $('loud').value = loud;
 $('loud').oninput = e => { loud = +e.target.value; try { localStorage.setItem('rain-loud', loud); } catch {} if (!vol && loud) $('snd').click(); else if (A) A.out.gain.setTargetAtTime(level(), A.X.currentTime, .15); };
 
 /* ---------- 全螢幕 ---------- */
+let idle;
+const rest = () => {                       // 五秒沒有動作就收起文字；說明打開或用鍵盤操作時不收
+  if (!$('sheet').hidden || document.querySelector('#sill :focus-visible, .home:focus-visible')) { idle = setTimeout(rest, 5000); return; }
+  document.body.classList.add('idle');
+};
+const wake = () => { document.body.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(rest, 5000); };
+for (const e of ['pointermove', 'pointerdown', 'keydown']) addEventListener(e, wake);
+wake();
 if (document.fullscreenEnabled) {
-  $('full').hidden = false; let idle;
-  const wake = () => { document.body.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(() => document.body.classList.add('idle'), 5000); };
+  $('full').hidden = false;
   $('full').onclick = () => { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}); };
-  document.addEventListener('fullscreenchange', () => { document.body.classList.toggle('fs', !!document.fullscreenElement); wake(); try { document.fullscreenElement && navigator.wakeLock?.request('screen').catch(() => {}); } catch {} });
-  for (const e of ['pointermove', 'pointerdown', 'keydown']) addEventListener(e, wake);
+  document.addEventListener('fullscreenchange', () => { wake(); try { document.fullscreenElement && navigator.wakeLock?.request('screen').catch(() => {}); } catch {} });
 }
 cv.addEventListener('webglcontextlost', e => { e.preventDefault(); setTimeout(() => location.reload(), 600); });
 

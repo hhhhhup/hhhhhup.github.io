@@ -32,6 +32,7 @@ header p{font-size:clamp(20px,2.2vw,30px);font-weight:900;color:#b3303f;line-hei
 .how li{display:flex;gap:10px;align-items:center}kbd{flex:none;font:inherit;font-weight:900;font-size:14px;background:#fff;border:2px solid var(--ink);border-bottom-width:4px;border-radius:9px;padding:1px 9px;white-space:nowrap}
 .go{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.go>button{flex:1;font-size:20px;min-height:54px}
 .seg{display:flex;background:#f6d9c8;border-radius:16px;padding:4px}.seg button{background:none;color:var(--ink);box-shadow:none;min-height:44px;padding:6px 13px;font-size:15px;border-radius:12px}.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+#home{pointer-events:auto;flex:none;width:46px;height:46px;border-radius:18px;display:grid;place-items:center;color:var(--ink);background:var(--cream);box-shadow:0 5px 0 #e5a88c}#home:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 #hubnav{position:absolute;left:clamp(20px,5vw,72px);bottom:clamp(18px,4vh,40px);display:flex;gap:12px}
 .pin{position:absolute;left:0;top:0;background:var(--cream);color:var(--ink);box-shadow:0 4px 0 #e59a80;padding:5px 14px 6px;min-height:44px;border-radius:22px;font-size:16px;line-height:1.15;white-space:nowrap;text-align:left}
 .pin small{display:block;font-size:13px;line-height:1}.pin.on{background:var(--ink);color:#fff;box-shadow:0 4px 0 #1f0410;z-index:2}.pin.next:not(.on){background:var(--sun);box-shadow:0 4px 0 #c99a12}
@@ -120,12 +121,14 @@ body:not(.tall) [data-m=power] #dlg{bottom:166px}body:not(.tall) [data-m=bone] #
   <div id="pins"></div>
   <section id="card" aria-live="polite"></section>
   <nav id="hubnav">
+    <a class="soft icon" id="home" href="../index.html" aria-label="返主頁" title="返主頁"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.500 12 5l8 6.500M6.500 10v9h11v-9"/></svg></a>
     <button id="toCodex" class="soft"></button>
     <button id="toEnd" class="soft" hidden>重溫故事</button>
     <button id="hubMute" class="soft icon" aria-label="聲音"></button>
   </nav>
 </main>
 
+<script>if(location.hash==='#zh')document.getElementById('home').href='../zh/index.html'</script>
 <div id="hud" hidden>
   <div id="meters"></div>
   <div id="track"><i></i><svg viewBox="0 0 34 22" aria-hidden="true"><path d="M3 6v10l5-3V9z" fill="#ffd23e"/><ellipse cx="19" cy="12" rx="13" ry="8" fill="#18b7a6"/><path d="M14 5q5-6 10 0z" fill="#0c5d5a"/><circle cx="25" cy="11" r="3" fill="#fff3dd"/></svg></div>
