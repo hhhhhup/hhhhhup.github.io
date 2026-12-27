@@ -38,11 +38,11 @@ const POSES = {
   land: { P: [0, 2.72, -1.15], Pr: [23, 0, 0], Cr: [20, 0, 0], N: [-60, 0], H: [2, 0, 0], FL: [.24, 0, 2.05, 0], FR: [-.24, 0, 1.82, 0], HL: [.32, .95, -.35, 40], HR: [-.32, .95, -.45, 40], T: [-18, -4, 0, 2], arch: 16, len: 1.0 },
   sidesit: { P: [0, .66, -1.1], Pr: [-26, 0, 20], Cr: [-28, 0, 6], N: [-48, 0], H: [2, 0, 0], FL: [.24, 0, 1.05, 0], FR: [-.24, 0, 1.05, 0], HL: [.72, 0, -.35, 3], HR: [.32, .06, -.30, 3], T: [18, 2, 30, 14], knee: 30, arch: 6 },
   // 「長條貓」：側瞓，前後腳一齊拉到盡
-  longS: { P: [0, .50, -1.35], Pr: [0, 8, 82], Cr: [0, -10, 78], N: [-26, -4], H: [-18, 0, 72], FL: [.66, .46, 3.80, 4], FR: [.44, .08, 3.50, 4], HL: [.62, .40, -3.30, 150], HR: [.50, .08, -3.05, 150], T: [20, 0, 4, 2], len: 1.16, arch: -14, lie: 1 },
+  longS: { P: [0, .50, -1.35], Pr: [0, 8, 82], Cr: [0, -10, 78], N: [-26, -4], H: [-18, 0, 72], FL: [.66, .46, 3.80, 4], FR: [.44, .08, 3.50, 4], HL: [.50, .40, -4.10, 160], HR: [.40, .08, -3.90, 160], T: [20, 0, 4, 2], len: 1.16, arch: -14, lie: 1 },
   // 反肚攤盡：雙手舉過頭
-  longB: { P: [0, .56, -1.2], Pr: [0, 10, 172], Cr: [0, -12, 172], N: [-24, -4], H: [-20, 10, 160], FL: [-.74, .35, 3.10, 4], FR: [.66, .45, 3.30, 4], HL: [-.62, .70, -2.95, 140], HR: [.52, .85, -2.75, 134], T: [24, 0, 8, 4], len: 1.12, arch: -10, lie: 1 },
+  longB: { P: [0, .56, -1.2], Pr: [0, 10, 172], Cr: [0, -12, 172], N: [-24, -4], H: [-20, 10, 160], FL: [-.74, .35, 3.10, 4], FR: [.66, .45, 3.30, 4], HL: [-.50, .50, -3.80, 158], HR: [.44, .60, -3.65, 156], T: [24, 0, 8, 4], len: 1.12, arch: -10, lie: 1 },
   // 青蛙趴：後腿向後踢直，成個肚貼地
-  sploot: { P: [0, .60, -1.35], Pr: [2, 0, 0], Cr: [-4, 0, 0], N: [-42, 0], H: [4, 0, 0], FL: [.42, 0, 2.60, 0], FR: [-.46, 0, 1.75, 0], HL: [.62, .04, -2.95, 172], HR: [-.60, .04, -2.80, 172], T: [8, 0, 6, 4], knee: 6, len: 1.08, arch: -8 },
+  sploot: { P: [0, .60, -1.35], Pr: [2, 0, 0], Cr: [-4, 0, 0], N: [-42, 0], H: [4, 0, 0], FL: [.42, 0, 2.60, 0], FR: [-.46, 0, 1.75, 0], HL: [.50, .04, -3.95, 176], HR: [-.52, .04, -3.80, 176], T: [8, 0, 6, 4], knee: 0, len: 1.08, arch: -8 },
   // 俾人抱起：長長一條垂低
   held: { P: [0, 1.95, -.30], Pr: [-84, 0, 0], Cr: [-61, 0, 0], N: [-29, 0], H: [2, 0, 0], FL: [.74, 3.72, 1.42, 26], FR: [-.74, 3.72, 1.42, 26], HL: [.30, .32, .02, 62], HR: [-.32, .22, -.06, 62], T: [62, -9, 0, 3], len: 1.12, arch: 5 },
   // 縮到最細，貼住地
@@ -323,7 +323,7 @@ N.Rig = class {
       } else {
         const h0 = Pp.clone().add(this['hp' + s].clone().applyQuaternion(Pq)), ball = loc.clone().add(V(0, .12, 0)), kk = p[IDX.knee], sg = s === 'L' ? 1 : -1, [l1, l2, l3] = this.len['H' + s], LS = (l1 + l2 + l3) / 2.454;
         // 伏低時：腳掌喺前面就成隻腳掌貼地，拖喺後面先提腳踭，膝頭先唔會頂穿條背
-        const low = this.hlow = (1 - sstep(1.25, 1.75, h0.y / LS)) * (1 - LW) * sstep(-34, -16, p[3]) * (this.air ? 0 : 1), rel = V(ball.x - h0.x, 0, ball.z - h0.z).applyQuaternion(eul(0, -p[4] * D, 0)).z / LS, a0 = clamp(p[i0 + 3] + pit * 34, -100, 178), a = lerp(a0, clamp(66 - 54 * sstep(-.75, .85, rel) + pit * 10, 6, 80), low) * D;
+        const low = this.hlow = (1 - sstep(1.25, 1.75, h0.y / LS)) * (1 - LW) * sstep(-34, -16, p[3]) * (this.air ? 0 : 1) * (1 - sstep(104, 140, p[i0 + 3])), rel = V(ball.x - h0.x, 0, ball.z - h0.z).applyQuaternion(eul(0, -p[4] * D, 0)).z / LS, a0 = clamp(p[i0 + 3] + pit * 34, -100, 178), a = lerp(a0, clamp(66 - 54 * sstep(-.75, .85, rel) + pit * 10, 6, 80), low) * D;
         const md = V(0, Math.sin(a), -Math.cos(a)); md.applyQuaternion(eul(0, sg * kk * .4 * D - bend * .3 * loco, 0).slerp(Pq, LW));
         const hk = ball.clone().addScaledVector(md, l3), h1 = hk.clone(), dl = hk.clone().sub(h0).normalize(), xl = V(1, 0, 0).applyQuaternion(Pq), pole = dl.clone().cross(xl).normalize().addScaledVector(xl, sg * (.10 + kk * .011)), kn = this.ik(h0, hk, l1, l2, pole, .14 + Math.max(stk * .42 * loco, low * .45 * LS) - LW * 3, Object.assign(ft.pole = ft.pole || {}, { q: Pq, dt, r: 13 + 50 * this.mvR * this.mvR, out: xl.clone().multiplyScalar(sg), top: low > .02 ? lerp(h0.y + 1.2, h0.y - .06 * LS, low) : null })), X1 = V(1, 0, 0).applyQuaternion(Pq); ball.add(hk).sub(h1);
         const ext = sstep(-.35, .75, V(0, 0, -1).applyQuaternion(Pq).dot(kn.clone().sub(h0).normalize())); extS += ext * .5;   // 大腿向後伸直時，臀部肌肉會拉長收窄

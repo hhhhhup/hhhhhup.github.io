@@ -193,6 +193,12 @@
    },
    "versions": [
     {
+     "v": "1.2.2",
+     "date": "2026-12-27",
+     "en": "Smaller litter tray, bed and bowls that suit the cat. Kittens eat from a shallow dish, and the hind legs now stretch out straight.",
+     "zh": "貓砂盆、貓窩和碗縮小，更合貓的比例。小貓用淺碟吃東西，伸懶腰時後腿會伸直。"
+    },
+    {
      "v": "1.2.1",
      "date": "2026-12-27",
      "en": "The cat turns round before leaping down, climbs down from the window seat front paws first, and no longer runs on the spot at a wall.",
