@@ -199,6 +199,12 @@
    },
    "versions": [
     {
+     "v": "0.25.1",
+     "date": "2026-12-27",
+     "en": "The photo view now fits every phone screen, so its buttons stay visible.",
+     "zh": "照片畫面會配合手機高度，按鈕不再被遮住。"
+    },
+    {
      "v": "0.25",
      "date": "2026-12-27",
      "en": "Photos can be saved to your phone, and every photo goes into an album in the game.",
