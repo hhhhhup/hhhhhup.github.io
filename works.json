@@ -193,6 +193,12 @@
    },
    "versions": [
     {
+     "v": "1.3",
+     "date": "2026-12-27",
+     "en": "Photos can be saved to your phone, and every photo goes into an album in the game.",
+     "zh": "照片可以儲存到手機，每張也會自動放進遊戲內的相簿。"
+    },
+    {
      "v": "1.2.2",
      "date": "2026-12-27",
      "en": "Smaller litter tray, bed and bowls that suit the cat. Kittens eat from a shallow dish, and the hind legs now stretch out straight.",

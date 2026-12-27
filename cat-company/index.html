@@ -119,8 +119,8 @@ html.arm{background:#5d757b}
 #pic{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:16px;background:rgba(24,38,43,.72);z-index:6}
 #pic canvas{height:min(66vh,560px);width:auto;max-width:86vw;object-fit:contain;border-radius:3px;box-shadow:0 18px 60px rgba(0,0,0,.5);rotate:-2deg;animation:dev 1.1s ease-out}
 @keyframes dev{from{filter:brightness(2.4) saturate(.1);transform:translateY(24px)}}
-#pic div{display:flex;gap:9px}
-#pic .alt,#pic .go{min-width:130px}
+#pic div{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;max-width:min(92vw,330px)}#pic .go{width:100%}#pic .go:disabled{opacity:.5}#pic .alt{flex:1;min-width:0}#picM{margin:0;color:#fff;font-size:15px;min-height:1.4em;text-align:center}#pic.view canvas{display:none}#pic.view #picI{display:block;max-height:62vh;max-width:88vw;border-radius:4px;box-shadow:0 18px 60px rgba(0,0,0,.5)}
+#albG{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin-top:12px}#albG button{padding:5px 5px 6px;border-radius:6px;background:#fff;box-shadow:0 1px 4px rgba(30,50,56,.2);display:grid;gap:4px;font-size:12px;color:#4f5f63}#albG img{width:100%;aspect-ratio:5/6;object-fit:cover;border-radius:3px;display:block}#albN{margin:0;font-size:14px;line-height:1.5}#bAlb{margin:0 10px 0 auto;min-height:40px}
 #fl{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:7}
 #bub{position:fixed;transform:translate(-50%,-100%);background:var(--pap);border-radius:14px;padding:7px 8px 7px 14px;box-shadow:var(--sh);font-size:14px;display:flex;align-items:center;gap:8px;white-space:nowrap;opacity:0;transition:opacity .25s;pointer-events:none;z-index:5}
 #bub.on{opacity:1;pointer-events:auto}
@@ -136,7 +136,7 @@ html.arm{background:#5d757b}
 <section id="arStart" hidden><h2>放隻貓喺你屋企</h2><p>打開鏡頭，影住地下或者枱面，隻貓就會坐喺度。鏡頭畫面淨係喺你部機用，唔會上載。</p><p id="arErr" role="alert"></p><button class="arb" id="arGo">打開鏡頭</button><button class="arb l" id="arNo" hidden>唔用鏡頭試住先</button></section>
 <div id="arAim"><p id="arMsg" role="status"></p><button class="arb" id="arPut">放喺度</button></div>
 <section id="arTune" hidden><label for="arFov"><span>鏡頭視角</span><span id="arFovV"></span></label><input id="arFov" type="range" min="45" max="85" step="1"><small>轉手機時隻貓跟得太多或者太少，就調呢個</small><label for="arLag"><span>畫面延遲</span><span id="arLagV"></span></label><input id="arLag" type="range" min="0" max="200" step="10"><small>轉得快時隻貓搶先郁，就調高</small><button id="arTx">關</button></section>
-<div id="pic" hidden><canvas id="picC" width="900" height="1080"></canvas><img id="picI" alt="合照"><div><button class="alt" id="picX">返去</button><button class="go" id="picS">儲存相片</button></div></div>
+<div id="pic" hidden><canvas id="picC" width="900" height="1080"></canvas><img id="picI" alt="合照"><p id="picM" role="status"></p><div><button class="go" id="picS">儲存到手機</button><button class="alt" id="picX">返去</button><button class="alt" id="picG">相簿</button><button class="alt" id="picD" hidden>刪除</button></div></div>
 <div id="bub"><b id="bubN"></b><span id="bubS"></span><button id="bubM" aria-label="選單">⋯</button></div>
 <div id="menu" hidden></div>
 <svg id="scr" hidden viewBox="0 0 60 60" style="position:fixed;width:64px;height:64px;pointer-events:none;z-index:5"><path d="M14 8c4 14 5 26 3 42M29 5c4 16 5 30 3 48M44 8c4 14 5 26 3 42" fill="none" stroke="#c2331d" stroke-width="3" stroke-linecap="round"/></svg>
@@ -171,7 +171,7 @@ html.arm{background:#5d757b}
 #dres{margin:4px 0 0;font-size:15px}
 @media(max-width:640px){.dr{left:8px;right:8px;top:auto;bottom:8px;width:auto;height:58%}@keyframes in{from{transform:translateY(40px)}}}
 </style>
-<aside class="dr" id="dCat" hidden aria-label="揀貓"><header><h2 id="dT">揀隻貓返屋企</h2><span id="ver" style="margin:0 auto 0 10px;font-size:13px;opacity:.65">版本 24</span><button class="x" id="xCat" aria-label="閂">×</button></header><div class="bd">
+<aside class="dr" id="dCat" hidden aria-label="揀貓"><header><h2 id="dT">揀隻貓返屋企</h2><span id="ver" style="margin:0 auto 0 10px;font-size:13px;opacity:.65">版本 25</span><button class="x" id="xCat" aria-label="閂">×</button></header><div class="bd">
 <h3><label for="fnm">佢叫咩名？</label></h3><input id="fnm" maxlength="12" autocomplete="off" spellcheck="false">
 <h3>文字</h3><div class="gr" id="gLang" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button class="ch" data-lang="std" aria-pressed="true">書面語</button><button class="ch" data-lang="yue" aria-pressed="false">粵語</button></div>
 <h3>年紀</h3><div class="gr" id="gAge" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
@@ -180,7 +180,8 @@ html.arm{background:#5d757b}
 <h3>眼色</h3><div class="gr" id="gEy" style="grid-template-columns:repeat(auto-fill,minmax(82px,1fr))"></div>
 <h3>性格</h3><div class="gr" id="gPer"></div>
 </div><footer><button class="alt" id="bRnd">隨機</button><button class="go" id="bGo">帶返屋企</button></footer></aside>
-<aside class="dr" id="dLog" hidden aria-label="貓貓日記"><header><h2>貓貓日記</h2><button class="x" id="xLog" aria-label="閂">×</button></header><div class="bd"><p id="dres"></p><ul id="lst"></ul></div></aside>
+<aside class="dr" id="dLog" hidden aria-label="貓貓日記"><header><h2>貓貓日記</h2><button class="alt" id="bAlb">相簿</button><button class="x" id="xLog" aria-label="閂">×</button></header><div class="bd"><p id="dres"></p><ul id="lst"></ul></div></aside>
+<aside class="dr" id="dAlb" hidden aria-label="相簿"><header><h2>相簿</h2><button class="x" id="xAlb" aria-label="閂">×</button></header><div class="bd"><p id="albN"></p><div id="albG"></div></div></aside>
 
 <script src="three.min.js"></script>
 <script src="sculpt-r18.js"></script>
@@ -194,7 +195,8 @@ html.arm{background:#5d757b}
 <script src="play.js"></script>
 <script src="mood-r24.js"></script>
 <script src="toilet-r24.js"></script>
-<script src="text-r24.js"></script>
-<script src="app-r24.js"></script>
+<script src="album-r25.js"></script>
+<script src="text-r25.js"></script>
+<script src="app-r25.js"></script>
 </body>
 </html>
