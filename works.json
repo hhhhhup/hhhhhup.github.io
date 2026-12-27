@@ -193,37 +193,37 @@
    },
    "versions": [
     {
-     "v": "1.3",
+     "v": "0.25",
      "date": "2026-12-27",
      "en": "Photos can be saved to your phone, and every photo goes into an album in the game.",
      "zh": "照片可以儲存到手機，每張也會自動放進遊戲內的相簿。"
     },
     {
-     "v": "1.2.2",
+     "v": "0.24",
      "date": "2026-12-27",
      "en": "Smaller litter tray, bed and bowls that suit the cat. Kittens eat from a shallow dish, and the hind legs now stretch out straight.",
      "zh": "貓砂盆、貓窩和碗縮小，更合貓的比例。小貓用淺碟吃東西，伸懶腰時後腿會伸直。"
     },
     {
-     "v": "1.2.1",
+     "v": "0.23",
      "date": "2026-12-27",
      "en": "The cat turns round before leaping down, climbs down from the window seat front paws first, and no longer runs on the spot at a wall.",
      "zh": "貓會先轉身才跳下，從窗台下來時前腳先探；追球到牆邊不再原地奔跑。"
     },
     {
-     "v": "1.2",
+     "v": "0.21",
      "date": "2026-12-27",
      "en": "A litter tray, with digging, covering and scooping. An AR button puts the cat in your room through the phone camera. The cat now jumps or climbs into its bed.",
      "zh": "加入貓砂盆：挖洞、埋砂、鏟砂。新增 AR，用手機鏡頭把貓放在家中。貓會跳進或爬進貓窩。"
     },
     {
-     "v": "1.1",
+     "v": "0.19",
      "date": "2026-12-26",
      "en": "Text now in standard written Chinese by default, with Cantonese as an option.",
      "zh": "文字預設為書面語，可選粵語。"
     },
     {
-     "v": "1.0",
+     "v": "0.17",
      "date": "2026-12-25",
      "en": "First version.",
      "zh": "第一版。"

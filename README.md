@@ -17,7 +17,7 @@ A Chinese version of the site is in `zh/`, and of three works in their `zh.html`
 ## Adding or updating a work
 
 1. Put the work in its own folder, and a 16:9 picture named after it in `assets/`.
-2. Add it to `works.json`, or add a new version with its date at the top of its `versions` list.
+2. Add it to `works.json`, or add a new version with its date at the top of its `versions` list. Cat Company has no official release yet, so its numbers stay below 1.0 and match the number shown in the game: a feature update adds 0.01 (v0.26), and a small fix adds a third number (v0.25.1).
 3. Run `python3 build.py`. It rebuilds the home and update pages in both languages.
 
 ## Loaded from other sites
