@@ -166,6 +166,12 @@
    },
    "versions": [
     {
+     "v": "1.2",
+     "date": "2026-12-27",
+     "en": "On phones, the 12 finger-drag levels can also be played by tilting. The text switch is smaller and only on the map.",
+     "zh": "手機上，十二個手指拖動的關卡也可以傾斜手機來玩。文字選擇縮小，只在地圖頁出現。"
+    },
+    {
      "v": "1.1",
      "date": "2026-12-27",
      "en": "Text now in standard written Chinese by default, with Cantonese as an option.",
