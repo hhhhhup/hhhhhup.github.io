@@ -199,6 +199,12 @@
    },
    "versions": [
     {
+     "v": "0.28",
+     "date": "2026-12-28",
+     "en": "Adopt a second cat, kitten or adult. They start as strangers and slowly become friends: watching, sniffing noses, chasing, grooming, napping together. The bed and litter tray now resize to fit your cats. Long-press the bed, bowls, tray, ball, mouse or cup to change its style. The hanging ball on the post can now be played with.",
+     "zh": "可以多養一隻貓，小貓或成貓都可以。牠們由陌生開始慢慢混熟：遠遠對望、鼻碰鼻、追逐、互相舔毛、擠在一起睡。貓窩和砂盆會按貓的大小自動調整。長按貓窩、碗、砂盆、球、玩具老鼠或杯子，可以換款式。貓柱的吊球，貓現在會玩了。"
+    },
+    {
      "v": "0.27.1",
      "date": "2026-12-28",
      "en": "Lying down with the ball, the cat now keeps it in reach, watches it, and stops when it rolls away. The ball no longer sinks into the rug. The cat looks where it is walking.",

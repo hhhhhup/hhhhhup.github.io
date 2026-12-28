@@ -3,6 +3,8 @@
 const N = window.Neko, T = THREE, { clamp, lerp, sstep } = N, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), R = Math.random, rr = (a, b) => a + R() * (b - a), S = N.sound, B = N.Brain.prototype;
 let X = null, t = 0, sn = 0, snA = 0, gulp = -1, cheek = 0, strokeD = 0, hold0 = null, lv = V(), lag = V(), lagV = V(), sway = V(), swayV = V(), p0 = null, blob = null, blobA = 0, heartT = 0, near = 0, pb = 0, g0 = false, still = true;
 const D = N.detail = {};
+// 兩隻貓各自嘅鼻、毛、肚腩狀態
+const bags = new Map(); D.use = x => { if (x === X || !x) return; if (X) bags.set(X, { sn, snA, gulp, cheek, lv, lag, lagV, sway, swayV, p0, blobA, near, eL: D.eL, eR: D.eR, lk: D.lk }); X = x; const g = bags.get(x) || { sn: 0, snA: 0, gulp: -1, cheek: 0, lv: V(), lag: V(), lagV: V(), sway: V(), swayV: V(), p0: null, blobA: 0, near: 0, eL: 1, eR: 1, lk: 0 }; ({ sn, snA, gulp, cheek, lv, lag, lagV, sway, swayV, p0, blobA, near } = g); D.eL = g.eL; D.eR = g.eR; D.lk = g.lk; N.hapOff = !x.main; };
 // ---------- 羽毛碎
 const FN = 14; let fluff = null, fp = [];
 const mkFluff = sc => { const s = new T.Shape(); s.moveTo(0, -.10); s.quadraticCurveTo(.045, 0, 0, .12); s.quadraticCurveTo(-.045, 0, 0, -.10); fluff = new T.InstancedMesh(new T.ShapeGeometry(s, 5), new T.MeshStandardMaterial({ color: '#f2e6cf', side: T.DoubleSide, roughness: 1 }), FN); fluff.frustumCulled = false; fluff.visible = false; sc.add(fluff); fp = Array.from({ length: FN }, () => ({ l: 0, p: V(), v: V(), a: 0, w: 0, k: 0 })); };
@@ -10,11 +12,12 @@ D.puff = (p, n) => { for (const f of fp) { if (n <= 0) break; if (f.l > 0) conti
 const M4 = new T.Matrix4(), QQ = new T.Quaternion(), EE = new T.Euler(), SC = V();
 const stepFluff = dt => { let live = 0; fp.forEach((f, i) => { if (f.l > 0) { f.l -= dt; const gy = X.room.isDesk ? .04 : Math.hypot(f.p.x, f.p.z) < 8.9 ? .15 : .03; if (f.p.y > gy) { f.v.multiplyScalar(Math.exp(-dt * 3.2)); f.v.y -= dt * 3.4; f.p.addScaledVector(f.v, dt); f.p.x += Math.sin(t * 3 + f.k) * dt * .7; f.a += f.w * dt; } else { f.p.y = gy; f.a *= .9; } live++; } const s = f.l > 0 ? f.s * Math.min(1, f.l * 1.6) : 0; EE.set(f.p.y > .2 ? Math.sin(t * 2.6 + f.k) * .9 : 1.5, f.a, Math.sin(t * 3.1 + f.k) * .6); M4.compose(f.p, QQ.setFromEuler(EE), SC.setScalar(s || 1e-4)); fluff.setMatrixAt(i, M4); }); fluff.visible = live > 0; if (live) fluff.instanceMatrix.needsUpdate = true; };
 
-D.init = x => { X = x; mkFluff(x.scene); blob = new T.Mesh(new T.SphereGeometry(.042, 14, 10), new T.MeshStandardMaterial({ color: '#c98b62', roughness: .28 })); blob.scale.set(1, .55, .8); blob.visible = false; x.scene.add(blob); x.br.ba = Object.assign({ play: 0, food: 0, t: Date.now() }, x.S.ba); S.hand = matchMedia('(pointer:coarse)').matches; N.haptic && N.haptic.set(x.S.vib !== false); };
+D.init = x => { x.main = true; X = x; mkFluff(x.scene); blob = new T.Mesh(new T.SphereGeometry(.042, 14, 10), new T.MeshStandardMaterial({ color: '#c98b62', roughness: .28 })); blob.scale.set(1, .55, .8); blob.visible = false; x.scene.add(blob); x.br.ba = Object.assign({ play: 0, food: 0, t: Date.now() }, x.S.ba); S.hand = matchMedia('(pointer:coarse)').matches; N.haptic && N.haptic.set(x.S.vib !== false); };
 // 鼻尖位置（跟住個頭）
 const noseW = () => { const J = X.rig.J; return V(...J.hp(.045, -.165, J.mz + .10)).applyMatrix4(X.cat.bones[N.BI.head]); };
 
-D.step = dt => { if (!X || dt <= 0) return; t += dt; const { br, rig: r, cat, room, C, cam } = X, u = cat.u, ptr = X.ptr(), sz = br.B.size, pet = br.inp.pet, tool = X.tool();
+D.step = dt => { if (!X || dt <= 0) return; t += dt; D.body(dt); D.hand(dt); };
+D.body = dt => { const { br, rig: r, cat, room, C, cam } = X, u = cat.u, ptr = X.ptr(), sz = br.B.size, pet = br.inp.pet, tool = X.tool();
   if (r.J && r.J.hp) { const q = r.J.hp(0, -.13, r.J.mz + .02); u.uNoseP.value.set(q[0], q[1], q[2]); }
   // 鼻：聞嘢快郁、平時跟呼吸微微張合
   sn = Math.max(0, sn - dt); const e = br.expr, act = br.act && br.act.name; const want = sn > 0 ? 1 : e === 'curious' && !br.asleep ? .32 : 0; snA += (want - snA) * (1 - Math.exp(-dt * 9)); const bc = Math.cos(r.breath) * r.breathRate, br0 = Math.sin(r.breath) * .5 + .5; const nw = br.asleep ? .25 : .4;
@@ -27,6 +30,8 @@ D.step = dt => { if (!X || dt <= 0) return; t += dt; const { br, rig: r, cat, ro
   { const f = cat.face; let L = 1, Rr = 1; if (pet && /head|cheek|nose|ear/.test(pet.zone || '') && r.headW && pet.speed > .3) { const q = pet.p.clone().applyMatrix4(cat.bones[N.BI.head].clone().invert()), hx = q.x - r.J.hp(0, 0, 0)[0]; const k = clamp(1 - .75 * sstep(.05, .22, Math.abs(hx)), .2, 1); hx > 0 ? L = k : Rr = k; } D.eL = lerp(D.eL ?? 1, L, 1 - Math.exp(-dt * 13)); D.eR = lerp(D.eR ?? 1, Rr, 1 - Math.exp(-dt * 13)); const l0 = f.lidU; if (D.eL < .985 || D.eR < .985) { f.lidUR = l0 * D.eR; f.lidU = l0 * D.eL; } else f.lidUR = null; }
   // 瞳孔本身會微微收放
   cat.face.pupil = clamp(cat.face.pupil + Math.sin(t * 2.3) * .0016 + Math.sin(t * 5.1) * .0008, .05, 1);
+};
+D.hand = dt => { const { br, rig: r, cat, room, C, cam } = X, ptr = X.ptr(), sz = br.B.size, pet = br.inp.pet, tool = X.tool(), act = br.act && br.act.name;
   // 鼻尖黐住少少肉泥，舔走先冇
   if (blobA > 0) { blob.visible = true; const p = noseW(); blob.position.copy(p); blob.quaternion.setFromRotationMatrix(cat.bones[N.BI.head]); blob.scale.set(1, .55, .8).multiplyScalar(sz * clamp(blobA, 0, 1)); if (act !== 'rtreat' || !room.treat.on) { if (br.tongueT > .6 && !D.lk) { D.lk = 1; blobA -= .36; S.slurp && S.slurp(); N.hap('nibble'); } if (br.tongueT < .3) D.lk = 0; if (act !== 'rtreat') blobA -= dt * .25; } } else blob.visible = false;
   // ---------- 摸：掃毛聲、掃過毛嘅觸感、呼嚕
@@ -36,7 +41,7 @@ D.step = dt => { if (!X || dt <= 0) return; t += dt; const { br, rig: r, cat, ro
   const w = room.wand; if (w.on) { const a = w.pts[w.n - 1], b = D.wl || (D.wl = a.clone()), v = a.distanceTo(b) / Math.max(dt, .004); b.copy(a); D.ws = lerp(D.ws || 0, v > 90 ? 0 : v, 1 - Math.exp(-dt * 14)); if (w.hold && !hold0) { D.caught(a); D.tg = 0; } if (w.hold) { D.tg = (D.tg || 0) + v * dt; if (D.tg > 1.1) { D.tg = 0; N.hap('tug'); if (R() < .2) D.puff(a, 1); } } hold0 = w.hold; } else { hold0 = null; D.wl = null; D.ws = 0; }
   // 老鼠仔、波：一咬實／撳實
   // 波唔會穿過隻貓
-  { const b = room.ball, sp = N.sph; if (!b.grip && sp) for (let i = 0; i < 6; i++) { const s = sp[i], dx = b.p.x - s.x, dz = b.p.z - s.z, d = Math.hypot(dx, dz), m = s.w * .85 + b.r; if (d < m && d > .01 && Math.abs(b.p.y - s.y) < m) { const h = Math.sqrt(Math.max(0, m * m - (b.p.y - s.y) ** 2)); if (d < h) { const nx = dx / d, nz = dz / d, q = Math.min(h - d, 5 * dt); b.p.x += nx * q; b.p.z += nz * q; const vn = b.v.x * nx + b.v.z * nz; if (vn < 0) { b.v.x -= 1.3 * vn * nx; b.v.z -= 1.3 * vn * nz; } } } } }
+  { const b = room.ball, sp = N.sph; if (!b.grip && sp) for (let i = 0; i < 22; i++) { if (i === 6) { if (N.sphN.value < 17) break; i = 16; } const s = sp[i], dx = b.p.x - s.x, dz = b.p.z - s.z, d = Math.hypot(dx, dz), m = s.w * .85 + b.r; if (d < m && d > .01 && Math.abs(b.p.y - s.y) < m) { const h = Math.sqrt(Math.max(0, m * m - (b.p.y - s.y) ** 2)); if (d < h) { const nx = dx / d, nz = dz / d, q = Math.min(h - d, 5 * dt); b.p.x += nx * q; b.p.z += nz * q; const vn = b.v.x * nx + b.v.z * nz; if (vn < 0) { b.v.x -= 1.3 * vn * nx; b.v.z -= 1.3 * vn * nz; } } } } }
   const g = !!(room.ball.grip || room.mouse.grip || room.mouse.held); if (g && !g0 && D.close() > .25) { N.hap('hit'); S.thwap(.4); } g0 = g;
   // ---------- 埋近：聽到呼吸；抱住：感覺到心跳
   const dc = r.headW ? cam.position.distanceTo(r.headW) : 20; near = lerp(near, clamp(1 - (dc - 4.5) / 9, 0, 1) * (br.held ? 1.3 : 1), 1 - Math.exp(-dt * 3));

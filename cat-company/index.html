@@ -83,7 +83,7 @@ html.arm{background:#5d757b}
 <style>.home{position:fixed;left:calc(12px + env(safe-area-inset-left,0px));top:calc(12px + env(safe-area-inset-top,0px));z-index:3;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:var(--ink);background:var(--pap);box-shadow:0 3px 12px rgba(20,24,22,.25);transition:opacity .8s}.home:hover{background:var(--pap2)}.home:focus-visible{outline:2px solid #fff;outline-offset:2px}#who{left:72px;max-width:min(400px,calc(100vw - 264px))}.quiet .home{opacity:0}.desk .home{display:none}@media(max-width:560px){#who{left:66px;max-width:calc(100vw - 182px)}}</style>
 <a class="home" id="home" href="../index.html" aria-label="返主頁" title="返主頁"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.500 12 5l8 6.500M6.500 10v9h11v-9"/></svg></a>
 <script>if(location.hash==='#zh')document.getElementById('home').href='../zh/index.html'</script>
-<div id="who"><div id="nr"><h2 id="nm"></h2><span id="md"></span></div><p id="st" role="status"></p><p id="hi"></p><ul id="need"></ul></div>
+<div id="who"><div id="nr"><h2 id="nm"></h2><span id="md"></span><button id="sw" hidden><i id="swC"></i><span id="swN"></span></button></div><p id="st" role="status"></p><p id="hi"></p><ul id="need"></ul><p id="relL" hidden><span id="relT"></span><u><s id="relS"></s></u></p></div>
 <div id="top">
   <button class="ib" id="bCat" title="換貓" aria-label="換貓：揀品種、毛色、性格"><svg viewBox="0 0 24 24"><path d="M5 9.5V4l4 2.6a9.6 9.6 0 0 1 6 0L19 4v5.5c.7 1.1 1 2.2 1 3.4 0 4-3.6 7.1-8 7.1s-8-3.100-8-7.100c0-1.200.3-2.300 1-3.400Z"/><path d="M9 12v.6M15 12v.6M11 15.500l1 .8 1-.8"/></svg></button>
   <button class="ib" id="bLog" title="貓貓日記" aria-label="貓貓日記"><svg viewBox="0 0 24 24"><path d="M6 4h11a1.500 1.500 0 0 1 1.500 1.500V20H7.500A2.500 2.500 0 0 1 5 17.500V5a1 1 0 0 1 1-1ZM5 17.500A2.500 2.500 0 0 1 7.500 15h11M9 8.500h6"/></svg></button>
@@ -107,7 +107,15 @@ html.arm{background:#5d757b}
 #bar hr{flex:none;width:2px;height:40px;align-self:center;margin:0 5px;border:0;background:var(--pap2);border-radius:2px}
 #tip{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);background:rgba(30,50,56,.88);color:#fff;font-size:15px;padding:7px 15px;border-radius:99px;opacity:0;transition:opacity .35s;pointer-events:none;text-align:center;max-width:calc(100vw - 32px)}
 #tip.on{opacity:1}
+#nr{flex-wrap:wrap;row-gap:4px}#sw{pointer-events:auto;display:flex;align-items:center;gap:7px;min-height:44px;padding:0 13px 0 8px;border-radius:14px;background:rgba(246,239,225,.94);color:#1e3238;text-shadow:none;font:700 17px/1 var(--hand);white-space:nowrap;transition:opacity .8s}
+#sw i{width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+#relL{display:flex;align-items:center;gap:8px;margin:8px 0 0;font-size:13px}#relL u{display:block;width:76px;height:5px;border-radius:5px;background:rgba(255,255,255,.32);overflow:hidden;text-decoration:none;box-shadow:0 0 0 1px rgba(10,20,22,.22)}#relL s{display:block;height:100%;background:#ffd98a;border-radius:5px;transition:width .8s}
+#sty{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(460px,calc(100vw - 20px));background:var(--pap);border-radius:22px;box-shadow:var(--sh);padding:8px 14px 14px;z-index:4}
+#sty header{display:flex;align-items:center;justify-content:space-between}#sty h2{font:700 23px/1.1 var(--hand);margin:0}#styG{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:7px}
+.styling #bar{visibility:hidden}.styling #tip{bottom:230px}
+.edit #sw,.edit #relL{visibility:hidden}.quiet #sw,.quiet #relL{opacity:0;pointer-events:none}.arm #sw,.arm #relL,.arm #sty{display:none!important}
 .edit #bar,.edit #top,.edit #need{visibility:hidden}
+#v{-webkit-touch-callout:none}
 #bar,#top,#who{transition:opacity .8s}
 .quiet #bar,.quiet #top,.quiet #need,.quiet #hi{opacity:0}
 .quiet #v{cursor:none!important}
@@ -115,6 +123,7 @@ html.arm{background:#5d757b}
 </style>
 <p id="tip" role="status"></p>
 <nav id="bar" aria-label="同貓互動"></nav>
+<section id="sty" hidden aria-label="揀款式"><header><h2 id="styT"></h2><button class="x" id="xSty" aria-label="閂">×</button></header><div id="styG"></div></section>
 <style>
 #pic{position:fixed;inset:0;container-type:size;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(24,38,43,.72);z-index:6}
 #pic canvas{flex:none;aspect-ratio:900/1080;height:auto;width:min(84vw,466px,calc((100vh - 320px)*.833));width:min(84cqw,466px,calc((100cqh - 222px)*.833));border-radius:3px;box-shadow:0 18px 60px rgba(0,0,0,.5);rotate:-2deg;animation:dev 1.1s ease-out}
@@ -169,10 +178,12 @@ html.arm{background:#5d757b}
 #lst{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:11px}
 #lst li{display:grid;grid-template-columns:62px 1fr;font:17px/1.45 var(--hand)}
 #lst time{font:14px/1.75 "Noto Sans HK",sans-serif;color:#6a6c60}
+#lst b{font:700 12px/1.7 "Noto Sans HK",sans-serif;color:#7a5a1c;grid-column:2}#lst li:has(b) time{grid-row:span 2}#dres2{margin:2px 0 0;font-size:15px}
 #dres{margin:4px 0 0;font-size:15px}
 @media(max-width:640px){.dr{left:8px;right:8px;top:auto;bottom:8px;width:auto;height:58%}@keyframes in{from{transform:translateY(40px)}}}
 </style>
-<aside class="dr" id="dCat" hidden aria-label="揀貓"><header><h2 id="dT">揀隻貓返屋企</h2><span id="ver" style="margin:0 auto 0 10px;font-size:13px;opacity:.65">v0.27.1</span><button class="x" id="xCat" aria-label="閂">×</button></header><div class="bd">
+<aside class="dr" id="dCat" hidden aria-label="揀貓"><header><h2 id="dT">揀隻貓返屋企</h2><span id="ver" style="margin:0 auto 0 10px;font-size:13px;opacity:.65">v0.28</span><button class="x" id="xCat" aria-label="閂">×</button></header><div class="bd">
+<div id="gCatsW" hidden><h3 style="margin-top:4px">屋企啲貓</h3><div class="gr" id="gCats" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div><p class="nt" id="nCats"></p><button class="alt" id="bOut" hidden style="width:100%;margin-top:6px"></button></div>
 <h3><label for="fnm">佢叫咩名？</label></h3><input id="fnm" maxlength="12" autocomplete="off" spellcheck="false">
 <h3>文字</h3><div class="gr" id="gLang" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button class="ch" data-lang="std" aria-pressed="true">書面語</button><button class="ch" data-lang="yue" aria-pressed="false">粵語</button></div>
 <div id="gVibW" hidden><h3>手機震動</h3><div class="gr" id="gVib" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button class="ch" data-vib="1" aria-pressed="true">開</button><button class="ch" data-vib="0" aria-pressed="false">閂咗佢</button></div></div>
@@ -182,7 +193,7 @@ html.arm{background:#5d757b}
 <h3>眼色</h3><div class="gr" id="gEy" style="grid-template-columns:repeat(auto-fill,minmax(82px,1fr))"></div>
 <h3>性格</h3><div class="gr" id="gPer"></div>
 </div><footer><button class="alt" id="bRnd">隨機</button><button class="go" id="bGo">帶返屋企</button></footer></aside>
-<aside class="dr" id="dLog" hidden aria-label="貓貓日記"><header><h2>貓貓日記</h2><span class="two"><button class="alt" id="bOop">糗事圖鑑</button><button class="alt" id="bAlb">相簿</button></span><button class="x" id="xLog" aria-label="閂">×</button></header><div class="bd"><p id="dres"></p><ul id="lst"></ul></div></aside>
+<aside class="dr" id="dLog" hidden aria-label="貓貓日記"><header><h2>貓貓日記</h2><span class="two"><button class="alt" id="bOop">糗事圖鑑</button><button class="alt" id="bAlb">相簿</button></span><button class="x" id="xLog" aria-label="閂">×</button></header><div class="bd"><p id="dres"></p><p id="dres2" hidden></p><ul id="lst"></ul></div></aside>
 <aside class="dr" id="dAlb" hidden aria-label="相簿"><header><h2>相簿</h2><button class="x" id="xAlb" aria-label="閂">×</button></header><div class="bd"><p id="albN"></p><div id="albG"></div></div></aside>
 <aside class="dr" id="dOop" hidden aria-label="糗事圖鑑"><header><h2>糗事圖鑑</h2><span id="oopC"></span><button class="x" id="xOop" aria-label="閂">×</button></header><div class="bd"><p id="oopN"></p><div id="oopG"></div></div></aside>
 
@@ -191,19 +202,21 @@ html.arm{background:#5d757b}
 <script src="coat.js"></script>
 <script src="catmesh-r29.js"></script>
 <script src="rig-r31.js"></script>
-<script src="room-r32.js"></script>
+<script src="room-r33.js"></script>
 <script src="voices.js"></script>
-<script src="haptic-r29.js"></script>
-<script src="sound-r29.js"></script>
-<script src="brain-r32.js"></script>
-<script src="habits-r24.js"></script>
+<script src="haptic-r33.js"></script>
+<script src="sound-r33.js"></script>
+<script src="brain-r33.js"></script>
+<script src="habits-r33.js"></script>
 <script src="play-r32.js"></script>
-<script src="mood-r24.js"></script>
-<script src="toilet-r28.js"></script>
-<script src="detail-r32.js"></script>
-<script src="oops-r31.js"></script>
+<script src="mood-r33.js"></script>
+<script src="toilet-r33.js"></script>
+<script src="detail-r33.js"></script>
+<script src="oops-r33.js"></script>
+<script src="pair-r33.js"></script>
+<script src="decor-r33.js"></script>
 <script src="album-r31.js"></script>
-<script src="text-r32.js"></script>
-<script src="app-r31.js"></script>
+<script src="text-r33.js"></script>
+<script src="app-r33.js"></script>
 </body>
 </html>
