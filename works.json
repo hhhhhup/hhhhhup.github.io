@@ -166,6 +166,12 @@
    },
    "versions": [
     {
+     "v": "1.2.1",
+     "date": "2026-12-28",
+     "en": "Eye level: the last picture is easier. It now switches only after you have focused on it.",
+     "zh": "眼睛一關最後一幅畫面改易了：看清一個，才會轉到另一個。"
+    },
+    {
      "v": "1.2",
      "date": "2026-12-27",
      "en": "On phones, the 12 finger-drag levels can also be played by tilting. The text switch is smaller and only on the map.",
