@@ -199,6 +199,12 @@
    },
    "versions": [
     {
+     "v": "0.26.1",
+     "date": "2026-12-28",
+     "en": "The hind leg now reaches the ear and really scratches. The raised-leg grooming pose is redrawn, sitting upright instead of head down on the floor.",
+     "zh": "後腳搔耳朵時真的會碰到耳朵並快速抓動。舉腿洗澡的姿勢重做，坐直彎身舔，不再頭貼地面。"
+    },
+    {
      "v": "0.26",
      "date": "2026-12-28",
      "en": "Calls now come from recordings of real cats. New sounds for licking, the wand, stroking and breathing. Phone vibration where the browser allows it. The nose, eyelids, belly and fur move in finer detail. Playing together and pouring food now build closeness.",
