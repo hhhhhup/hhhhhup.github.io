@@ -258,6 +258,12 @@
    },
    "versions": [
     {
+     "v": "0.31.1",
+     "date": "2026-12-29",
+     "en": "The cat now decides whether to play. It may ignore the ball or the bubbles, or play a few rounds and walk away, and wants to play again after a while.",
+     "zh": "扔球和吹泡泡時，貓會自己決定玩不玩：可以一開始就不理你，也可以玩幾次就走開，過一段時間才再有興致。"
+    },
+    {
      "v": "0.31",
      "date": "2026-12-29",
      "en": "New ball game: flick the ball up, and the cat works out where it will land and jumps to catch it, with slow motion, an automatic photo and a catch album. You can also blow bubbles. The cat now follows real time: it rests most of the day, is livelier around dawn and dusk, and no longer uses the litter box twice in a row. Petting it in the litter box no longer makes it forget what it was doing.",
