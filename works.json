@@ -196,6 +196,7 @@
    "id": "micron-voyage",
    "category": "games",
    "chinese_page": false,
+   "language_hash": true,
    "en": {
     "title": "Micron Voyage",
     "text": "Steer a tiny submarine through the body. In English, Mandarin or Cantonese."
@@ -205,6 +206,12 @@
     "text": "駕駛小潛艇遊遍人體，國語、粵語或英文。"
    },
    "versions": [
+    {
+     "v": "1.3.1",
+     "date": "2026-12-29",
+     "en": "Opens in English from the English home page, and in Chinese from the Chinese one.",
+     "zh": "由中文主頁進入顯示中文，由英文主頁進入顯示英文。"
+    },
     {
      "v": "1.3",
      "date": "2026-12-29",

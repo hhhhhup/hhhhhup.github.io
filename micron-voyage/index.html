@@ -134,7 +134,7 @@ body:not(.tall) [data-m=power] #dlg{bottom:166px}body:not(.tall) [data-m=bone] #
 </head>
 <body>
 <div id="loading" style="position:fixed;inset:0;display:grid;place-items:center;font-size:24px;font-weight:900;z-index:9;background:#ffc3a8">正在縮小……準備進入身體</div>
-<script>/* 載入字句都跟返上次揀嘅文字 */try { if (JSON.parse(localStorage.getItem('micron-save')).lang === 'en') document.getElementById('loading').textContent = 'Shrinking… Getting ready to enter the body'; } catch {}</script>
+<script>/* 載入字句都跟返網址或者上次揀嘅文字 */try { if (location.hash === '#en' || location.hash !== '#zh' && JSON.parse(localStorage.getItem('micron-save')).lang === 'en') document.getElementById('loading').textContent = 'Shrinking… Getting ready to enter the body'; } catch {}</script>
 <canvas id="view" aria-label="遊戲畫面" data-za="18"></canvas>
 <div id="nogl" hidden><p data-z="0">這個瀏覽器無法顯示 3D 畫面。請用電腦版 Chrome、Edge 或 Safari 再試。</p></div>
 
@@ -189,7 +189,6 @@ body:not(.tall) [data-m=power] #dlg{bottom:166px}body:not(.tall) [data-m=bone] #
 <div id="tale" hidden><div class="box"><div class="face"></div><p></p><button id="taleNext" data-z="17">下一句</button></div></div>
 <div id="toast"></div>
 
-<script>if(location.hash==='#zh')document.getElementById('home').href='../zh/index.html'</script>
 <script src="three.min.js"></script>
 <script>
 if (!window.THREE) { document.getElementById('loading').textContent = '3D 引擎無法載入，請檢查網絡再重新整理。 The 3D engine did not load. Please check your connection and reload.'; }
@@ -217,6 +216,8 @@ const persist = () => { try { localStorage.setItem('micron-save', JSON.stringify
 /* 文字：預設國語（書面語），可以轉粵語或者英文。句子表 SWC／YUE／ENG 由 tools/lang.js 砌檔嗰陣放入嚟 */
 const LANGS = { swc: [SWC, 'zh-Hant'], yue: [YUE, 'yue-Hant-HK'], en: [ENG, 'en'] };
 if (!LANGS[save.lang]) save.lang = 'swc';
+/* 由網站主頁入嚟，網址尾會有 #en 或者 #zh：跟返嗰個主頁嘅文字；中文嗰邊記住上次揀國語定粵語。冇寫就用上次揀嗰種 */
+if (location.hash === '#en') save.lang = 'en'; else if (location.hash === '#zh' && save.lang === 'en') save.lang = save.zh === 'yue' ? 'yue' : 'swc';
 let TXT = SWC;
 const Tz_ = (i, ...a) => a.length ? TXT[i].replace(/\{(\d)\}/g, (_, k) => a[k]) : TXT[i];
 const useLang = l => { [TXT, document.documentElement.lang] = LANGS[l]; document.documentElement.style.setProperty('--know', JSON.stringify(Tz_(24))); };
@@ -2169,7 +2170,10 @@ function navText() { $('#toCodex').textContent = Tz_(1305, save.codex.length, CO
 /* 國語／粵語／英文：即刻轉晒畫面文字，唔使重新載入；只喺地圖頁有得揀 */
 const langMark = () => document.querySelectorAll('.langs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === save.lang));
 function setLang(l) {
-  const was = TXT, old = new Map(TXT.map((t, i) => [t.trim(), i])); save.lang = l; persist(); useLang(l); CHAPS = chapsOf(); CODEX = [...codexA(), ...codexB()];
+  const was = TXT, old = new Map(TXT.map((t, i) => [t.trim(), i])); save.lang = l; if (l !== 'en') save.zh = l; persist(); useLang(l);
+  /* 網址同返主頁掣都跟住轉，咁重新載入都係啱嗰種文字 */
+  if (/^#(en|zh)$/.test(location.hash)) try { history.replaceState(null, '', l === 'en' ? '#en' : '#zh'); } catch {}
+  if ($('#home')) $('#home').href = l === 'en' ? '../index.html' : '../zh/index.html'; CHAPS = chapsOf(); CODEX = [...codexA(), ...codexB()];
   document.title = Tz_(1306);
   document.querySelectorAll('[data-za]').forEach(e => e.setAttribute('aria-label', Tz_(+e.dataset.za))); document.querySelectorAll('[data-zt]').forEach(e => e.title = Tz_(+e.dataset.zt));
   /* 固定介面文字按編號換（唔同句子譯做英文可能一樣，按字搵會撈亂）；內容已經俾關卡改咗嘅就唔郁 */
