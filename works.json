@@ -199,6 +199,12 @@
    },
    "versions": [
     {
+     "v": "0.25.3",
+     "date": "2026-12-28",
+     "en": "The litter scoop now digs down into the litter, lifts the clump and sifts it.",
+     "zh": "鏟貓砂時會先向下鏟進砂裏，再向上托起結塊並篩走砂粒。"
+    },
+    {
      "v": "0.25.2",
      "date": "2026-12-28",
      "en": "A caught moth now flies off when the cat is interrupted, instead of sticking to its paw.",
