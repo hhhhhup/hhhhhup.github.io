@@ -205,6 +205,12 @@
    },
    "versions": [
     {
+     "v": "0.28.1",
+     "date": "2026-12-28",
+     "en": "The cat now butts you with its forehead, then rubs its cheek along you. Slow walking looks steadier, with most paws on the ground. Hind paws no longer float up when it lies down. Fixed the second cat turning invisible and leaving only a shadow.",
+     "zh": "貓走過來蹭你時，會先用額頭頂，再用臉頰擦過去。慢走時多數有三隻腳踏地，看起來更穩。趴下時後腳不再浮起。修正第二隻貓有時只剩影子。"
+    },
+    {
      "v": "0.28",
      "date": "2026-12-28",
      "en": "Adopt a second cat, kitten or adult. They start as strangers and slowly become friends: watching, sniffing noses, chasing, grooming, napping together. The bed and litter tray now resize to fit your cats. Long-press the bed, bowls, tray, ball, mouse or cup to change its style. The hanging ball on the post can now be played with.",

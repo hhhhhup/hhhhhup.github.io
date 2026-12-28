@@ -72,7 +72,7 @@ const POSES = {
   // 中間動作：坐低、趴低、起身、起跳、落地，真貓唔會直線由一個姿勢變去另一個
   lean: { P: [0, 1.42, -.80], Pr: [-24, 0, 0], Cr: [6, 0, 0], N: [-40, 0], H: [6, 0, 0], FL: [.25, 0, 1.12, 0], FR: [-.25, 0, 1.05, 0], HL: [.38, 0, -.70, 40], HR: [-.38, 0, -.74, 40], T: [34, 0, 6, 5], knee: 16, arch: 10 },
   presit: { P: [0, 1.62, -1.24], Pr: [-24, 0, 0], Cr: [6, 0, 0], N: [-40, 0], H: [8, 0, 0], FL: [.26, 0, 1.05, 0], FR: [-.26, 0, 1.0, 0], HL: [.38, 0, -.78, 42], HR: [-.38, 0, -.86, 42], T: [40, -1, 6, 4], knee: 16, arch: 13 },
-  drop: { P: [0, 1.72, -1.38], Pr: [17, 0, 0], Cr: [9, 0, 0], N: [-30, 0], H: [8, 0, 0], FL: [.32, 0, 1.86, 0], FR: [-.32, 0, 1.70, 0], HL: [.37, 0, -1.30, 58], HR: [-.37, 0, -1.36, 58], T: [38, -4, 0, 3], arch: -4, len: 1.02 },
+  lower: { P: [0, 1.72, -1.38], Pr: [17, 0, 0], Cr: [9, 0, 0], N: [-30, 0], H: [8, 0, 0], FL: [.32, 0, 1.86, 0], FR: [-.32, 0, 1.70, 0], HL: [.37, 0, -1.30, 58], HR: [-.37, 0, -1.36, 58], T: [38, -4, 0, 3], arch: -4, len: 1.02 },
   riseF: { P: [0, .92, -1.12], Pr: [-28, 0, 0], Cr: [-24, 0, 0], N: [-54, 0], H: [2, 0, 0], FL: [.27, 0, 1.30, 0], FR: [-.27, 0, 1.22, 0], HL: [.48, 0, -.60, 12], HR: [-.48, 0, -.66, 12], T: [26, 2, 12, 8], knee: 26, arch: 5 },
   riseB: { P: [0, 1.78, -1.50], Pr: [19, 0, 0], Cr: [6, 0, 0], N: [-44, 0], H: [0, 0, 0], FL: [.32, 0, 1.98, 0], FR: [-.32, 0, 1.88, 0], HL: [.36, 0, -1.36, 58], HR: [-.36, 0, -1.42, 58], T: [20, -5, 0, 2], arch: -10, len: 1.03 },
   slide: { P: [0, .80, -1.08], Pr: [-24, 0, 0], Cr: [-14, 0, 0], N: [-54, 0], H: [4, 0, 0], FL: [.28, 0, 1.75, 0], FR: [-.28, 0, 1.55, 0], HL: [.52, 0, -.45, 3], HR: [-.52, 0, -.45, 3], T: [26, 2, 20, 12], knee: 30 },
@@ -193,8 +193,8 @@ N.Rig = class {
     if (A === 'sit' && C === 'low') return [['slide', .28 * h]];
     if (A === 'sit' && C === 'lie' && a !== 'sidesit') return b === 'curl' ? [['sidesit', .32 * h]] : [['slide', .26 * h], ['sphinx', .26 * h]];
     if (A === 'up' && C === 'sit') return a === 'crouch' || a === 'scared' ? [] : [['presit', .23 * h]];
-    if (A === 'up' && C === 'low') return a === 'crouch' || a === 'scared' ? [] : [['drop', .27 * h]];
-    if (A === 'up' && C === 'lie') return [['drop', .24 * h], [b === 'curl' ? 'sidesit' : 'sphinx', .34 * h]];
+    if (A === 'up' && C === 'low') return a === 'crouch' || a === 'scared' ? [] : [['lower', .27 * h]];
+    if (A === 'up' && C === 'lie') return [['lower', .24 * h], [b === 'curl' ? 'sidesit' : 'sphinx', .34 * h]];
     return [];
   }
   setPose(name, rate) { if (rate) this.rate = rate < 8 ? rate * lerp(1, this.tempo, .55) : rate; if (this.poseName === name) return this.eta(); const from = this.path.length || this.hold > 0 ? this.stage : this.poseName; this.poseName = name; this.path = this.route(from, name, this.rate); this.nodes = this.path.length; this.path.push([name, 0]); this.step(); return this.eta(); }
@@ -283,7 +283,8 @@ N.Rig = class {
     for (const [s, k] of [['L', 1], ['R', -1]]) { const tE = ec.x[k > 0 ? 3 : 4], [fw, sd, bk] = ec.x; const q = eul(-.12 * fw + sd * .10 - bk * .55 + tE * .25, k * (-.28 * fw + sd * .85 + bk * 1.15 + Math.abs(tE) * .5) + eh, k * -(sd * .62 + bk * .95 + tE * .1)); set('ear' + s, hj.clone().add(this.earO[s].clone().applyQuaternion(headQ)), headQ.clone().multiply(q)); }
     // ---- 四肢 ----
     const LW = sstep(.25, .75, lie), invW = world.clone().invert(), KN = sp(this.kneadC, this.knead, 6, 1, dt);
-    const sd = lerp(.64, .30, run), off = { HL: 0, FL: .24, HR: .5, FR: .74 }, trot = { HL: 0, FR: .05, HR: .5, FL: .55 }, offR = { HL: 0, HR: .10, FL: .47, FR: .60 }, tr = sstep(8, 11, this.speed) * (1 - run);
+    // 慢行約七成時間踏地（多數三隻腳撐住）；一步會拉到太長先至縮短
+    const sd = lerp(clamp(3.3 * B.size * strideHz / Math.max(.1, this.speed), .64, .72), .30, run), off = { HL: 0, FL: .24, HR: .5, FR: .74 }, trot = { HL: 0, FR: .05, HR: .5, FL: .55 }, offR = { HL: 0, HR: .10, FL: .47, FR: .60 }, tr = sstep(8, 11, this.speed) * (1 - run);
     const T0 = 1 / Math.max(.3, strideHz), vel = V(0, 0, this.speed).applyQuaternion(rootQ), track = 1 - .52 * walk - .25 * gal, busy = ['FL', 'FR', 'HL', 'HR'].filter(k => this.feet[k].st).length;
     for (const k of ['FL', 'FR', 'HL', 'HR']) {
       const i0 = IDX[k], ft = this.feet[k], fore = k[0] === 'F', s = k[1], base = V(p[i0], p[i0 + 1], p[i0 + 2]); let lift = 0, pit = 0;
