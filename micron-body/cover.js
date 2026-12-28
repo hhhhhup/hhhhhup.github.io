@@ -1,0 +1,54 @@
+/* 封面：小朋友在鏡頭框裏做動作，血仔同步照着做。一看就知道是用身體玩的 */
+const COVER = (() => {
+  const g = new T.Group(); g.visible = false; sceneHub.add(g);
+  const SK = 0xffb691, SHIRT = 0xffcf33, SHORT = 0x3f74d8, SHOE = 0xff5c50, m0 = gum({ rim: 0xffe0c8, rimP: 2.2, shine: 40, spec: 0x333333 });
+  /* 兩塊圓角畫面：左邊是房間，右邊是血管隧道 */
+  const PW = 8.7, PH = 15.4, panel = tunnel => { const m = new T.Mesh(new T.PlaneGeometry(PW, PH), new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { t: { value: 0 }, s: { value: new T.Vector2(PW, PH) }, k: { value: tunnel ? 1 : 0 } }, vertexShader: 'varying vec2 p;uniform vec2 s;void main(){p=(uv-.5)*s;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: `varying vec2 p;uniform vec2 s;uniform float t,k;
+      float rr(vec2 q,vec2 b,float r){vec2 d=abs(q)-b+r;return length(max(d,0.))+min(max(d.x,d.y),0.)-r;}
+      void main(){float d=rr(p,s*.5-.04,1.3),a=1.-smoothstep(-.04,.04,d);vec3 c;
+        if(k<.5){float f=smoothstep(-4.75,-4.68,p.y);c=mix(vec3(.33,.70,.68),vec3(.62,.90,.86),f);c+=.05*smoothstep(7.,0.,length(p-vec2(-1.5,3.)));float w=rr(p-vec2(-2.35,3.9),vec2(1.25,1.5),.25);c=mix(vec3(.93,1.,.97),c,smoothstep(-.03,.03,w));c=mix(c,vec3(.62,.90,.86),(1.-smoothstep(.05,.09,abs(p.x+2.35)))*step(w,0.));c=mix(c,vec3(.62,.90,.86),(1.-smoothstep(.05,.09,abs(p.y-3.9)))*step(w,0.));}
+        else{vec2 q=p-vec2(0.,.6);float r=length(q),u=log(r+.05)*2.6-t*1.5,row=floor(u),v=atan(q.y,q.x)/6.2832*11.+mod(row,2.)*.5+.13*sin(u*3.);vec2 f=abs(vec2(fract(u),fract(v))-.5);float e=max(f.x,f.y*1.0);c=mix(vec3(.88,.16,.26),vec3(.62,.06,.17),smoothstep(.36,.47,e));c=mix(c,vec3(.98,.42,.42),(1.-smoothstep(.04,.26,length(f)))*.55);c=mix(vec3(.30,.02,.10),c,smoothstep(.2,4.6,r));}
+        gl_FragColor=vec4(c,a);}` })); m.renderOrder = -2; return m; };
+  const A = new T.Group(), Z = new T.Group(); g.add(A, Z); const pa = panel(false), pz = panel(true); pa.position.z = pz.position.z = -2.6; A.add(pa); Z.add(pz);
+  const edge = (grp, col) => { const s = new T.Shape(), x = PW / 2 + .28, y = PH / 2 + .28, r = 1.55; s.moveTo(-x + r, -y); s.lineTo(x - r, -y); s.absarc(x - r, -y + r, r, -Math.PI / 2, 0); s.lineTo(x, y - r); s.absarc(x - r, y - r, r, 0, Math.PI / 2); s.lineTo(-x + r, y); s.absarc(-x + r, y - r, r, Math.PI / 2, Math.PI); s.lineTo(-x, -y + r); s.absarc(-x + r, -y + r, r, Math.PI, Math.PI * 1.5); const o = new T.Mesh(new T.ShapeGeometry(s, 20), new T.MeshBasicMaterial({ color: col, depthWrite: false })); o.position.z = -2.7; o.renderOrder = -3; grp.add(o); }; edge(A, 0xfff6ea); edge(Z, 0xfff6ea);
+  /* 取景框四角、錄影紅點 */
+  const top = (geo, col, z = 0) => { const o = new T.Mesh(geo, new T.MeshBasicMaterial({ color: col, depthTest: false, transparent: true })); o.renderOrder = 12; o.position.z = z; return o; };
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) { const X = sx * 3.55, Y = sy * 6.85, c = top(tube([[X - sx * 1.5, Y, 0], [X - sx * .5, Y, 0], [X - sx * .1, Y - sy * .1, 0], [X, Y - sy * .5, 0], [X, Y - sy * 1.5, 0]], .15, 30), 0xffffff); c.renderOrder = -1; c.material.depthTest = true; c.position.z = -2.4; A.add(c); }
+  const rec = top(new T.CircleGeometry(.34, 28), 0xff3b4e); rec.position.set(2.45, 5.85, -2.3); rec.renderOrder = -1; rec.material.depthTest = true; A.add(rec);
+  /* 小鏡頭：夾在畫面頂 */
+  const web = new T.Mesh(merge([{ g: B, c: 0x4b2a5e, s: [1.25, .92, .8] }, { g: new T.TorusGeometry(.56, .15, 12, 36), c: 0xfff6ea, p: [0, 0, .68] }, { g: B, c: 0x1b1030, s: [.52, .52, .22], p: [0, 0, .66] }, { g: B, c: 0x7fd8ff, s: [.2, .2, .08], p: [-.16, .17, .87] }, { g: B, c: 0xffffff, s: [.09, .09, .05], p: [.17, -.14, .88] }, { g: B, c: 0x5ff08a, s: .12, p: [.92, .22, .5] }, { g: cyl(.3, .42, .5, 20), c: 0x33203f, p: [0, -.95, 0] }]), m0); web.position.set(0, PH / 2 + 1.05, -.6); A.add(web);
+  /* 小朋友 */
+  const kid = new T.Group(), up = new T.Group(); A.add(kid); kid.add(up); const add1 = (p, q) => { const o = new T.Mesh(q, m0); p.add(o); return o; };
+  const hair = blob((x, y, z) => Math.max(sdE(x, y, z, 0, .15, -.05, 2.12, 2.02, 1.98), .95 + .13 * Math.sin(x * 5 + 1) - y + .22 * smooth(.2, 1.6, z) - .5 * smooth(1.2, 2, Math.abs(x))), [-2.3, 0, -2.2], [2.3, 2.5, 2.1], 40, 0x5a2030);
+  const head = add1(up, merge([{ g: B, c: SK, s: [1.95, 1.88, 1.72] }, { g: B, c: SK, s: [.42, .56, .3], p: [-1.98, -.2, -.1] }, { g: B, c: SK, s: [.42, .56, .3], p: [1.98, -.2, -.1] }, { g: hair }, face(1.66, 1.75, 'smile', -.42)])); head.position.y = 5.75;
+  add1(up, merge([{ g: blob((x, y, z) => smin(smin(sdE(x, y, z, 0, 1.75, 0, 1.62, 1.75, 1.1), sdC(x, y, z, [-1.3, 3.1, 0], [1.3, 3.1, 0], .62, .62), .7), sdE(x, y, z, 0, .7, 0, 1.55, .8, 1.08), .4), [-2.2, -.4, -1.4], [2.2, 4.1, 1.4], 46, SHIRT) }, { g: B, c: SHORT, s: [1.5, .85, 1.04], p: [0, -.1, 0] }, { g: cyl(.6, .7, .9, 20), c: SK, p: [0, 3.95, 0] }]));
+  const rod = (r0, r1, c) => merge([{ g: cyl(r1, r0, 1, 20), c, p: [0, .5, 0] }]), ball = (r, c) => merge([{ g: B, c, s: r }]);
+  const limb = (p, r, c, end) => { const o = { a: add1(p, rod(r[0], r[1], c)), b: add1(p, rod(r[1], r[2], c)), k: add1(p, ball(r[1], c)), e: add1(p, end), d1: new T.Vector3(0, -1, 0), d2: new T.Vector3(0, -1, 0) }; return o; };
+  const palm = merge([{ g: B, c: SK, s: [.56, .62, .42] }, { g: B, c: SK, s: [.2, .34, .2], p: [.42, .1, .12], r: [0, 0, -.6] }]), shoe = merge([{ g: B, c: SHOE, s: [.68, .5, 1.02], p: [0, -.12, .3] }, { g: B, c: 0xffffff, s: [.7, .2, 1.05], p: [0, -.42, .3] }]);
+  const arms = [0, 1].map(i => { const l = limb(up, [.5, .43, .38], SK, palm); l.sl = add1(up, rod(.66, .62, SHIRT)); if (i === 0) l.e.scale.x = -1; return l; }), legs = [0, 1].map(() => { const l = limb(kid, [.66, .54, .46], SK, shoe); l.sl = add1(kid, rod(.86, .8, SHORT)); return l; });
+  const set = (l, S, a, b, L1, L2, side, cut) => { l.d1.set(side * Math.sin(a), -Math.cos(a), .06).normalize(); l.d2.set(side * Math.sin(b), -Math.cos(b), .1).normalize(); l.a.position.copy(S); l.a.quaternion.setFromUnitVectors(UPV, l.d1); l.a.scale.set(1, L1, 1); l.sl.position.copy(S); l.sl.quaternion.copy(l.a.quaternion); l.sl.scale.set(1, L1 * cut, 1); l.k.position.copy(S).addScaledVector(l.d1, L1); l.b.position.copy(l.k.position); l.b.quaternion.setFromUnitVectors(UPV, l.d2); l.b.scale.set(1, L2, 1); l.e.position.copy(l.k.position).addScaledVector(l.d2, L2); };
+  /* 骨架線和關節點，畫在最上面 */
+  const LINE = 0x19e0c4, dot = merge([{ g: BS, c: 0xffffff, s: 1 }]), J = [...Array(13)].map((_, i) => { const o = new T.Group(), r = top(dot, 0x0b8f80), w = top(dot, 0xffffff); r.scale.setScalar(.36); w.scale.setScalar(.23); r.renderOrder = 14; w.renderOrder = 15; o.add(r, w); o.visible = i > 0; A.add(o); return o; }), BONES = [[1, 2], [1, 3], [3, 5], [2, 4], [4, 6], [1, 7], [2, 8], [7, 8], [7, 9], [9, 11], [8, 10], [10, 12]], bones = BONES.map(() => { const o = top(rod(.1, .1, 0xffffff), LINE); o.renderOrder = 13; A.add(o); return o; }), jp = J.map(o => o.position), q3 = new T.Vector3();
+  /* 面部取景框 */
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) { const X = sx * 1.75, Y = sy * 1.5, c = top(tube([[X - sx * .7, Y, 0], [X - sx * .25, Y, 0], [X - sx * .05, Y - sy * .05, 0], [X, Y - sy * .25, 0], [X, Y - sy * .7, 0]], .09, 24), 0xffffff); c.renderOrder = 13; c.position.set(0, 5.35, 1.7); up.add(c); }
+  /* 動作：手臂、腿的角度（0 向下，90 橫伸，180 向上）、傾側、跳起 */
+  const D = Math.PI / 180, POSES = [
+    { a: [[148, 160], [148, 160]], l: [[34, 2], [34, 2]], rz: 0, j: 1.35 }, { a: [[95, 178], [95, 178]], l: [[14, 4], [14, 4]], rz: 0, j: 0 }, { a: [[158, 168], [70, 78]], l: [[8, 4], [40, 18]], rz: -.2, j: 0 },
+    { a: [[82, 60], [82, 60]], l: [[72, -14], [72, -14]], rz: 0, j: 0 }, { a: [[70, 78], [158, 168]], l: [[40, 18], [8, 4]], rz: .2, j: 0 }, { a: [[60, 150], [40, -30]], l: [[62, -30], [6, 2]], rz: .06, j: .5 }];
+  const cur = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], flat = p => [...p.a[0], ...p.a[1], ...p.l[0], ...p.l[1], p.rz / D, p.j * 20]; let ti = 0, freeze = -1;
+  function pose(dt) {
+    ti += dt; const n = freeze >= 0 ? freeze : Math.floor(ti / 1.25) % POSES.length, to = flat(POSES[n]); for (let i = 0; i < 10; i++) cur[i] = freeze >= 0 ? to[i] : damp(cur[i], to[i], 9, dt);
+    const c = cur.map(v => v * D), b = freeze >= 0 ? 0 : Math.sin(ti * 10) * .06, dep = (p, q) => 2.05 * Math.cos(p) + 1.95 * Math.cos(q), foot = Math.max(dep(c[4], c[5]), dep(c[6], c[7])), jump = cur[9] / 20; kid.position.set(0, -6.15 + foot + jump, 0); up.rotation.z = c[8]; up.position.y = b;
+    arms.forEach((l, i) => { const s = i ? 1 : -1; set(l, new T.Vector3(s * 1.45, 3.15, 0), c[i * 2], c[i * 2 + 1], 1.95, 1.8, s, .55); l.e.quaternion.setFromUnitVectors(UPV, l.d2); }); legs.forEach((l, i) => { const s = i ? 1 : -1; set(l, new T.Vector3(s * .78, -.25, 0), c[4 + i * 2], c[5 + i * 2], 2.05, 1.95, s, .62); });
+    kid.updateMatrixWorld(true); const put = (k, o, v) => { q3.copy(v); o.localToWorld(q3); A.worldToLocal(q3); jp[k].copy(q3); };
+    A.updateMatrixWorld(true); put(0, up, v3.set(0, 5.35, 1.4)); arms.forEach((l, i) => { put(1 + i, up, l.a.position); put(3 + i, up, l.k.position); put(5 + i, up, l.e.position); }); legs.forEach((l, i) => { put(7 + i, kid, l.a.position); put(9 + i, kid, l.k.position); put(11 + i, kid, l.e.position); });
+    BONES.forEach(([p, q], i) => { const o = bones[i]; q3.copy(jp[q]).sub(jp[p]); const L = q3.length(); o.position.copy(jp[p]); o.quaternion.setFromUnitVectors(UPV, q3.normalize()); o.scale.set(1, L, 1); });
+    /* 血仔照着做 */
+    if (hero.g.parent !== Z) { Z.add(hero.g); skin(); pickHat(); } const h = hero; h.g.visible = true; h.tint.color.setHex(0xffffff); h.limb.color.setHex(RED); [...h.o2, ...h.co2].forEach(m => { m.visible = false; }); h.g.scale.setScalar(1.62); h.g.position.set(0, -.75 + (foot - 4) * 1.1 + jump * 1.5, .2); h.g.rotation.set(0, 0, c[8]); h.body.rotation.y = 0; h.body.scale.set(h.bs, h.bs * (1 - clamp(4 - foot, 0, 3) * .05), h.bs);
+    h.arms.forEach((l, i) => { l.d1.copy(arms[i].d1); l.d2.copy(arms[i].d2); place(l, new T.Vector3((i ? 1 : -1) * 1.28, .12, .15), .95, .95); l.e.quaternion.setFromUnitVectors(UPV, l.d2); }); h.legs.forEach((l, i) => { l.d1.copy(legs[i].d1); l.d2.copy(legs[i].d2); place(l, new T.Vector3((i ? 1 : -1) * .55, -1.12, 0), .6, .6); l.e.quaternion.identity(); });
+    pz.material.uniforms.t.value = ti; rec.visible = freeze >= 0 || Math.floor(ti * 1.6) % 2 === 0; web.rotation.z = Math.sin(ti * 2) * .06; web.rotation.x = .15;
+  }
+  return { g, hide() { if (hero.g.parent !== sceneRun) { sceneRun.add(hero.g); hero.g.rotation.set(0, 0, 0); hero.g.visible = false; } g.visible = false; }, lock(i) { freeze = i; },
+    step(dt, hw, hh, tall, mid) { g.visible = true; const k = mid ? mid : tall ? Math.min(hw / 10.4, hh * .45 / 9.4) : Math.min((hw * .92) / 19.4, .98); g.scale.setScalar(k); g.position.set(mid || tall ? 0 : hw * .52, mid ? -1.15 : tall ? hh * .15 : -.7, 0); A.position.x = -4.75; Z.position.x = 4.75; A.rotation.z = .035; Z.rotation.z = -.035; pose(dt); } };
+})();

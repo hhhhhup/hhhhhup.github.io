@@ -153,6 +153,27 @@
    ]
   },
   {
+   "id": "micron-body",
+   "category": "games",
+   "chinese_page": false,
+   "en": {
+    "title": "Micron Voyage: Body Edition",
+    "text": "No mouse. Jump, squat, wave and blow through sixteen levels inside the body. Needs a camera. In written Chinese."
+   },
+   "zh": {
+    "title": "微米號體感版",
+    "text": "不用滑鼠，用整個身體玩：跳、蹲、揮手、嘟嘴，闖過人體十六關。需要鏡頭。"
+   },
+   "versions": [
+    {
+     "v": "0.10",
+     "date": "2026-12-29",
+     "en": "First version, with sixteen levels.",
+     "zh": "首個版本，共十六關。"
+    }
+   ]
+  },
+  {
    "id": "micron-voyage",
    "category": "games",
    "chinese_page": false,
