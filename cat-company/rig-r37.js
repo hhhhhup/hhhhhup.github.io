@@ -144,7 +144,7 @@ N.Rig = class {
     this.bend = S1(); this.twist = S1(); this.lean = S1(); this.tiltC = S1(); this.ws = S1(); this.wsT = 4; this.wsG = 0; this.upC = S1(); this.lastYaw = 0; this.yr = 0; this.headY = S1(2.7); this.bel = { x: [0, 0, 0], v: [0, 0, 0], on: false }; this.stalk = S1(); this.air = false; this.airU = 0; this.moving = false;
   }
   get cur() { return this.st.x; }
-  setMesh(M) {
+  setMesh(M) { this.hdP = null;
     this.M = M; const J = this.J = M.J, B = this.B = M.B; this.feetInit = false; this.bel.on = false;
     const m = (o, q) => new T.Matrix4().compose(V(...o), q, V(1, 1, 1)); this.inv = [];
     const I = Q(), rest = {}; const v = k => V(...J[k]);
@@ -182,6 +182,14 @@ N.Rig = class {
     K.forEach((k, i) => this[k] = keep[i]); this.ad = ad; this.pos.copy(pos); this.lastYaw = this.yaw; this.feetInit = false; this.bel.on = false; return m;
   }
   mouth() { return V(...this.J.hp(0, -.2, this.J.mz + .06)).applyMatrix4(this.cat.bones[BI.head]); }
+  // 頭嘅形狀（同雕刻時一樣嗰堆零件）：手抹面嗰陣用嚟計有冇穿入個頭。x 係身體座標，回傳離面幾遠同向外方向
+  headD(x, n) {
+    const J = this.J, P = this.hdP || (this.hdP = N.prims(this.B, J).filter(p => p.g === 'D')), q = x.clone().sub(this.headAt).applyQuaternion(this.headI), a = [q.x + J.head[0], q.y + J.head[1], q.z + J.head[2]];
+    const f = (X, Y, Z) => { let d = 1e9; for (const p of P) { let e; if (p.t === 0) { const bx = p.b[0] - p.a[0], by = p.b[1] - p.a[1], bz = p.b[2] - p.a[2], px = X - p.a[0], py = Y - p.a[1], pz = Z - p.a[2], h = clamp((px * bx + py * by + pz * bz) / (bx * bx + by * by + bz * bz), 0, 1); e = Math.hypot(px - bx * h, py - by * h, pz - bz * h) - lerp(p.ra, p.rb, h); } else { const px = X - p.c[0], py = Y - p.c[1], pz = Z - p.c[2], ax = px / p.r[0], ay = (p.cs * py + p.sn * pz) / p.r[1], az = (-p.sn * py + p.cs * pz) / p.r[2], k0 = Math.hypot(ax, ay, az), k1 = Math.hypot(ax / p.r[0], ay / p.r[1], az / p.r[2]); e = k1 < 1e-6 ? -Math.min(...p.r) : k0 * (k0 - 1) / k1; } const h = p.k - Math.abs(d - e); d = Math.min(d, e); if (h > 0) d -= h * h / (4 * p.k); } return d; };
+    const d = f(...a); if (n && d < .4) { const e = .02; n.set(f(a[0] + e, a[1], a[2]) - f(a[0] - e, a[1], a[2]), f(a[0], a[1] + e, a[2]) - f(a[0], a[1] - e, a[2]), f(a[0], a[1], a[2] + e) - f(a[0], a[1], a[2] - e)).normalize().applyQuaternion(this.headQ); } return d;
+  }
+  // 將一點沿住由頭中心向外嘅方向推到塊面外面
+  headOut(p, pad) { const c = V(0, .13, 0), q = p.clone().add(c), o = this.lastHC, d = q.clone().sub(o), l = d.length() || 1; if (!this.headAt || l > 1.3 * this.J.hs) return p; d.multiplyScalar(1 / l); let e = pad - this.headD(q), t = l; for (let i = 0; i < 8 && e > .003; i++) { t += e; q.copy(o).addScaledVector(d, t); e = pad - this.headD(q); } return p.copy(q.sub(c)); }
   headPt(x, y, z) { const h = this.J.hs; return this.lastHC.clone().add(V(x * h, y * h, z * h).applyQuaternion(this.headQ)); }
   // ---------- 轉姿勢：經過中間動作，各部位有先有後 ----------
   route(a, b, rate) {
@@ -232,7 +240,8 @@ N.Rig = class {
     const spN = this.speed / lerp(1, B.size, .6), run = sstep(10, 19, spN), walk = loco * (1 - run), gal = loco * run, stk = sp(this.stalk, this.stage === 'crouch' || /^stalk/.test(this.stage) ? 1 : 0, 6, 1, dt);
     // ---- 步態相位 ----
     // 潛行：步頻慢落嚟，靠每步更長前進；伏低急走先會密步
-    const hz0 = lerp(.90, 2.75, sstep(1, 22, spN)) / Math.sqrt(Math.max(.5, this.legK * B.size)) * lerp(1, lerp(.70, 1.5, sstep(3.8, 6.8, spN)), stk * (1 - run)), strideHz = this.speed < .1 ? 0 : hz0; this.phase = (this.phase + dt * (strideHz || (this.moving && loco > .5 && (this.feet.HL.sw || this.feet.HR.sw) ? .8 : 0))) % 1; this.hz = strideHz;
+    this.yrS = sp(this.yrC = this.yrC || S1(0), this.air ? 0 : clamp(this.yr, -4, 4), 16, 1, dt); const spot = clamp(Math.abs(this.yrS) - .5, 0, 2.2) * (1 - sstep(4, 10, spN)) * loco;   // 原地轉：身轉得快過行，要踏密啲先跟得上
+    const hz0 = lerp(.90, 2.75, sstep(1, 22, spN)) / Math.sqrt(Math.max(.5, this.legK * B.size)) * lerp(1, lerp(.70, 1.5, sstep(3.8, 6.8, spN)), stk * (1 - run)) + .7 * spot, strideHz = this.speed < .1 ? 0 : hz0; this.phase = (this.phase + dt * (strideHz || (this.moving && loco > .5 && (this.feet.HL.sw || this.feet.HR.sw) ? .8 : 0))) % 1; this.hz = strideHz;
     const ph = this.phase * Math.PI * 2, flex = Math.cos(ph + .22);                              // flex：奔跑時成條脊椎一縮一伸
     // ---- 轉彎：頭先到、胸跟住、盆骨最後，成條身彎成弧形 ----
     const dy = wrapA(this.yaw - this.lastYaw); this.lastYaw = this.yaw; this.yr = lerp(this.yr, dt > 1e-4 ? dy / dt : 0, 1 - Math.exp(-dt * 14));
@@ -266,7 +275,7 @@ N.Rig = class {
     const nb = Cp.clone().add(this.neckO.clone().applyQuaternion(Cq)), hq0 = eul(p[11] * D, p[12] * D, p[13] * D);
     if (this.look && this.lookW > .001) {
       const loc = this.look.clone().applyMatrix4(world.clone().invert()), hc = this.lastHC || nb.clone().add(V(0, .6, .6)), d = loc.sub(hc);
-      const ty = Math.atan2(d.x, d.z), by = p[7] * D; const yl = ['sit', 'slouch'].includes(this.stage) ? 2.25 : 1.6; let ya = wrapA(ty - by); if (this.hT && Math.abs(ya) > 2.5 && ya * this.hT.ty < 0) ya = Math.sign(this.hT.ty) * yl; this.tYaw = clamp(ya, -yl, yl) + by * (1 - lie); this.tPit = clamp(-Math.atan2(d.y, Math.hypot(d.x, d.z)), -.95, 1.0);
+      const ty = Math.atan2(d.x, d.z), by = p[7] * D; const yl = ['sit', 'slouch'].includes(this.stage) ? 2.25 : 1.6; let ya = wrapA(ty - by); if (this.hT && Math.abs(ya) > 2.5 && ya * this.hT.ty < 0) ya = Math.sign(this.hT.ty) * yl; this.tYaw = clamp(ya, -yl, yl) + by * (1 - lie); this.tPit = clamp(-Math.atan2(d.y, Math.hypot(d.x, d.z)), -.95, this.stage === 'chin' ? .08 : this.poseName === 'chin' ? .3 : 1.0);   // 下巴擱住雙手：淨係隻眼望落去，個頭唔會插入檯面
     } else { this.tYaw = 0; this.tPit = 0; }
     const hr = this.headRate || 6, hT = this.hT; hT.t += dt; { const e = Math.hypot(this.tYaw - hT.ty, (this.tPit - hT.tp) * 1.2), thr = hr > 10 ? .045 : loco > .4 ? .05 : .13, u = Math.min(1, hT.t / hT.d);
       if (e > thr && u > .55 || e > .035 && hT.t > hT.d + .9) { const k = smoother(u); hT.fy = lerp(hT.fy, hT.ty, k); hT.fp = lerp(hT.fp, hT.tp, k); hT.ty = this.tYaw; hT.tp = this.tPit; hT.t = 0; const amp = Math.hypot(hT.ty - hT.fy, hT.tp - hT.fp); hT.d = clamp((2.0 / hr) * (.42 + amp * .75), .07, 1.6); } }
@@ -280,7 +289,7 @@ N.Rig = class {
     // 頸係一條曲線，唔係一枝棍
     const d0 = this.neckDir.clone().applyQuaternion(Cq), dH = hj.clone().sub(nb), nl = dH.length(), d1 = dH.clone().normalize(), ct = nb.clone().addScaledVector(d0.clone().lerp(d1, .45).normalize(), nl * .55), mid = nb.clone().multiplyScalar(.25).addScaledVector(ct, .5).addScaledVector(hj, .25);
     const aim = (v, q) => Q().setFromUnitVectors(d0, v.normalize()).multiply(Cq).slerp(headQ, q); set('neck', nb, aim(mid.clone().sub(nb), .12)); set('neck2', mid, aim(hj.clone().sub(ct), .5)); set('head', hj, headQ);
-    this.lastHC = hj.clone().add(this.headO.clone().applyQuaternion(headQ)); this.headW = this.lastHC.clone().applyMatrix4(world); this.headQ = headQ;
+    this.lastHC = hj.clone().add(this.headO.clone().applyQuaternion(headQ)); this.headW = this.lastHC.clone().applyMatrix4(world); this.headQ = headQ; this.headAt = hj.clone(); this.headI = headQ.clone().invert();
     set('jaw', hj.clone().add(this.jawO.clone().applyQuaternion(headQ)), headQ.clone().multiply(eul(this.cat.face.jaw * .62, 0, 0)));
     // 耳仔：各自轉動，有少少彈性
     const e = this.ear, ec = this.earC; ['fwd', 'side', 'back', 'L', 'R'].forEach((k, i) => spr(ec, i, e[k], i > 2 ? 30 : 15, .7, dt)); const eh = clamp(-this.hY.v[0] * .02, -.12, .12);
@@ -290,15 +299,16 @@ N.Rig = class {
     // 慢行約七成時間踏地（多數三隻腳撐住）；一步會拉到太長先至縮短
     const sdw = clamp(3.3 * B.size * hz0 / Math.max(.1, this.speed), .40, .72), off = { HL: 0, FL: .24, HR: .5, FR: .74 }, trot = { HL: 0, FR: .05, HR: .5, FL: .55 }, offR = { HL: 0, HR: .08, FL: .62, FR: .74 }, tr = sstep(8, 11, spN) * (1 - run);
     const T0 = 1 / Math.max(.3, hz0), vel = V(0, 0, this.speed).applyQuaternion(rootQ), track = 1 - .60 * walk - .25 * gal, busy = ['FL', 'FR', 'HL', 'HR'].filter(k => this.feet[k].st).length;
+    const yrS = this.yrS, turnBy = (h, T) => { const a = clamp(yrS * T, -1.1, 1.1), x = h.x - this.pos.x, z = h.z - this.pos.z, c = Math.cos(a), n = Math.sin(a), o = h.clone(); o.x = this.pos.x + x * c + z * n; o.z = this.pos.z + z * c - x * n; return o; };   // 轉彎時，腳要踏去轉完之後嗰個位
     for (const k of ['FL', 'FR', 'HL', 'HR']) {
       const i0 = IDX[k], ft = this.feet[k], fore = k[0] === 'F', s = k[1], base = V(p[i0], p[i0 + 1], p[i0 + 2]); let lift = 0, pit = 0;
       if (loco > .01 && !lie) { if (!fore) base.z += .05 * stk * loco; if (acc < 0) base.z -= acc * (fore ? .34 : .28); base.x *= lerp(1, track, loco); const a = (fore ? bend * .62 : -bend * .5) * loco, c = Math.cos(a), n2 = Math.sin(a); base.set(base.x * c + base.z * n2, base.y, base.z * c - base.x * n2); } if (!fore || hi > .5) base.x += ws * .02;
-      const homeW = base.clone().applyMatrix4(world); const gy = this.gnd && !this.air ? this.gnd(homeW.x, homeW.z) : null; if (gy !== null) homeW.y += clamp(gy - this.floor, -.9, .9); if (!this.feetInit) { ft.w.copy(homeW); ft.sw = false; ft.st = null; ft.s = { x: [homeW.x, homeW.y, homeW.z], v: [0, 0, 0] }; ft.ow = S1(); ft.pt = S1(); ft.pole = null; } let carry = false;
+      const homeW = base.clone().applyMatrix4(world); ft.hm = homeW; const gy = this.gnd && !this.air ? this.gnd(homeW.x, homeW.z) : null; if (gy !== null) homeW.y += clamp(gy - this.floor, -.9, .9); if (!this.feetInit) { ft.w.copy(homeW); ft.sw = false; ft.st = null; ft.s = { x: [homeW.x, homeW.y, homeW.z], v: [0, 0, 0] }; ft.ow = S1(); ft.pt = S1(); ft.pole = null; } let carry = false;
       if (this.air) { ft.st = null; ft.sw = false; if (!fore && this.airU < .24 && homeW.distanceTo(ft.w) < 3.2 * B.size) { /* 後腳仲撐住地，成個身拉長 */ } else { carry = true; ft.w.copy(homeW); } }
       else if (this.moving && this.stage !== 'eat') { ft.st = null;
         const sd = lerp(sdw, fore ? .24 : .37, run), ofs = lerp(lerp(off[k], trot[k], tr), offR[k], run), u = (this.phase + 1 - ofs) % 1;
         if (u < sd) { if (ft.sw && this.onStep) this.onStep(k, run); ft.sw = false; const dx = homeW.clone().sub(ft.w); dx.y = 0; const far = (1.7 + run * 1.1) * B.size; if (dx.length() > far) ft.w.addScaledVector(dx, (1 - far / dx.length()) * .5); ft.w.y = homeW.y; pit = sstep(sd * .62, sd, u) * (fore ? .55 : .8 + run * .5); }   // 踏實：腳掌喺地面唔郁
-        else { if (!ft.sw) { ft.sw = true; ft.from.copy(ft.w); } const q = (u - sd) / (1 - sd), land = homeW.clone().addScaledVector(vel, T0 * sd * .5); ft.w.lerpVectors(ft.from, land, q < 1 ? 1 - Math.pow(1 - smoother(Math.min(1, q * 1.06)), 1.15) : 1); const h = lerp(.24, .5, run) * lerp(.6, 1, this.legK) * (fore ? 1.15 : .85) * (1 + stk * .35); lift = Math.sin(Math.PI * Math.pow(q, .78)) * h; // 手腕先軟軟垂低，落地前先伸直
+        else { if (!ft.sw) { ft.sw = true; ft.from.copy(ft.w); } const q = (u - sd) / (1 - sd), land = turnBy(homeW, T0 * sd * .5).addScaledVector(vel, T0 * sd * .5); ft.w.lerpVectors(ft.from, land, q < 1 ? 1 - Math.pow(Math.max(0, 1 - smoother(Math.min(1, q * 1.06))), 1.15) : 1); const h = lerp(.24, .5, run) * lerp(.6, 1, this.legK) * (fore ? 1.15 : .85) * (1 + stk * .35); lift = Math.sin(Math.PI * Math.pow(q, .78)) * h; // 手腕先軟軟垂低，落地前先伸直
           pit = fore ? lerp(.55, 1.75, sstep(0, .3, q)) * (1 - sstep(.35, .82, q)) - .22 * sstep(.6, .85, q) * (1 - sstep(.9, 1, q)) : lerp(.75, 1.25, sstep(0, .25, q)) * (1 - sstep(.3, .8, q)) - .25 * sstep(.6, .85, q) * (1 - sstep(.9, 1, q)); if (!fore) { pit *= 1 - .6 * stk; lift *= 1 - .45 * stk; } }
       } else { // 企定：逐隻腳提起、踏去新位，唔會四隻一齊滑
         const dx = Math.hypot(homeW.x - ft.w.x, homeW.z - ft.w.z), air = base.y > .05 || lie > .25 || Math.abs(homeW.y - ft.w.y) > .3;
@@ -321,7 +331,14 @@ N.Rig = class {
         { const v = wr.clone().sub(sh), L = v.length(), mn = .60 * sstep(.28, .70, loc.y), g = V(); if (L < mn) { const df = V(0, -.62, .78).applyQuaternion(Cq), k = 1 - L / mn; g.copy(v).addScaledVector(df, k * mn * 1.2).normalize().multiplyScalar(mn).add(sh).sub(wr); } ft.g = (ft.g || V()).lerp(g, 1 - Math.exp(-dt * 26)); if (ft.g.lengthSq() > 1e-5) { wr.add(ft.g); ball.add(ft.g); } }   // 手腕唔會縮到貼住膊頭
         const st = 1 + .075 * sstep(.93, 1.08, wr.distanceTo(sh) / (this.len['F' + s][0] + this.len['F' + s][1])), l1 = this.len['F' + s][0] * st, l2 = this.len['F' + s][1] * st, w0 = wr.clone(), lm = clamp(this.melt || 0, 0, 1) * (1 - LW), pole = V((s === 'L' ? .3 : -.3) * (1 - .8 * lm), -.9 + .95 * lm, -1 - .8 * lm).applyQuaternion(Cq);
         { const dv = wr.clone().sub(sh), dL = Math.max(.05, dv.length()), rv = sstep(-.30, .25, dv.y / dL) * (1 - loco) * (1 - LW), fd = 1 - sstep(.74, 1.0, dL / (l1 + l2)); if (rv > .005) pole.normalize().lerp(V((s === 'L' ? 1 : -1) * (.42 + .25 * fd), -1, -.25 + 1.05 * fd).applyQuaternion(eul(0, p[7] * D, 0)).normalize(), rv); }   // 舉手到塊面：手肘喺胸口前面向下，前臂由外面屈上去，唔會穿過條頸
-        const el = this.ik(sh, wr, l1, l2, pole, .19 - LW * 3, Object.assign(ft.pole = ft.pole || {}, { q: Cq, dt, r: 13 + 50 * this.mvR * this.mvR, out: V(s === 'L' ? 1 : -1, 0, 0).applyQuaternion(Cq) })); ball.add(wr).sub(w0); const X1 = V(1, 0, 0).applyQuaternion(Cq);
+        let el = (ov && ov.out && pole.normalize().addScaledVector(V(s === 'L' ? 1 : -1, .25, 0).applyQuaternion(eul(0, p[7] * D, 0)), ov.out * ow), this.ik(sh, wr, l1, l2, pole, .19 - LW * 3, Object.assign(ft.pole = ft.pole || {}, { q: Cq, dt, r: 13 + 50 * this.mvR * this.mvR, out: V(s === 'L' ? 1 : -1, 0, 0).applyQuaternion(Cq) }))); ball.add(wr).sub(w0); const X1 = V(1, 0, 0).applyQuaternion(Cq);
+        // 手喺塊面上面滑過，唔會穿入個頭：逐點量度，入咗幾深就推返出嚟幾多
+        if (ow > .02) { const hp = ft.hp = ft.hp || V(), g = V(), bo = B.bone, mv = V(), nn = V(), M = this.mateRig, mi = M && M.headAt && M.world && M.headW.distanceTo(sh.clone().applyMatrix4(world)) < 4.5 * B.size ? M.world.clone().invert() : null, mk = mi ? M.B.size / B.size : 1, mq = mi ? rootQ.clone().invert().multiply(Q().setFromRotationMatrix(M.world)) : null, near = x => mi || x.distanceTo(this.lastHC) < 1.1 * J.hs, HD = (x, n) => { let d = x.distanceTo(this.lastHC) < 1.1 * J.hs ? this.headD(x, n) : 9; if (mi) { const y = x.clone().applyMatrix4(world).applyMatrix4(mi); if (y.distanceTo(M.lastHC) < 1.2 * M.J.hs) { const n2 = V(), e = M.headD(y, n2) * mk; if (e < d) { d = e; n.copy(n2).applyQuaternion(mq); } } } return d; }; wr.add(hp); ball.add(hp); const tip = V(0, 0, .13 * bo).applyQuaternion(pastQ), mx = (l1 + l2) * .998; let arm = 0;
+          for (let it = 0; it < 8; it++) { let hit = 0; mv.set(0, 0, 0); for (const [x, r] of [[ball.clone().add(tip), .105 * bo], [ball, .125 * bo], [wr, .112 * bo]]) if (near(x)) { const e = r - HD(x, nn); if (e > .003) { mv.addScaledVector(nn, e); hit = Math.max(hit, e); } } if (hit) { mv.clampLength(0, hit * 1.1); wr.add(mv); ball.add(mv); g.add(mv); }
+            const d = wr.clone().sub(sh), l = d.length(); if (l > mx) { d.multiplyScalar(mx / l - 1); wr.add(d); ball.add(d); g.add(d); }
+            // 前臂：手肘沿住膊頭同手腕嗰條軸轉開，長度唔變；仲掂到先連手腕推開少少
+            const ax = wr.clone().sub(sh), L = Math.max(.05, ax.length()), xx = clamp((l1 * l1 - l2 * l2 + L * L) / (2 * L), -l1, l1), h = Math.sqrt(Math.max(0, l1 * l1 - xx * xx)); ax.multiplyScalar(1 / L); const c = sh.clone().addScaledVector(ax, xx), put = () => { el.sub(c); el.addScaledVector(ax, -el.dot(ax)); if (el.lengthSq() < 1e-6) el.set(s === 'L' ? 1 : -1, -.5, 0); el.setLength(h).add(c); }; put(); let fe = 0; for (const [q, r] of [[.3, .124], [.6, .142], [.9, .16]]) { const x = wr.clone().lerp(el, q); if (!near(x)) continue; const e = r * bo - HD(x, nn); if (e > .003) { el.addScaledVector(nn, e * 2 / Math.max(.3, q)); if (e > fe) { fe = e; mv.copy(nn); } } } if (fe) { put(); hit = Math.max(hit, fe); if (fe > .015 && arm < .34) { const q = Math.min(.07, fe); arm += q; mv.y = 0; if (mv.lengthSq() < .04) mv.x += s === 'L' ? .3 : -.3; mv.normalize(); wr.addScaledVector(mv, q); ball.addScaledVector(mv, q); g.addScaledVector(mv, q); } } if (!hit) break; }
+          hp.add(g).multiplyScalar(Math.exp(-dt * 9)); } else if (ft.hp) ft.hp.multiplyScalar(Math.exp(-dt * 14));
         set('scap' + s, V(...J['scap' + s]).sub(V(...J.chest)).applyQuaternion(Cq).add(Cp).add(sc.multiplyScalar(-.35 + ft.pro * 2.2).applyQuaternion(Cq)).add(V(0, ris * 1.25, 0)), Cq.clone().multiply(eul(clamp(-swing * .30 - ft.pro * .7, -.72, .46), 0, 0)));
         set('hum' + s, sh, this.limbQ(sh, el, X1)); set('rad' + s, el, this.limbQ(el, wr, X1)); if (st > 1) { bones[BI['hum' + s]].scale(V(1, st, 1)); bones[BI['rad' + s]].scale(V(1, st, 1)); } set('paw' + s, wr, pastQ); set('ftoe' + s, ball, pawQ.clone().slerp(pastQ, sstep(.8, 1.4, fold)));
         { const sl = sp(this.spl[k], Math.max(this.splay[k] || 0, sstep(1.0, 1.06, st) * (1 - loco)), 12, .7, dt); if (sl > .01) bones[BI['ftoe' + s]].scale(V(1 + .34 * sl, 1 - .06 * sl, 1 + .16 * sl)); }   // 伸盡時五指張開

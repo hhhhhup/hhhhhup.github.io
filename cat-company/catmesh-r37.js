@@ -45,6 +45,8 @@ const SKIN = `
 uniform mat4 uB[NB]; attribute vec4 si, sw; 
 mat4 skinM(){ return uB[int(si.x)]*sw.x+uB[int(si.y)]*sw.y+uB[int(si.z)]*sw.z+uB[int(si.w)]*sw.w; }
 uniform float uMelt;
+uniform vec4 uEdge; // 高處嘅邊：xy 中心、z 半徑（負數＝x 大過 xy.x 就係外面）、w 下面嗰層地面。伸出邊外嘅部分唔好壓平
+float flr(vec3 w, float fl){ float d=uEdge.z>0.?distance(w.xz,uEdge.xy)-uEdge.z:uEdge.z<0.?w.x-uEdge.x:0.; d=clamp(d/.45,0.,1.); return mix(fl,uEdge.w,d*d); }
 // 貼地嗰面壓扁、向兩邊鬆開（頭同腳掌除外）
 vec3 soft(vec3 w, vec3 n, float y0, float fl){ float mk=smoothstep(.5,.95,y0)*uMelt*(1.-clamp(dot(step(vec4(4.5),si)*step(si,vec4(8.5)),sw)*1.3,0.,1.)); if(mk<.01) return w; float k=.32*mk, h=w.y-fl, q=.5*(h+sqrt(h*h+k*k)); w.xz+=n.xz*(q-h)*.75; w.y=fl+q; return w; }`;
 const LIDF = `
@@ -70,9 +72,9 @@ void main(){
   vec3 d=n*(up*h+ (1.-up)*.45*h*(1.-h*.5)) + f*(1.-up*.55)*.95*h*h + cl*(.16+.22*sst(.2,.7,L))*h*h;
   d+=vec3(0.,-1.,0.)*h*h*sst(.2,.8,L)*.35;
   { float bl=smoothstep(.15,-.55,normal.y)*smoothstep(.75,1.15,position.y)*smoothstep(1.35,.5,abs(position.z+.15))*(1.-smoothstep(2.1,2.6,position.y)); w+=uSway*bl; }
-  w=soft(w,n,position.y,uFloor); vec3 td=w-uTouch.xyz; float tk=exp(-dot(td,td)/.10)*uTouch.w; d=mix(d,n*h*.18+uTouchDir*.9*h*h+f*.5*h*h,tk*.8); w-=n*tk*.035*(lid.z>.5?0.:lid.z<-.5?sst(1.05,2.2,lid.x):1.);
+  float flo=flr(w,uFloor); w=soft(w,n,position.y,flo); vec3 td=w-uTouch.xyz; float tk=exp(-dot(td,td)/.10)*uTouch.w; d=mix(d,n*h*.18+uTouchDir*.9*h*h+f*.5*h*h,tk*.8); w-=n*tk*.035*(lid.z>.5?0.:lid.z<-.5?sst(1.05,2.2,lid.x):1.);
   d+=uLag*h*h*sst(.04,.45,L)*(1.-tk*.8); vec3 wp=w+d*L; 
-  float fl=uFloor+.004+h*.01; if(wp.y<fl){ wp.y=fl; }
+  float fl=flr(wp,uFloor)+.004+h*.01; if(wp.y<fl){ wp.y=fl; }
   vN=n; vT=normalize(n*(up*.8+.12)+f*(.35+1.2*h)+cl*.25); vW=wp;
   gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);
 }`;
@@ -143,7 +145,7 @@ void main(){
 const depthVS = `
 ${SKIN}
 attribute vec4 aux; uniform float uLenMul,uFloor; varying vec2 vZW;
-void main(){ mat4 m=skinM(); vec3 nn=normalize(mat3(m)*normal); vec3 w=soft((m*vec4(position,1.)).xyz,nn,position.y,uFloor)+nn*aux.x*uLenMul*.42; w.y=max(w.y,uFloor); gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); vZW=gl_Position.zw; }`;
+void main(){ mat4 m=skinM(); vec3 nn=normalize(mat3(m)*normal); vec3 w=(m*vec4(position,1.)).xyz; float flo=flr(w,uFloor); w=soft(w,nn,position.y,flo)+nn*aux.x*uLenMul*.42; w.y=max(w.y,flo); gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); vZW=gl_Position.zw; }`;
 const depthFS = `#include <packing>
 varying vec2 vZW; void main(){ gl_FragColor=packDepthToRGBA(.5*vZW.x/vZW.y+.5); }`;
 
@@ -197,7 +199,7 @@ N.CatMesh = class {
     this.u = { uB: { value: this.bones }, uStrand: { value: strands() }, uShells: { value: this.shells }, uDens: { value: .95 }, uPuff: { value: 0 }, uMelt: { value: 0 }, uJaw: { value: 0 }, uLag: { value: new T.Vector3() }, uSway: { value: new T.Vector3() }, uNoseP: { value: new T.Vector3(0, -9, 0) }, uNose: { value: new T.Vector4() }, uLift: { value: .5 }, uLenMul: { value: 1 }, uHeadBack: { value: new T.Vector3() },
       uSharp: { value: .16 }, uTipA: { value: 0 }, uRootA: { value: 0 }, uBald: { value: 0 }, uHover: { value: 0 }, uHoverP: { value: new T.Vector3() }, uTouch: { value: new T.Vector4(0, -99, 0, 0) }, uTouchDir: { value: new T.Vector3() },
       uLidL: { value: new T.Vector4(.7, .6, .95, .15) }, uLidR: { value: new T.Vector4(.7, .6, .95, .15) },
-      cG: { value: null }, cD: { value: null }, cL: { value: null }, cAG: { value: null }, cAD: { value: null }, cW: { value: lin('#f4f0e8') }, cTip: { value: null }, cRoot: { value: null }, cNose: { value: null }, cRim: { value: null }, cPad: { value: null }, cEar: { value: null }, ...N.light, uFloor: { value: 0 } };   // 每隻貓自己嘅地面高度：一隻喺窗台、一隻喺地下都唔會壓扁
+      cG: { value: null }, cD: { value: null }, cL: { value: null }, cAG: { value: null }, cAD: { value: null }, cW: { value: lin('#f4f0e8') }, cTip: { value: null }, cRoot: { value: null }, cNose: { value: null }, cRim: { value: null }, cPad: { value: null }, cEar: { value: null }, ...N.light, uFloor: { value: 0 }, uEdge: { value: new T.Vector4(0, 0, 0, 0) } };   // 每隻貓自己嘅地面高度：一隻喺窗台、一隻喺地下都唔會壓扁
     this.furMat = new T.ShaderMaterial({ uniforms: this.u, vertexShader: furVS, fragmentShader: furFS, transparent: true, depthWrite: true, side: T.FrontSide });
     this.depthMat = new T.ShaderMaterial({ uniforms: this.u, vertexShader: depthVS, fragmentShader: depthFS, side: T.DoubleSide });
     this.face = { lidU: .72, lidD: .62, lidUR: null, tilt: 0, pupil: .3, gaze: [0, 0], jaw: 0, tongue: 0, whisk: 0, glow: 0 };
