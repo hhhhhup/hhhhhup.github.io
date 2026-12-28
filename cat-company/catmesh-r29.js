@@ -54,13 +54,14 @@ float lidOpen(vec2 uv, vec4 L){ uv.y-=uv.x*L.w; float e=clamp(1.-pow(abs(uv.x)/L
 const furVS = SST + `
 ${SKIN}
 attribute vec3 flow; attribute vec4 mask, aux; attribute vec3 lid; attribute float ao;
-uniform vec4 uTouch; uniform vec3 uTouchDir; uniform float uShells,uPuff,uJaw,uLift,uFloor,uTime,uLenMul; uniform vec3 uHeadBack;
+uniform vec4 uTouch; uniform vec3 uTouchDir; uniform float uShells,uPuff,uJaw,uLift,uFloor,uTime,uLenMul; uniform vec3 uHeadBack; uniform vec3 uLag,uSway,uNoseP; uniform vec4 uNose; // uNose: 鼻頭上下、鼻翼張開、吞嚥、面頰鼓
 varying vec3 vRest,vRestN,vN,vT,vW,vFl; varying float vH,vAO,vLen; varying vec4 vMask,vAux; varying vec3 vLid;
 void main(){
   vFl=flow; float h=float(gl_InstanceID)/max(1.,uShells-1.); vH=h; vRest=position; vRestN=normal; vMask=mask; vAux=aux; vLid=lid; vAO=ao;
   mat4 m=skinM(); mat3 m3=mat3(m);
   vec3 p=position;
   float md=aux.y+.017; if(aux.y<.9) p.z-=sst(.024,.004,abs(md))*uJaw*.30;
+  { vec3 q=position-uNoseP; float k=exp(-dot(q*vec3(1.,1.,.7),q)/.030); p+=k*vec3(sign(q.x)*smoothstep(0.,.05,abs(q.x))*uNose.y*.013,uNose.x*.022,-abs(uNose.x)*.008); vec3 c=vec3(abs(q.x)-.17,q.y+.10,q.z+.10); p+=exp(-dot(c,c)/.022)*uNose.w*.026*normalize(normal+vec3(0.,.001,0.)); }
   vec3 w=(m*vec4(p,1.)).xyz, n=normalize(m3*normal), f=normalize(m3*flow);
   float L=aux.x*uLenMul*(1.+uPuff*.9*sst(.05,.14,aux.x)); vLen=L;
   // 一撮撮毛：低頻噪音令毛尖聚埋
@@ -68,8 +69,9 @@ void main(){
   float up=mix(uLift,1.,uPuff*.7);
   vec3 d=n*(up*h+ (1.-up)*.45*h*(1.-h*.5)) + f*(1.-up*.55)*.95*h*h + cl*(.16+.22*sst(.2,.7,L))*h*h;
   d+=vec3(0.,-1.,0.)*h*h*sst(.2,.8,L)*.35;
+  { float bl=smoothstep(.15,-.55,normal.y)*smoothstep(.75,1.15,position.y)*smoothstep(1.35,.5,abs(position.z+.15))*(1.-smoothstep(2.1,2.6,position.y)); w+=uSway*bl; }
   w=soft(w,n,position.y,uFloor); vec3 td=w-uTouch.xyz; float tk=exp(-dot(td,td)/.10)*uTouch.w; d=mix(d,n*h*.18+uTouchDir*.9*h*h+f*.5*h*h,tk*.8); w-=n*tk*.035*(lid.z>.5?0.:lid.z<-.5?sst(1.05,2.2,lid.x):1.);
-  vec3 wp=w+d*L; 
+  d+=uLag*h*h*sst(.04,.45,L)*(1.-tk*.8); vec3 wp=w+d*L; 
   float fl=uFloor+.004+h*.01; if(wp.y<fl){ wp.y=fl; }
   vN=n; vT=normalize(n*(up*.8+.12)+f*(.35+1.2*h)+cl*.25); vW=wp;
   gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);
@@ -192,7 +194,7 @@ N.CatMesh = class {
     this.group = new T.Group(); this.shells = opts.shells || 26;
     this.bones = N.BONES.map(() => new T.Matrix4());
     this.boneArr = this.bones;
-    this.u = { uB: { value: this.bones }, uStrand: { value: strands() }, uShells: { value: this.shells }, uDens: { value: .95 }, uPuff: { value: 0 }, uMelt: { value: 0 }, uJaw: { value: 0 }, uLift: { value: .5 }, uLenMul: { value: 1 }, uHeadBack: { value: new T.Vector3() },
+    this.u = { uB: { value: this.bones }, uStrand: { value: strands() }, uShells: { value: this.shells }, uDens: { value: .95 }, uPuff: { value: 0 }, uMelt: { value: 0 }, uJaw: { value: 0 }, uLag: { value: new T.Vector3() }, uSway: { value: new T.Vector3() }, uNoseP: { value: new T.Vector3(0, -9, 0) }, uNose: { value: new T.Vector4() }, uLift: { value: .5 }, uLenMul: { value: 1 }, uHeadBack: { value: new T.Vector3() },
       uSharp: { value: .16 }, uTipA: { value: 0 }, uRootA: { value: 0 }, uBald: { value: 0 }, uHover: { value: 0 }, uHoverP: { value: new T.Vector3() }, uTouch: { value: new T.Vector4(0, -99, 0, 0) }, uTouchDir: { value: new T.Vector3() },
       uLidL: { value: new T.Vector4(.7, .6, .95, .15) }, uLidR: { value: new T.Vector4(.7, .6, .95, .15) },
       cG: { value: null }, cD: { value: null }, cL: { value: null }, cAG: { value: null }, cAD: { value: null }, cW: { value: lin('#f4f0e8') }, cTip: { value: null }, cRoot: { value: null }, cNose: { value: null }, cRim: { value: null }, cPad: { value: null }, cEar: { value: null }, ...N.light };

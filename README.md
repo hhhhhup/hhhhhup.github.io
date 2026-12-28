@@ -25,3 +25,4 @@ A Chinese version of the site is in `zh/`, and of three works in their `zh.html`
 - Snowball Duel and Camera Arcade load MediaPipe detection from jsDelivr and Google. The camera picture is processed on the device.
 - Cat Company, Rain Window and Micron Voyage load a typeface from Google Fonts.
 - Cat Company and Micron Voyage include three.js (MIT) in their folders.
+- Cat Company's calls are cut from CC0 recordings on Freesound, taken from the ESC-50 dataset. The recordists are credited at the top of `cat-company/voices.js`.

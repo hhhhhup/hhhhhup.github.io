@@ -199,6 +199,12 @@
    },
    "versions": [
     {
+     "v": "0.26",
+     "date": "2026-12-28",
+     "en": "Calls now come from recordings of real cats. New sounds for licking, the wand, stroking and breathing. Phone vibration where the browser allows it. The nose, eyelids, belly and fur move in finer detail. Playing together and pouring food now build closeness.",
+     "zh": "叫聲改用真貓錄音，並新增舔食、揮棒、撫摸和呼吸聲。瀏覽器支援時手機會震動。鼻子、眼皮、肚子和毛的動作更細緻。陪牠玩和倒貓糧會增加親密度。"
+    },
+    {
      "v": "0.25.3",
      "date": "2026-12-28",
      "en": "The litter scoop now digs down into the litter, lifts the clump and sifts it.",
