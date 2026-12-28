@@ -3,13 +3,15 @@
 let store = {}; try { store = JSON.parse(localStorage.getItem('micron-body') || '{}'); } catch { }
 store.stars ||= {}; store.voice ??= 1; save.mute = !!store.mute;
 const keep = () => { store.mute = save.mute; try { localStorage.setItem('micron-body', JSON.stringify(store)); } catch { } };
-const VOICES = ['朗讀：關', '朗讀：粵語', '朗讀：國語'], VLANG = ['', 'zh-HK', 'zh-TW'];
+const VOICES = ['朗讀：關', '朗讀：粵語', '朗讀：國語'], VLANG = LANG === 'en' ? ['', 'en-GB', 'en-US'] : ['', 'zh-HK', 'zh-TW'], VALT = LANG === 'en' ? ['en-GB', 'en-US', 'en'] : ['zh-HK', 'zh-TW', 'zh'];
+/* 文字的視覺長度：中文字算 1，英文字母算半個 */
+const em = t => [...String(t)].reduce((n, c) => n + (c > '\u2e7f' ? 1 : .52), 0);
 function hush() { try { speechSynthesis.cancel(); } catch { } }
 function speak(t, funny) {
   if (!store.voice || save.mute || !window.speechSynthesis) return;
   try {
     hush(); const u = new SpeechSynthesisUtterance(t.replace(/[「」～]/g, '')), L = VLANG[store.voice], vs = speechSynthesis.getVoices(), is = l => v => v.lang.replace('_', '-').startsWith(l);
-    const v = vs.find(is(L)) || vs.find(is('zh-HK')) || vs.find(is('zh-TW')) || vs.find(is('zh')) || null; if (vs.length && !v) return; if (v) u.voice = v; u.lang = v ? v.lang : L; u.pitch = funny ? 1.7 : 1.05; u.rate = funny ? 1.12 : .95; speechSynthesis.speak(u);
+    const v = [L, ...VALT].reduce((a, l) => a || vs.find(is(l)), null) || null; if (vs.length && !v) return; if (v) u.voice = v; u.lang = v ? v.lang : L; u.pitch = funny ? 1.7 : 1.05; u.rate = funny ? 1.12 : .95; speechSynthesis.speak(u);
   } catch { }
 }
 /* 用振盪器做的搞笑音效 */
@@ -30,11 +32,11 @@ let dlgT = 0, ready = false;
 const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 function say(t, m = 'smile', sec) {
   const d = $('#dlg'); $('#who').innerHTML = bloodSvg(m); d.querySelector('p').textContent = t; d.hidden = false; d.classList.remove('in'); void d.offsetWidth; d.classList.add('in');
-  dlgT = sec || 2.6 + t.length * .16; if (store.voice && window.speechSynthesis) speak(t, true); else for (let i = 0; i < 4; i++) setTimeout(() => snd.blip(), i * 70);
+  dlgT = sec || 2.6 + em(t) * .16; if (store.voice && window.speechSynthesis) speak(t, true); else for (let i = 0; i < 4; i++) setTimeout(() => snd.blip(), i * 70);
 }
 const hint = (t, hot) => { const h = $('#hint'); h.hidden = !t; if (t && h.textContent !== t) h.textContent = t; h.classList.toggle('hot', !!hot); };
 /* 畫面正中的大字 */
-function big(t, cls = '') { const e = document.createElement('div'); e.className = 'bigtxt ' + cls; e.textContent = t; e.style.fontSize = `min(calc(var(--t)*19),${(88 / t.length).toFixed(1)}vw)`; $('#pops').querySelectorAll('.bigtxt,.pop').forEach(x => x.remove()); $('#pops').append(e); setTimeout(() => e.remove(), 1500); }
+function big(t, cls = '') { const e = document.createElement('div'); e.className = 'bigtxt ' + cls; e.textContent = t; e.style.fontSize = `min(calc(var(--t)*19),${(88 / em(t)).toFixed(1)}vw)`; $('#pops').querySelectorAll('.bigtxt,.pop').forEach(x => x.remove()); $('#pops').append(e); setTimeout(() => e.remove(), 1500); }
 function pop(txt, x, y, z, cls = '') {
   const [a, b, ok] = project(x, y, z); if (!ok) return; const L = $('#pops').querySelectorAll('.pop'); if (L.length > 3) L[0].remove();
   const el = document.createElement('b'); el.className = 'pop ' + cls; el.textContent = txt; const px = clamp(a, W * .1, W * .9), py = clamp(b, H * .2, H * .86); el.style.left = px + 'px'; el.style.top = py + 'px'; el.q = [px, py]; L.forEach(o => { if (Math.abs(o.q[0] - px) < W * .16 && Math.abs(o.q[1] - py) < H * .085) o.remove(); }); $('#pops').append(el); setTimeout(() => el.remove(), 1200);
@@ -252,7 +254,7 @@ const YES = ['答對了！', '厲害！', '全中！', '聰明！'], NOPE = ['�
 const QUIZ = { id: 'quiz', hub: true, song: 'hub', body: () => false, init() { this.i = 0; G.quiz = 0; this.wait = 0; this.draw(); }, step() { },
   draw() {
     const d = LV.quiz[this.i], p = page('ask', `<div class="no">考考你 ${this.i + 1}／${LV.quiz.length}</div><h2></h2><p class="why" hidden></p>`); p.children[1].textContent = d.q; show3d(d.m); speak(d.q + '？左手，' + d.a[0] + '。右手，' + d.a[1]);
-    askHands({ L: d.a[0], R: d.a[1], cls: 'quiz' }, k => { const ok = k === d.ok; if (ok) { G.quiz++; good(2); snd.win(); } else { bad(); snd.nope(); } $(HB[d.ok]).classList.add('ok'); if (!ok) $(HB[k]).classList.add('no'); const w = p.querySelector('.why'); w.hidden = false; w.innerHTML = '<b></b><span></span>'; w.firstChild.textContent = pick(ok ? YES : NOPE); w.lastChild.textContent = d.why; show.children.forEach(m => m.visible = false); speak(d.why, true); this.wait = 4.2 + d.why.length * .11; }, 1.4);
+    askHands({ L: d.a[0], R: d.a[1], cls: 'quiz' }, k => { const ok = k === d.ok; if (ok) { G.quiz++; good(2); snd.win(); } else { bad(); snd.nope(); } $(HB[d.ok]).classList.add('ok'); if (!ok) $(HB[k]).classList.add('no'); const w = p.querySelector('.why'); w.hidden = false; w.innerHTML = '<b></b><span></span>'; w.firstChild.textContent = pick(ok ? YES : NOPE); w.lastChild.textContent = d.why; show.children.forEach(m => m.visible = false); speak(d.why, true); this.wait = 4.2 + em(d.why) * .11; }, 1.4);
   }, tick(dt) { if (this.wait > 0 && (this.wait -= dt) <= 0) { if (++this.i < LV.quiz.length) this.draw(); else go(RESULT); } } };
 const RESULT = { id: 'result', hub: true, song: 'hub', body: () => false, init() {
     show.clear(); const acc = G.good / Math.max(1, G.good + G.bad), st = acc >= .8 ? 3 : acc >= .55 ? 2 : 1; this.st = st; played++; this.fresh = !store.stars[LV.id]; const old = (store.best ||= {})[LV.id] || 0; this.cb = G.best || 0; this.rec = old && this.cb > old ? '　新紀錄！' : old ? `（紀錄 ${Math.max(old, this.cb)}）` : ''; store.best[LV.id] = Math.max(old, this.cb); store.stars[LV.id] = Math.max(store.stars[LV.id] || 0, st); keep(); this.p = 0; snd.win(); this.draw(); }, step() { },
@@ -298,7 +300,7 @@ function voiceBtn(e) { store.voice = (store.voice + 1) % 3; keep(); e.currentTar
 const muteIcon = () => { $('#mute').innerHTML = save.mute ? ICON.off : ICON.on; }; $('#mute').onclick = () => { setMute(!save.mute); if (save.mute) hush(); keep(); muteIcon(); }; $('#pause').innerHTML = ICON.pause; $('#pause').onclick = pauseGame; muteIcon();
 addEventListener('keydown', e => { if (e.key === 'Escape') { if (paused) $('#b1').click(); else pauseGame(); } else if (e.key === 'ArrowLeft') fireHand(0); else if (e.key === 'ArrowRight') { if (HP.on) fireHand(1); else if (si > 0 && !irisOn && !paused && si < SEQ.length - 1) next(); } else if (e.key === 'ArrowUp') fireHand(2); });
 addEventListener('resize', resize); document.addEventListener('visibilitychange', () => { if (document.hidden) pauseGame(); });
-$('#voice').textContent = VOICES[store.voice]; $('#voice').onclick = voiceBtn; $('#src').onclick = () => { sheet(SOURCES); $('#b1').onclick = () => { $('#panel').hidden = true; }; };
+$('#voice').textContent = VOICES[store.voice]; $('#voice').onclick = voiceBtn; $('#lang').onclick = () => { store.lang = LANG === 'en' ? 'zh' : 'en'; keep(); location.hash = store.lang; location.reload(); }; $('#src').onclick = () => { sheet(SOURCES); $('#b1').onclick = () => { $('#panel').hidden = true; }; };
 $('#start').onclick = async () => {
   audioOn(); const b = $('#start'), er = $('#err'); er.hidden = true; b.disabled = true; b.firstChild.textContent = '正在開啟鏡頭';
   try { await Cam.start(); cur = Math.max(0, LEVELS.findIndex(l => !store.stars[l.id])); go(CAL); }

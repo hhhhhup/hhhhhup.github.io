@@ -12,7 +12,7 @@ Clocks, games and other small things. Everything here is a static web page, with
 | Meridian Voyage, a world geography adventure played with the whole body through a camera (in written Chinese, with Cantonese or Mandarin voices) | `meridian-voyage/` |
 | Camera Arcade, nine camera games | its own repository, [camera-game](https://github.com/hhhhhup/camera-game) |
 | Micron Voyage, a 3D trip through the body (in written Chinese or Cantonese) | `micron-voyage/` |
-| Micron Voyage: Body Edition, sixteen levels played with the whole body through a camera (in written Chinese) | `micron-body/` |
+| Micron Voyage: Body Edition, sixteen levels played with the whole body through a camera (in written Chinese or English) | `micron-body/` |
 
 A Chinese version of the site is in `zh/`, and of three works in their `zh.html`.
 
@@ -20,6 +20,7 @@ A Chinese version of the site is in `zh/`, and of three works in their `zh.html`
 
 1. Put the work in its own folder, and a 16:9 picture named after it in `assets/`.
 2. Add it to `works.json`, or add a new version with its date at the top of its `versions` list. Cat Company, Camera Arcade, Meridian Voyage and Micron Voyage: Body Edition have no official release yet, so their numbers stay below 1.0: a feature update adds 0.01 (v0.26), and a small fix adds a third number (v0.25.1). Cat Company and Meridian Voyage also show their number in the game, and the two must match. Works are listed newest first; give one a `place` number to fix its position in its category.
+   A work with `"language_hash": true` picks its language from `#en` or `#zh` in the address, so its links carry one.
 3. Run `python3 build.py`. It rebuilds the home and update pages in both languages.
 
 ## Loaded from other sites

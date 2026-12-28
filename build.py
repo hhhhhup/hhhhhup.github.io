@@ -116,7 +116,7 @@ for L in UI:
     os.makedirs('zh', exist_ok=True)
     def write(name, title, body): open(out + name, 'w', encoding='utf8').write(shell(L, title, name, body))
     def tile(w, kind='card'):
-        v = w['versions']; pg = 'index.html' if L == 'en' else 'zh.html' if w['chinese_page'] else 'index.html#zh'
+        v = w['versions']; pg = ('index.html#en' if w.get('language_hash') else 'index.html') if L == 'en' else 'zh.html' if w['chinese_page'] else 'index.html#zh'
         return f'''<a class="{kind}" href="{up}{w['id']}/{pg}"><img src="{up}assets/{w['id']}.jpg" alt=""><div><h3>{e(w[L]['title'])}</h3><p>{e(w[L]['text'])}</p><p class="ver">v{v[0]['v']} · {day(v[-1]['date'], L)}</p></div></a>
 '''
     def group(ws): return tile(ws[0], 'solo') if len(ws) == 1 else '<div class="grid">\n' + ''.join(map(tile, ws)) + '</div>\n'
