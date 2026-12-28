@@ -35,6 +35,8 @@ D.step = dt => { if (!X || dt <= 0) return; t += dt; const { br, rig: r, cat, ro
   // ---------- 逗貓棒
   const w = room.wand; if (w.on) { const a = w.pts[w.n - 1], b = D.wl || (D.wl = a.clone()), v = a.distanceTo(b) / Math.max(dt, .004); b.copy(a); D.ws = lerp(D.ws || 0, v > 90 ? 0 : v, 1 - Math.exp(-dt * 14)); if (w.hold && !hold0) { D.caught(a); D.tg = 0; } if (w.hold) { D.tg = (D.tg || 0) + v * dt; if (D.tg > 1.1) { D.tg = 0; N.hap('tug'); if (R() < .2) D.puff(a, 1); } } hold0 = w.hold; } else { hold0 = null; D.wl = null; D.ws = 0; }
   // 老鼠仔、波：一咬實／撳實
+  // 波唔會穿過隻貓
+  { const b = room.ball, sp = N.sph; if (!b.grip && sp) for (let i = 0; i < 6; i++) { const s = sp[i], dx = b.p.x - s.x, dz = b.p.z - s.z, d = Math.hypot(dx, dz), m = s.w * .85 + b.r; if (d < m && d > .01 && Math.abs(b.p.y - s.y) < m) { const h = Math.sqrt(Math.max(0, m * m - (b.p.y - s.y) ** 2)); if (d < h) { const nx = dx / d, nz = dz / d, q = Math.min(h - d, 5 * dt); b.p.x += nx * q; b.p.z += nz * q; const vn = b.v.x * nx + b.v.z * nz; if (vn < 0) { b.v.x -= 1.3 * vn * nx; b.v.z -= 1.3 * vn * nz; } } } } }
   const g = !!(room.ball.grip || room.mouse.grip || room.mouse.held); if (g && !g0 && D.close() > .25) { N.hap('hit'); S.thwap(.4); } g0 = g;
   // ---------- 埋近：聽到呼吸；抱住：感覺到心跳
   const dc = r.headW ? cam.position.distanceTo(r.headW) : 20; near = lerp(near, clamp(1 - (dc - 4.5) / 9, 0, 1) * (br.held ? 1.3 : 1), 1 - Math.exp(-dt * 3));

@@ -199,6 +199,12 @@
    },
    "versions": [
     {
+     "v": "0.27.1",
+     "date": "2026-12-28",
+     "en": "Lying down with the ball, the cat now keeps it in reach, watches it, and stops when it rolls away. The ball no longer sinks into the rug. The cat looks where it is walking.",
+     "zh": "躺着玩球時，球不會一撥就滾走，貓會看着球，碰不到就會停。球不再陷進地毯。走路時會望向前方。"
+    },
+    {
      "v": "0.27",
      "date": "2026-12-28",
      "en": "Fourteen embarrassing moments, each rare: rolling off the window seat asleep, missing a jump, being startled by its own sneeze. The cat then pretends nothing happened. A blooper book keeps a photo of each one you catch.",
