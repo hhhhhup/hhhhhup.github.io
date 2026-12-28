@@ -199,6 +199,12 @@
    },
    "versions": [
     {
+     "v": "0.25.2",
+     "date": "2026-12-28",
+     "en": "A caught moth now flies off when the cat is interrupted, instead of sticking to its paw.",
+     "zh": "貓捉飛蛾時被打斷，飛蛾會飛走，不再黏在貓的腳上。"
+    },
+    {
      "v": "0.25.1",
      "date": "2026-12-27",
      "en": "The photo view now fits every phone screen, so its buttons stay visible.",
