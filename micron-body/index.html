@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@500;900&display=swap">
-<link rel="stylesheet" href="style.css?v=0.11">
+<link rel="stylesheet" href="style.css?v=0.11.1">
 <script>
 /* 語言：網址加 #en 或 #zh，或在封面切換；預設中文。英文版的 *.en.js 由 i18n/build.js 產生 */
 var LANG = (() => { const h = location.hash.slice(1); let s; try { s = JSON.parse(localStorage.getItem('micron-body') || '{}').lang; } catch { } return h === 'en' || h === 'zh' ? h : s === 'en' ? 'en' : 'zh'; })();
@@ -50,7 +50,7 @@ if (LANG === 'en') { document.documentElement.lang = 'en'; document.title = 'Mic
 
 <script>
 if (LANG === 'en') { document.querySelectorAll('[data-en]').forEach(e => { e.innerHTML = e.dataset.en; }); document.querySelectorAll('[data-label]').forEach(e => e.setAttribute('aria-label', e.dataset.label)); }
-['three.min.js', 'engine.js', 'cam.js', 'core', 'cover.js', 'levels1', 'levels2', 'levels3', 'sources'].forEach(f => { const s = document.createElement('script'); s.src = (f.endsWith('.js') ? f : f + (LANG === 'en' ? '.en.js' : '.js')) + '?v=0.11'; s.async = false; document.body.append(s); });
+['three.min.js', 'engine.js', 'cam.js', 'core', 'cover.js', 'levels1', 'levels2', 'levels3', 'sources'].forEach(f => { const s = document.createElement('script'); s.src = (f.endsWith('.js') ? f : f + (LANG === 'en' ? '.en.js' : '.js')) + '?v=0.11.1'; s.async = false; document.body.append(s); });
 </script>
 </body>
 </html>

@@ -173,6 +173,12 @@
    },
    "versions": [
     {
+     "v": "0.11.1",
+     "date": "2026-12-29",
+     "en": "On squarer screens, the \"What you learned\" list no longer covers Reddy's hat.",
+     "zh": "較方的畫面上，「今天學會了」的文字不再遮住血仔的帽子。"
+    },
+    {
      "v": "0.11",
      "date": "2026-12-29",
      "en": "Added an English version. Switch languages on the title screen.",
