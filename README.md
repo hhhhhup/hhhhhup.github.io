@@ -11,7 +11,7 @@ Clocks, games and other small things. Everything here is a static web page, with
 | Sneeze Clock, a pixel face that sneezes the hour, with five small games | `sneeze-clock/` |
 | Meridian Voyage, a world geography adventure played with the whole body through a camera (in written Chinese, with Cantonese or Mandarin voices) | `meridian-voyage/` |
 | Camera Arcade, nine camera games | its own repository, [camera-game](https://github.com/hhhhhup/camera-game) |
-| Micron Voyage, a 3D trip through the body (in written Chinese or Cantonese) | `micron-voyage/` |
+| Micron Voyage, a 3D trip through the body (in Mandarin, Cantonese or English) | `micron-voyage/` |
 | Micron Voyage: Body Edition, sixteen levels played with the whole body through a camera (in written Chinese or English) | `micron-body/` |
 
 A Chinese version of the site is in `zh/`, and of three works in their `zh.html`.
