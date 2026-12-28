@@ -205,6 +205,12 @@
    },
    "versions": [
     {
+     "v": "0.28.2",
+     "date": "2026-12-28",
+     "en": "Fixed a cat on the floor disappearing, leaving only its eyes and shadow, while the other cat sat on the windowsill.",
+     "zh": "修正一隻貓在窗台時，地上那隻會消失，只剩眼睛和影子。"
+    },
+    {
      "v": "0.28.1",
      "date": "2026-12-28",
      "en": "The cat now butts you with its forehead, then rubs its cheek along you. Slow walking looks steadier, with most paws on the ground. Hind paws no longer float up when it lies down. Fixed the second cat turning invisible and leaving only a shadow.",
