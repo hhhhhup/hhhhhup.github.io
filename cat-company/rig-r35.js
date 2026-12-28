@@ -80,11 +80,25 @@ const POSES = {
   // 前腳探落高位邊緣；放手之後前低後高咁滑落
   reachdown: { P: [0, 1.62, -.95], Pr: [22, 0, 0], Cr: [26, 0, 0], N: [-40, 0], H: [10, 0, 0], FL: [.26, 0, 1.4, 0], FR: [-.26, 0, 1.4, 0], HL: [.34, 0, -1.0, 34], HR: [-.34, 0, -1.25, 34], T: [-30, -3, 0, 2], knee: 14, len: 1.08 },
   drop: { P: [0, 2.35, -1.25], Pr: [30, 0, 0], Cr: [22, 0, 0], N: [-52, 0], H: [6, 0, 0], FL: [.24, -.15, 2.35, 4], FR: [-.24, .10, 2.25, 4], HL: [.28, 1.05, -2.5, 120], HR: [-.28, 1.2, -2.35, 118], T: [-8, -3, 0, 2], len: 1.12, arch: -6 },
+  // 落地三段：前腳接、前身沉、後腳落喺前腳旁邊
+  touchF: { P: [0, 3.75, .05], Pr: [62, 0, 0], Cr: [54, 0, 0], N: [-52, 0], H: [14, 0, 0], FL: [.22, 0, 1.42, 0], FR: [-.22, 0, 1.28, 0], HL: [.28, 2.35, -.75, 130], HR: [-.28, 2.5, -.65, 128], T: [-20, -5, 0, 2], len: 1.10, arch: -4 },
+  sinkF: { P: [0, 2.75, -.30], Pr: [50, 0, 0], Cr: [34, 0, 0], N: [-34, 0], H: [16, 0, 0], FL: [.28, 0, 1.35, 0], FR: [-.28, 0, 1.20, 0], HL: [.30, 1.12, -1.18, 124], HR: [-.30, 1.30, -1.06, 122], T: [-40, -5, 0, 2], arch: 12, len: .98 },
+  touchH: { P: [0, 1.95, -.72], Pr: [8, 0, 0], Cr: [34, 0, 0], N: [-13, 0], H: [8, 0, 0], FL: [.28, 0, 1.02, 0], FR: [-.28, 0, .88, 0], HL: [.36, 0, -.12, 46], HR: [-.36, 0, -.28, 46], T: [-50, -6, 0, 2], knee: 12, arch: 22, len: .93 },
+  // 彈開：上身豎起、後腳尖最後離地
+  startleB: { P: [0, 1.62, -1.15], Pr: [-44, 0, 0], Cr: [-46, 0, 0], N: [-6, 0], H: [26, 0, 0], FL: [.26, 2.25, 1.15, 46], FR: [-.26, 1.95, 1.35, 40], HL: [.40, 0, -.55, 36], HR: [-.40, 0, -.80, 38], T: [-62, -8, 0, 3], knee: 14, arch: 14 },
+  // 試探：重心留後，一隻前腳懸喺半空
+  poke: { P: [0, 2.0, -1.58], Pr: [3, 0, 0], Cr: [2, 0, 0], N: [-14, 0], H: [22, 0, 0], FL: [.26, 0, .95, 0], FR: [-.16, 1.05, 2.05, 34], HL: [.34, 0, -1.55, 62], HR: [-.34, 0, -1.95, 66], T: [24, -2, 0, 4], len: 1.0, arch: 2 },
+  // 潛行停喺半步
+  stalkHold: { P: [0, 1.22, -1.34], Pr: [2, 0, 0], Cr: [8, 0, 0], N: [4, 0], H: [2, 0, 0], FL: [.14, 0, 1.55, 0], FR: [-.16, 0, .85, 0], HL: [.24, 0, -.95, 40], HR: [-.28, 0, -2.55, 58], T: [30, -2, 0, 3], len: 1.06, arch: 2 },
+  // 反肚：四隻腳各有各放；抱實嘢嗰陣胸口捲起
+  bellySplay: { P: [0, .56, -1.1], Pr: [0, -8, 160], Cr: [0, 14, 172], N: [-6, 10], H: [-10, 30, 140], FL: [-.62, 2.25, .95, 20], FR: [.75, 1.25, 2.35, 14], HL: [-.55, 1.75, -1.45, 60], HR: [.70, .75, -2.35, 130], T: [24, 0, 26, 10], lie: 1, arch: 4 },
+  bellyCurl: { P: [0, .58, -1.0], Pr: [8, -8, 170], Cr: [-38, 10, 168], N: [78, 8], H: [-138, 10, 176], FL: [-.34, 1.8, .6, 60], FR: [.28, 1.62, .68, 60], HL: [-.42, 1.72, -.3, 66], HR: [.42, 1.6, -.22, 66], T: [24, 0, 20, 10], lie: 1, arch: -16, len: .93 },
   absorb: { P: [0, 1.55, -.86], Pr: [16, 0, 0], Cr: [0, 0, 0], N: [-34, 0], H: [8, 0, 0], FL: [.32, 0, 1.22, 0], FR: [-.32, 0, 1.10, 0], HL: [.40, 0, -.80, 40], HR: [-.40, 0, -.88, 40], T: [10, -3, 0, 2], knee: 12, arch: 14, len: .95 },
   scratchE: { P: [-.06, .68, -.85], Pr: [-72, 8, -8], Cr: [-20, 34, -14], N: [14, 30], H: [30, 30, -50], FL: [.34, 0, .85, 0], FR: [-.28, 0, .95, 0], HL: [.80, 1.4, .6, -50], HR: [-.56, 0, .10, 3], T: [22, 2, -24, -10], knee: 30, arch: 18, len: .92 },
   // 拉大提琴：坐低、一隻後腳舉高，彎低頭舔
   cello: { P: [-.12, .60, -.85], Pr: [-66, 4, -8], Cr: [-32, 30, -10], N: [8, 36], H: [70, 80, -12], FL: [.36, 0, .95, 0], FR: [-.34, 0, .95, 0], HL: [1.15, 3.1, .25, -88], HR: [-.62, 0, .75, 0], T: [24, 2, -20, -8], knee: 24, arch: 20, len: .95 },
 };
+{ const mir = p => { const y = v => [-v[0], ...v.slice(1)], q = v => [v[0], -v[1], -v[2]]; return Object.assign({}, p, { P: y(p.P), Pr: q(p.Pr), Cr: q(p.Cr), N: [p.N[0], -p.N[1]], H: q(p.H), FL: y(p.FR), FR: y(p.FL), HL: y(p.HR), HR: y(p.HL), T: [p.T[0], p.T[1], -p.T[2], -p.T[3]] }); }; for (const k of ['poke', 'bellySplay', 'belly', 'bellyCurl', 'stalkHold']) POSES[k + 'L'] = mir(POSES[k]); }   // 左右調轉嗰個版本
 N.POSES = POSES;
 const flat = p => { const o = []; for (const k of ['P', 'Pr', 'Cr', 'N', 'H', 'FL', 'FR', 'HL', 'HR', 'T']) o.push(...p[k]); o.push(p.knee || 0, p.lie || 0, p.len || 1, p.arch || 0); return o; };
 const IDX = { P: 0, Pr: 3, Cr: 6, N: 9, H: 11, FL: 14, FR: 18, HL: 22, HR: 26, T: 30, knee: 34, lie: 35, len: 36, arch: 37 };
@@ -101,7 +115,7 @@ const FLOW = {
   up:   { H: [0, 1.15], N: [0, 1.1], Cr: [.04, 1.1], F: [.04, 1.1], P: [.10, 1], Y: [.12, 1], Pr: [.13, .95], K: [.10, 1.05], T: [.22, .55] },
   any:  { H: [0, 1.05], N: [.02, 1], Cr: [.03, 1], Y: [.05, 1], P: [.04, 1], Pr: [.07, .95], F: [.02, 1.05], K: [.04, 1.05], T: [.16, .6] },
 };
-const cls = n => ['sit', 'sidesit', 'cello', 'scratchE', 'beg', 'buddha', 'slouch'].includes(n) ? 'sit' : ['loaf', 'sphinx', 'sploot', 'gnaw', 'chin'].includes(n) ? 'low' : ['side', 'curl', 'belly', 'longS', 'longB', 'pretzel'].includes(n) ? 'lie' : 'up';
+const cls = n => ['sit', 'sidesit', 'cello', 'scratchE', 'beg', 'buddha', 'slouch'].includes(n) ? 'sit' : ['loaf', 'sphinx', 'sploot', 'gnaw', 'chin'].includes(n) ? 'low' : ['side', 'curl', 'belly', 'longS', 'longB', 'pretzel', 'bellySplay', 'bellyCurl', 'bellyL', 'bellySplayL', 'bellyCurlL'].includes(n) ? 'lie' : 'up';
 // 臨界／輕微彈性彈簧嘅精確解，幾大步都唔會爆
 const spr = (s, i, tg, w, z, dt) => { const y = s.x[i] - tg, v = s.v[i]; if (z >= .995) { const e = Math.exp(-w * dt), j = v + w * y; s.x[i] = tg + (y + j * dt) * e; s.v[i] = (v - w * j * dt) * e; } else { const wd = w * Math.sqrt(1 - z * z), e = Math.exp(-z * w * dt), c = Math.cos(wd * dt), n = Math.sin(wd * dt), b = (v + z * w * y) / wd; s.x[i] = tg + e * (y * c + b * n); s.v[i] = e * (-z * w * (y * c + b * n) + wd * (b * c - y * n)); } if (!isFinite(s.x[i])) { s.x[i] = tg; s.v[i] = 0; } return s.x[i]; };
 const S1 = (x = 0) => ({ x: [x], v: [0] }), sp = (s, tg, w, z, dt) => spr(s, 0, tg, w, z, dt);
@@ -124,7 +138,7 @@ const TEMPO = {
   lie: { d: 1.45, Y: 'plop', P: 'io', Pr: 'plop', Cr: 'plop', N: 'melt', H: 'melt', F: 'melt', K: 'melt' },
   up:  { d: 1.0, Y: 'io', P: 'io', Pr: 'io', Cr: 'io', N: 'out', H: 'out' },
 };
-const PTEMPO = { side: .68, belly: .78, bow: 1.7, camel: 1.65, leanF: 1.7, tall: 1.35, curl: 1.8, crouch: .85, longS: 1.9, longB: 1.9, sploot: 1.5, arch: .5, held: .8, cower: .45, probe: 1.1, eat: 1.0, fish: 1.2, pretzel: .9, brake: .6, playB: .7, stand: .95, cello: 1.3 };
+const PTEMPO = { side: .68, belly: .78, bellyL: .9, bellySplay: 1.15, bellySplayL: 1.15, bellyCurl: .8, bellyCurlL: .8, poke: 1.1, pokeL: 1.1, bow: 1.7, camel: 1.65, leanF: 1.7, tall: 1.35, curl: 1.8, crouch: .85, longS: 1.9, longB: 1.9, sploot: 1.5, arch: .5, held: .8, cower: .45, probe: 1.1, eat: 1.0, fish: 1.2, pretzel: .9, brake: .6, playB: .7, stand: .95, cello: 1.3 };
 
 N.Rig = class {
   constructor(cat) {
@@ -205,6 +219,7 @@ N.Rig = class {
     const rn = a => (Math.random() * 2 - 1) * a, vy = this.vary; vy.fill(0); if (last && this.rate < 8) { vy[0] = rn(.04); vy[4] = rn(3); vy[5] = rn(2.5); vy[7] = rn(4); vy[8] = rn(2); vy[13] = rn(3); for (const i of [14, 18, 22, 26]) vy[i] = rn(.035); for (const i of [16, 20]) vy[i] = rn(.09); for (const i of [24, 28]) vy[i] = rn(.06); vy[32] = rn(8); vy[33] = rn(2.5); if (C !== 'lie' && Math.random() < .4) this.tailSide = Math.random() < .5 ? -1 : 1; }
     this.next = this.target(n); const fl = FLOW[C === A && A !== 'up' ? 'any' : C === 'up' ? (A === 'up' ? 'any' : 'up') : C], q = clamp(5 / this.rate, .22, 1.5); const slow = this.rate < 8, tm = TEMPO[C], first = this.path.length === this.nodes, D0 = last ? this.durOf(n) : h * 1.4;
     for (let i = 0; i < this.next.length; i++) { const G = GR[i], g = fl[G]; this.dl[i] = g[0] * q * (slow && last ? 1.25 : 1); this.rm[i] = g[1]; this.fr[i] = this.tg[i]; this.el[i] = 0; this.cu[i] = !last ? (first ? 'in' : 'lin') : this.nodes ? (tm[G] === 'plop' ? 'plop' : tm[G] === 'melt' ? 'melt' : 'out') : tm[G] || 'io'; this.du[i] = slow && G !== 'T' ? D0 / g[1] : 0; }
+    if (C === 'lie' && slow && last) for (const o of [14, 18, 22, 26]) { const q = Math.random() * .3; for (let j = 0; j < 4; j++) this.dl[o + j] += q; }
     if (slow && this.curve && last) for (let i = 0; i < 14; i++) this.cu[i] = this.curve;
     // 踏喺地下嘅腳掌：直接一步踏去新位，唔會慢慢拖
     for (const [y0, o] of [[15, 14], [19, 18], [23, 22], [27, 26]]) if (this.next[y0] < .06 && this.tg[y0] < .06) for (let j = 0; j < 4; j++) this.du[o + j] = 0; }
@@ -212,7 +227,8 @@ N.Rig = class {
   target(name) {
     const f = POSES[name].f.slice(), k = this.legK, B = this.B, low = f[1] < 1.2;
     if (low) { f[1] = f[1] * lerp(1, B.girth, name === 'loaf' ? 1.15 : .8) + .02 * (B.bone - 1); if (['sit', 'sidesit', 'riseF', 'slide'].includes(name)) { const base = -(f[3] + f[6]) / 2, need = Math.asin(clamp((this.J.chest[1] - f[1]) / this.spineL, .12, .62)) / D, q = clamp(need / base, .25, 1.08); if (q < 1 || name === 'sit' || name === 'sidesit') { f[9] += f[6] * (1 - q) * 1.1; f[3] *= q; f[6] *= q; } } }
-    else { f[1] *= k; if (name === 'bow' || name === 'land') { const q = clamp((f[1] - .92 * lerp(1, B.girth, .6)) / (POSES[name].f[1] - .92), .12, 1); f[3] *= q; f[6] *= lerp(q, 1, .3); f[IDX.arch] *= lerp(q, 1, .35); } }   // 短腳貓前低後高嘅幅度細啲，個胸先唔會插落地
+    else if (name === 'touchF' || name === 'sinkF') { const S = this.spineL * Math.sin((f[3] + f[6]) / 2 * D); f[1] = (f[1] - S) * k + S; f[9] -= 14 * (1 - k); }   // 短腳貓：盆骨照樣高，胸口離地跟腳長
+    else { f[1] *= k; if (name === 'touchH') { f[3] *= k; f[6] *= k; } if (name === 'bow' || name === 'land') { const q = clamp((f[1] - .92 * lerp(1, B.girth, .6)) / (POSES[name].f[1] - .92), .12, 1); f[3] *= q; f[6] *= lerp(q, 1, .3); f[IDX.arch] *= lerp(q, 1, .35); } }   // 短腳貓前低後高嘅幅度細啲，個胸先唔會插落地
     for (const i of [15, 19, 23, 27]) f[i] *= lerp(1, k, .8);
     { const dz = this.spineL * f[IDX.len] - 2.18; f[16] += dz; f[20] += dz; }
     if (!f[IDX.lie]) { const w = lerp(1, B.girth * B.bone, .35); for (const i of [14, 18, 22, 26]) f[i] *= w; }
@@ -226,19 +242,20 @@ N.Rig = class {
     const p = this.st.x.map((v, i) => v + this.ad.x[i] + this.fx[i]); this.p = p; const lie = clamp(p[IDX.lie], 0, 1);
     const loco = clamp(this.gait, 0, 1), bones = this.cat.bones, rootQ = eul(0, this.yaw, 0), tm = this.tum; if (tm) rootQ.multiply(eul(tm.x || 0, 0, tm.z || 0));
     this.breath += dt * this.breathRate * 2.1; const br = (Math.sin(this.breath) * .5 + .5) * this.breathAmp;
-    const run = sstep(10, 19, this.speed), walk = loco * (1 - run), gal = loco * run, stk = sp(this.stalk, this.stage === 'crouch' ? 1 : 0, 6, 1, dt);
+    const spN = this.speed / lerp(1, B.size, .6), run = sstep(10, 19, spN), walk = loco * (1 - run), gal = loco * run, stk = sp(this.stalk, this.stage === 'crouch' || /^stalk/.test(this.stage) ? 1 : 0, 6, 1, dt);
     // ---- 步態相位 ----
-    const strideHz = this.speed < .1 ? 0 : lerp(.95, 2.75, sstep(1, 22, this.speed)) / Math.sqrt(Math.max(.6, this.legK * B.size)) * (1 + stk * .72 * (1 - run)); this.phase = (this.phase + dt * strideHz) % 1; this.hz = strideHz;
-    const ph = this.phase * Math.PI * 2, flex = Math.cos(ph + .45);                              // flex：奔跑時成條脊椎一縮一伸
+    // 潛行：步頻慢落嚟，靠每步更長前進；伏低急走先會密步
+    const hz0 = lerp(.90, 2.75, sstep(1, 22, spN)) / Math.sqrt(Math.max(.5, this.legK * B.size)) * lerp(1, lerp(.70, 1.5, sstep(3.8, 6.8, spN)), stk * (1 - run)), strideHz = this.speed < .1 ? 0 : hz0; this.phase = (this.phase + dt * (strideHz || (this.moving && loco > .5 && (this.feet.HL.sw || this.feet.HR.sw) ? .8 : 0))) % 1; this.hz = strideHz;
+    const ph = this.phase * Math.PI * 2, flex = Math.cos(ph + .22);                              // flex：奔跑時成條脊椎一縮一伸
     // ---- 轉彎：頭先到、胸跟住、盆骨最後，成條身彎成弧形 ----
     const dy = wrapA(this.yaw - this.lastYaw); this.lastYaw = this.yaw; this.yr = lerp(this.yr, dt > 1e-4 ? dy / dt : 0, 1 - Math.exp(-dt * 14));
     let bw = clamp(this.yr * this.spineL * B.size / Math.max(this.speed, 2.3) * .95, -1.25, 1.25); if (this.lead != null) bw = clamp(bw, -Math.abs(this.lead) * 1.5, Math.abs(this.lead) * 1.5); const bend = sp(this.bend, bw * (1 - lie), 8.5, .8, dt), lean = sp(this.lean, clamp(this.yr * this.speed * .011, -.24, .24), 7, .8, dt);
     // 望側面嗰陣，肩膊會跟住擰少少
     const tw = sp(this.twist, clamp(this.hY.x[0] * this.lookW, -2.2, 2.2) * .40 * (1 - lie) * (1 - loco * .6), 4.6, .85, dt);
     // ---- 企定都唔會死板：重心慢慢轉移 ----
-    const idle = (1 - loco) * (this.calm ? .2 : 1) * (1 - lie * .7); if ((this.wsT -= dt) < 0) { this.wsT = 4 + Math.random() * 8; this.wsG = [-1, 0, 1][Math.random() * 3 | 0]; } const ws = sp(this.ws, this.wsG, 2.1, .8, dt) * idle, hi = sstep(1.2, 1.9, p[1]);
+    if ((this.stT = (this.stT || 0) - dt) < 0) { this.stG = this.stG > .5 ? .10 : 1; this.stT = this.stG > .5 ? 1.2 + Math.random() * 2 : 2 + Math.random() * 4; } const idle = (1 - loco) * (this.calm ? .2 : 1) * (1 - lie * .7) * sp(this.stC = this.stC || S1(1), this.stG, 1.6, 1, dt), idle0 = (1 - loco) * (this.calm ? .2 : 1) * (1 - lie * .7); if ((this.wsT -= dt) < 0) { this.wsT = 4 + Math.random() * 8; this.wsG = [-1, 0, 1][Math.random() * 3 | 0]; } const ws = sp(this.ws, this.wsG, 2.1, .8, dt) * idle0, hi = sstep(1.2, 1.9, p[1]);
     const wg = sp(this.wigC, this.wiggle, 9, 1, dt), wig = wg * Math.sin(t * 15.5), shk = sp(this.shakeC, this.shakeW, 9, 1, dt);
-    const bob = walk * .030 * Math.sin(ph * 2 + .6) + gal * (.10 * Math.sin(ph * 2 + 1.2) + .07 * Math.sin(ph)), sway = walk * .095 * Math.sin(ph + .25) * (1 + stk * .4);
+    const bob = walk * .030 * Math.sin(ph * 2 + .6) + gal * (.11 * Math.sin(ph * 2 + 1.95) + .10 * Math.cos(ph - 4.65)), sway = walk * .095 * Math.sin(ph + .25) * (1 + stk * .4);
     // ---- 盆骨、脊椎 ----
     const acc = sp(this.accC, clamp((this.speed - this.prevSp) / Math.max(dt, 1e-3), -90, 90) * .011 * (this.air ? 0 : 1), 11, .8, dt); this.prevSp = this.speed; this.acc = acc;
     const Pp = V(p[0] + sway + wig * .10 + ws * lerp(.03, .085, hi) + drift(t, 1) * .02 * idle, p[1] - (this.melt || 0) * .10 + bob + drift(t, 2) * .008 * idle - Math.abs(ws) * .015 * hi - Math.abs(acc) * .20 * hi, p[2] - acc * .10 * hi + drift(t, 3) * .015 * idle);
@@ -253,7 +270,7 @@ N.Rig = class {
     // 呼吸：先肚後胸；身縮短就變闊（體積唔變）
     const fat = 1 / Math.sqrt(ln), wv = k => (Math.sin(this.breath - k) * .5 + .5) * this.breathAmp; ['spine1', 'spine2', 'spine3', 'spine4'].forEach((b, i) => { const q = wv(i * .28); bones[BI[b]].scale(V(fat * (1 + q * [.022, .034, .032, .018][i]), fat * (1 + q * [.018, .026, .022, .012][i]), 1)); });
     // 瞓低就攤開：貼地嗰面壓扁，兩邊鬆出去
-    const mel = this.melt = sp(this.meltC, ({ side: 1, belly: 1, curl: .9, loaf: .85, sphinx: .75, sploot: 1.1, longS: 1.1, longB: 1.1, pretzel: 1, gnaw: .75, chin: .85, cower: .5, buddha: .7, slouch: .5, sidesit: .5, sit: .35 }[this.stage] || 0) * (this.calm ? 1.12 : 1), 3.2, .9, dt);
+    const mel = this.melt = sp(this.meltC, ({ side: 1, belly: 1, curl: .9, loaf: .85, sphinx: .75, sploot: 1.1, longS: 1.1, longB: 1.1, pretzel: 1, gnaw: .75, chin: .85, cower: .5, buddha: .7, slouch: .5, sidesit: .5, sit: .35, bellyL: 1, bellySplay: 1.1, bellySplayL: 1.1, bellyCurl: 1.1, bellyCurlL: 1.1 }[this.stage] || 0) * (this.calm ? 1.12 : 1), 3.2, .9, dt);
     if (mel > .01) ['pelvis', 'spine1', 'spine2', 'spine3', 'spine4', 'chest'].forEach((b, i) => { const g = V(0, 1, 0).applyQuaternion(sq(i * 4).invert()), m = mel * [.55, .9, 1, .95, .75, .45][i]; bones[BI[b]].scale(V(1 + m * (.09 - .19 * g.x * g.x), 1 + m * (.09 - .19 * g.y * g.y), 1)); });
     // 肚皮：鬆身嗰嚿會甩嚟甩去、落地會墮一墮
     { const bi = Math.round(this.bellyS * NS), a = arr[bi][0].clone().add(this.bellyO.clone().applyQuaternion(sq(bi))), aw = a.clone().applyMatrix4(world), bl = this.bel; if (!bl.on || Math.hypot(aw.x - bl.x[0], aw.y - bl.x[1], aw.z - bl.x[2]) > 2.5 * B.size) { bl.x = [aw.x, aw.y, aw.z]; bl.v = [0, 0, 0]; bl.on = true; } const vx = this.speed * loco; // 跟住身前進，只計多出嚟嘅晃動
@@ -284,15 +301,16 @@ N.Rig = class {
     // ---- 四肢 ----
     const LW = sstep(.25, .75, lie), invW = world.clone().invert(), KN = sp(this.kneadC, this.knead, 6, 1, dt);
     // 慢行約七成時間踏地（多數三隻腳撐住）；一步會拉到太長先至縮短
-    const sd = lerp(clamp(3.3 * B.size * strideHz / Math.max(.1, this.speed), .64, .72), .30, run), off = { HL: 0, FL: .24, HR: .5, FR: .74 }, trot = { HL: 0, FR: .05, HR: .5, FL: .55 }, offR = { HL: 0, HR: .10, FL: .47, FR: .60 }, tr = sstep(8, 11, this.speed) * (1 - run);
-    const T0 = 1 / Math.max(.3, strideHz), vel = V(0, 0, this.speed).applyQuaternion(rootQ), track = 1 - .52 * walk - .25 * gal, busy = ['FL', 'FR', 'HL', 'HR'].filter(k => this.feet[k].st).length;
+    const sdw = clamp(3.3 * B.size * hz0 / Math.max(.1, this.speed), .40, .72), off = { HL: 0, FL: .24, HR: .5, FR: .74 }, trot = { HL: 0, FR: .05, HR: .5, FL: .55 }, offR = { HL: 0, HR: .08, FL: .62, FR: .74 }, tr = sstep(8, 11, spN) * (1 - run);
+    const T0 = 1 / Math.max(.3, hz0), vel = V(0, 0, this.speed).applyQuaternion(rootQ), track = 1 - .60 * walk - .25 * gal, busy = ['FL', 'FR', 'HL', 'HR'].filter(k => this.feet[k].st).length;
     for (const k of ['FL', 'FR', 'HL', 'HR']) {
       const i0 = IDX[k], ft = this.feet[k], fore = k[0] === 'F', s = k[1], base = V(p[i0], p[i0 + 1], p[i0 + 2]); let lift = 0, pit = 0;
       if (loco > .01 && !lie) { if (!fore) base.z += .05 * stk * loco; if (acc < 0) base.z -= acc * (fore ? .34 : .28); base.x *= lerp(1, track, loco); const a = (fore ? bend * .62 : -bend * .5) * loco, c = Math.cos(a), n2 = Math.sin(a); base.set(base.x * c + base.z * n2, base.y, base.z * c - base.x * n2); } if (!fore || hi > .5) base.x += ws * .02;
       const homeW = base.clone().applyMatrix4(world); const gy = this.gnd && !this.air ? this.gnd(homeW.x, homeW.z) : null; if (gy !== null) homeW.y += clamp(gy - this.floor, -.9, .9); if (!this.feetInit) { ft.w.copy(homeW); ft.sw = false; ft.st = null; ft.s = { x: [homeW.x, homeW.y, homeW.z], v: [0, 0, 0] }; ft.ow = S1(); ft.pt = S1(); ft.pole = null; } let carry = false;
-      if (this.air) { ft.st = null; ft.sw = false; if (!fore && this.airU < .24 && homeW.distanceTo(ft.w) < 3.2 * B.size) { /* 後腳仲撐住地，成個身拉長 */ } else { carry = true; ft.w.copy(homeW); } }
+      const pl = this.plant && this.plant[k]; if (pl) { ft.st = null; ft.sw = false; ft.w.copy(pl); }
+      else if (this.air) { ft.st = null; ft.sw = false; if (!fore && this.airU < .24 && homeW.distanceTo(ft.w) < 3.2 * B.size) { /* 後腳仲撐住地，成個身拉長 */ } else { carry = true; ft.w.copy(homeW); } }
       else if (this.moving && this.stage !== 'eat') { ft.st = null;
-        const ofs = lerp(lerp(off[k], trot[k], tr), offR[k], run), u = (this.phase + 1 - ofs) % 1;
+        const sd = lerp(sdw, fore ? .24 : .37, run), ofs = lerp(lerp(off[k], trot[k], tr), offR[k], run), u = (this.phase + 1 - ofs) % 1;
         if (u < sd) { if (ft.sw && this.onStep) this.onStep(k, run); ft.sw = false; const dx = homeW.clone().sub(ft.w); dx.y = 0; const far = (1.7 + run * 1.1) * B.size; if (dx.length() > far) ft.w.addScaledVector(dx, (1 - far / dx.length()) * .5); ft.w.y = homeW.y; pit = sstep(sd * .62, sd, u) * (fore ? .55 : .8 + run * .5); }   // 踏實：腳掌喺地面唔郁
         else { if (!ft.sw) { ft.sw = true; ft.from.copy(ft.w); } const q = (u - sd) / (1 - sd), land = homeW.clone().addScaledVector(vel, T0 * sd * .5); ft.w.lerpVectors(ft.from, land, q < 1 ? 1 - Math.pow(1 - smoother(Math.min(1, q * 1.06)), 1.15) : 1); const h = lerp(.24, .5, run) * lerp(.6, 1, this.legK) * (fore ? 1.15 : .85) * (1 + stk * .35); lift = Math.sin(Math.PI * Math.pow(q, .78)) * h; // 手腕先軟軟垂低，落地前先伸直
           pit = fore ? lerp(.55, 1.75, sstep(0, .3, q)) * (1 - sstep(.35, .82, q)) - .22 * sstep(.6, .85, q) * (1 - sstep(.9, 1, q)) : lerp(.75, 1.25, sstep(0, .25, q)) * (1 - sstep(.3, .8, q)) - .25 * sstep(.6, .85, q) * (1 - sstep(.9, 1, q)); if (!fore) { pit *= 1 - .6 * stk; lift *= 1 - .45 * stk; } }
@@ -349,7 +367,7 @@ N.Rig = class {
     this.tailTip = tp.clone().applyMatrix4(world);
     // 皮膚矩陣
     for (let i = 0; i < bones.length; i++) bones[i].premultiply(world).multiply(this.inv[i]);
-    this.cat.u.uFloor.value = this.air ? -9 : this.floor + this.pos.y; this.cat.u.uMelt.value = Math.max(0, this.melt); this.cat.u.uLenMul.value = B.size;
+    this.cat.u.uFloor.value = this.air || this.edge ? -9 : this.floor + this.pos.y; this.cat.u.uMelt.value = Math.max(0, this.melt); this.cat.u.uLenMul.value = B.size;
     this.jp = i => V(...J[N.BONES[i]]).applyMatrix4(bones[i]); this.cat.face.gaze = [clamp(this.gx + (this.saccX || 0), -.5, .5), clamp(this.gy + (this.saccY || 0), -.4, .4)];
   }
 };

@@ -205,6 +205,12 @@
    },
    "versions": [
     {
+     "v": "0.29",
+     "date": "2026-12-28",
+     "en": "Cats can jump onto the scratching post to look around, nap, and guard the top spot. Movement reworked from reference footage of real cats: front paws land first when jumping down, belly-up poses hold still, stalking pauses mid-step, a paw hovers before touching, startled cats spring back, and running has a longer stretch in the air. You can no longer scoop the litter tray while a cat is using it.",
+     "zh": "貓會跳上貓柱頂，在上面張望、睡覺和守住位置。參考真貓片段重做動作：跳下時前腳先着地，反肚會停住不動，潛行會停在半步，伸手試探前會懸着手，受驚會向後彈開，奔跑時騰空更長。貓使用砂盆時不能鏟砂。"
+    },
+    {
      "v": "0.28.2",
      "date": "2026-12-28",
      "en": "Fixed a cat on the floor disappearing, leaving only its eyes and shadow, while the other cat sat on the windowsill.",
