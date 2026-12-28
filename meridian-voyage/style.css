@@ -115,3 +115,12 @@ select{font:inherit;font-weight:900;color:var(--ink);background:#fff;border:2px 
 .hats button{display:flex;align-items:center;justify-content:center;gap:6px;padding:4px 10px;font-size:16px;min-height:58px}.hats img{width:48px;height:48px}.hats button[aria-pressed=true]{background:var(--sun)}
 #rest{display:inline-block;background:var(--sun);border-radius:18px;padding:3px 18px;font-weight:900;margin-bottom:6px;font-size:clamp(17px,1.6vw,25px)}#rest[hidden]{display:none}
 .tall .hat img{width:74px}.tall .hat{font-size:12px}
+#set{grid-template-columns:repeat(3,1fr)}#set .mic{grid-column:1/-1}
+.en #dlg p,.en #tale,.en .story{line-height:1.35}
+/* 英文字較長 */
+.en #title h1{font-size:clamp(40px,5.2vw,80px);line-height:1.05}.en #title .card .story{font-size:17px;line-height:1.35}.en .how{margin:8px 0 10px;font-size:14.5px;gap:5px}.en .tip{font-size:13px;margin-top:10px}.en #set label{padding:6px 10px}
+body.en:not(.tall) #hands.big button{font-size:clamp(20px,2.15vw,36px);min-height:104px;max-width:46vw}.en #page.ask .why{margin-bottom:34px}.en #meters div{white-space:nowrap}
+body.en:not(.tall) #hint{font-size:clamp(20px,2.5vw,38px)}body.en:not(.tall) #pick{width:min(760px,56vw)}body.en:not(.tall) #pick b{font-size:clamp(20px,2.5vw,36px)}.en #brief b{line-height:1.05}.en #page.ask h2{font-size:clamp(24px,2.9vw,42px)}
+.tall.en #page.ask h2{font-size:23px}.tall.en #hands.big button{font-size:15px;line-height:1.15}.tall.en #title h1{font-size:38px}.tall.en #hint{font-size:19px}.tall.en #meters div{font-size:12.5px}.tall.en #brief b{font-size:34px}
+body.ask:not(.tall) #dlg{max-width:min(700px,40vw)}
+.tall.ask #dlg{bottom:238px}.tall.en .pop{font-size:21px}

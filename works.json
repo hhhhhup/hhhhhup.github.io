@@ -392,13 +392,19 @@
    "chinese_page": false,
    "en": {
     "title": "Meridian Voyage",
-    "text": "The sun sneezed and blew a compass's directions around the world. Run, climb, flap and freeze to find them. Needs a camera. In written Chinese."
+    "text": "The sun sneezed and blew a compass's directions around the world. Run, climb, flap and freeze to find them. Needs a camera. In English, Cantonese or Mandarin."
    },
    "zh": {
     "title": "經緯號",
-    "text": "太陽打了個大噴嚏，吹走指南針的八個方向。用整個身體跑、爬、飛，到世界各地找回來。需要鏡頭。"
+    "text": "太陽打了個大噴嚏，吹走指南針的八個方向。用整個身體跑、爬、飛，到世界各地找回來。可選廣東話、國語或英文，需要鏡頭。"
    },
    "versions": [
+    {
+     "v": "0.21",
+     "date": "2026-12-29",
+     "en": "Added English, for both text and voice.",
+     "zh": "加入英文，文字和配音都可以選。"
+    },
     {
      "v": "0.2",
      "date": "2026-12-29",
@@ -411,7 +417,8 @@
      "en": "First version, inside Camera Arcade.",
      "zh": "首個版本，放在鏡頭遊戲機內。"
     }
-   ]
+   ],
+   "language_hash": true
   }
  ]
 }

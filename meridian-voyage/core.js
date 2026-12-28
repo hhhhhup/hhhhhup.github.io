@@ -8,8 +8,10 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const damp = (a, b, k, dt) => lerp(a, b, 1 - Math.exp(-k * dt));
 const smooth = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const KEY = 'geo-voyage-2', save = { mute: false, lang: 'yue', done: {}, seen: 0, slice: {}, poo: {}, best: {}, hat: '' };
+const KEY = 'geo-voyage-2', save = { mute: false, lang: /^zh|^yue/i.test(navigator.language || '') ? 'yue' : 'en', done: {}, seen: 0, slice: {}, poo: {}, best: {}, hat: '' };
 try { Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { }
+/* 從英文主頁進來就用英文，從中文主頁進來就用上次選的中文 */
+if (location.hash === '#en') save.lang = 'en'; else if (location.hash === '#zh' && save.lang === 'en') save.lang = save.zh || 'yue';
 const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { } };
 
 /* 世界會向遠處彎下去，像站在一個小小的地球上 */
