@@ -199,6 +199,12 @@
    },
    "versions": [
     {
+     "v": "0.27",
+     "date": "2026-12-28",
+     "en": "Fourteen embarrassing moments, each rare: rolling off the window seat asleep, missing a jump, being startled by its own sneeze. The cat then pretends nothing happened. A blooper book keeps a photo of each one you catch.",
+     "zh": "新增十四種糗事，偶然才會出現，例如在窗台睡到跌下來、跳不上去、被自己的噴嚏嚇到，之後還會扮作沒事。見過的會連相片收進「糗事圖鑑」。"
+    },
+    {
      "v": "0.26.1",
      "date": "2026-12-28",
      "en": "The hind leg now reaches the ear and really scratches. The raised-leg grooming pose is redrawn, sitting upright instead of head down on the floor.",

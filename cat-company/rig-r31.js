@@ -224,7 +224,7 @@ N.Rig = class {
     if (this.hold > 0 && (this.hold -= dt) <= 0 && this.path.length) this.step();
     const n = this.next.length, W0 = this.rate * 1.18, WF = clamp(this.rate * 3.3, 11, 19); for (let i = 0; i < n; i++) { if (this.dl[i] > 0) this.dl[i] -= dt; const tj = this.du[i] > 0; if (this.dl[i] <= 0) { if (tj) { this.el[i] += dt; const u = Math.min(1, this.el[i] / this.du[i]); this.tg[i] = this.fr[i] + (this.next[i] - this.fr[i]) * CV[this.cu[i]](u); if (u >= 1) this.tg[i] = this.next[i]; } else this.tg[i] = this.next[i]; } spr(this.st, i, this.tg[i], tj ? WF : W0 * this.rm[i], ZE[GR[i]], dt); spr(this.ad, i, this.add[i], 13, 1, dt); }
     const p = this.st.x.map((v, i) => v + this.ad.x[i] + this.fx[i]); this.p = p; const lie = clamp(p[IDX.lie], 0, 1);
-    const loco = clamp(this.gait, 0, 1), bones = this.cat.bones, rootQ = eul(0, this.yaw, 0);
+    const loco = clamp(this.gait, 0, 1), bones = this.cat.bones, rootQ = eul(0, this.yaw, 0), tm = this.tum; if (tm) rootQ.multiply(eul(tm.x || 0, 0, tm.z || 0));
     this.breath += dt * this.breathRate * 2.1; const br = (Math.sin(this.breath) * .5 + .5) * this.breathAmp;
     const run = sstep(10, 19, this.speed), walk = loco * (1 - run), gal = loco * run, stk = sp(this.stalk, this.stage === 'crouch' ? 1 : 0, 6, 1, dt);
     // ---- 步態相位 ----
@@ -246,7 +246,7 @@ N.Rig = class {
     const crQ = eul((p[6] - acc * 5 * hi + gal * 17 * Math.cos(ph + .05) + drift(t, 6) * .7 * idle) * D + this.spDrop, (p[7] + walk * (7 + stk * 2.5) * Math.sin(ph - .7) - wig * 3 + drift(t, 7) * 1.3 * idle) * D + bend * .54 + tw, (p[8] - walk * 5.5 * Math.cos(ph - .5) - ws * 1.6 * hi + drift(t, 8) * .7 * idle) * D - lean * .7);
     this.mvR = (this.mvR || 0) + ((this.moving ? 1 : 0) - (this.mvR || 0)) * (1 - Math.exp(-dt * 7));
     let extS = 0; const set = (b, o, q) => { bones[BI[b]].compose(o, q, V(1, 1, 1)); };
-    const world = new T.Matrix4().compose(this.pos.clone().add(V(0, this.floor, 0)), rootQ, V(B.size, B.size, B.size)); this.world = world;
+    const world = new T.Matrix4().compose(this.pos.clone().add(V(0, this.floor + (tm ? (tm.c || 0) * B.size : 0), 0)).sub(tm ? V(0, (tm.c || 0) * B.size, 0).applyQuaternion(rootQ) : V()), rootQ, V(B.size, B.size, B.size)); this.world = world;
     const NS = 20, ln = clamp(p[IDX.len], .8, 1.2) - gal * .055 * flex, ar = p[IDX.arch] + gal * 16 * flex + walk * 3.0 * Math.sin(ph * 2 + .5), L = this.spineL / Math.cos(this.spDrop) * ln, arr = []; let o = Pp.clone();
     for (let i = 0; i <= NS; i++) { const s = i / NS, q = prQ.clone().slerp(crQ, s * .55 + sstep(0, 1, s) * .45); const w1 = Math.sin(s * Math.PI * 2), w2 = Math.sin(s * Math.PI); q.multiply(eul(-ar * w1 * D, walk * 5.0 * Math.sin(ph + 1.1 - s * 3.4) * w2 * D, (shk * 24 * Math.sin(t * 39 - s * 2.8)) * D)); arr.push([o.clone(), q]); o.add(V(0, 0, L / NS).applyQuaternion(q)); }
     const rp = eul(this.spDrop, 0, 0).invert(), sq = i => arr[i][1].clone().multiply(rp); ['pelvis', 'spine1', 'spine2', 'spine3', 'spine4', 'chest'].forEach((b, i) => set(b, arr[i * 4][0], sq(i * 4))); const Cp = arr[NS][0], Cq = sq(NS), Pq = sq(0);
