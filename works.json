@@ -205,6 +205,12 @@
    },
    "versions": [
     {
+     "v": "0.29.1",
+     "date": "2026-12-29",
+     "en": "Jumping down from the windowsill, testing things with a paw, springing back, and rolling belly-up are back to the way they were before v0.29. Fixed cats suddenly shifting position when they started a sideways hop on the windowsill.",
+     "zh": "由窗台跳下、伸手試探、受驚彈開和反肚，改回 v0.29 之前的動作。修正貓在窗台打橫跳時會突然移位。"
+    },
+    {
      "v": "0.29",
      "date": "2026-12-28",
      "en": "Cats can jump onto the scratching post to look around, nap, and guard the top spot. Movement reworked from reference footage of real cats: front paws land first when jumping down, belly-up poses hold still, stalking pauses mid-step, a paw hovers before touching, startled cats spring back, and running has a longer stretch in the air. You can no longer scoop the litter tray while a cat is using it.",
