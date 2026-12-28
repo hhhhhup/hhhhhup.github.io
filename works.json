@@ -23,13 +23,19 @@
    "chinese_page": false,
    "en": {
     "title": "Camera Arcade",
-    "text": "Eight games played with your hands, face or whole body. Needs a camera."
+    "text": "Nine games played with your hands, face or whole body. Needs a camera."
    },
    "zh": {
     "title": "鏡頭遊戲機",
-    "text": "用手、臉或整個身體來玩的八個遊戲，需要鏡頭。"
+    "text": "用手、臉或整個身體來玩的九個遊戲，需要鏡頭。"
    },
    "versions": [
+    {
+     "v": "0.12",
+     "date": "2026-12-29",
+     "en": "Added Meridian Voyage.",
+     "zh": "加入經緯號。"
+    },
     {
      "v": "0.11",
      "date": "2026-12-27",
@@ -344,6 +350,34 @@
      "date": "2026-12-25",
      "en": "First version.",
      "zh": "第一版。"
+    }
+   ]
+  },
+  {
+   "id": "meridian-voyage",
+   "category": "games",
+   "place": 3,
+   "chinese_page": false,
+   "en": {
+    "title": "Meridian Voyage",
+    "text": "The sun sneezed and blew a compass's directions around the world. Run, climb, flap and freeze to find them. Needs a camera. In written Chinese."
+   },
+   "zh": {
+    "title": "經緯號",
+    "text": "太陽打了個大噴嚏，吹走指南針的八個方向。用整個身體跑、爬、飛，到世界各地找回來。需要鏡頭。"
+   },
+   "versions": [
+    {
+     "v": "0.2",
+     "date": "2026-12-29",
+     "en": "Remade as an adventure: eight levels, a globe to fly around, and Cantonese or Mandarin voices.",
+     "zh": "重新製作成冒險遊戲：八個關卡、可以飛越的立體地球，配音可選廣東話或國語。"
+    },
+    {
+     "v": "0.1",
+     "date": "2026-12-29",
+     "en": "First version, inside Camera Arcade.",
+     "zh": "首個版本，放在鏡頭遊戲機內。"
     }
    ]
   }

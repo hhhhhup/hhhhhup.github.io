@@ -1,6 +1,7 @@
 """Rebuilds the home, category and update pages from works.json.  Run: python3 build.py
 
-The home page shows up to four works per category, newest first.  A category with
+The home page shows up to four works per category, newest first.  A work with a
+"place" number in works.json stays at that position instead.  A category with
 more gets its own page and a "See more" link."""
 import json, os
 from datetime import date
@@ -12,10 +13,10 @@ FONTS = 'https://fonts.googleapis.com/css2?family='
 UI = {
  'en': dict(lang='en', href=FONTS + 'Figtree:wght@400&family=Source+Serif+4:opsz,wght@8..60,400&display=swap', serif='"Source Serif 4",Georgia,serif', sans='Figtree,"Helvetica Neue",Arial,sans-serif',
   desc='Clocks, games and other small things that run in your browser.', hero='Clocks, games and other small things.', sub='This window is a clock. It reads 6:40.', upd='Updates', other='中文', home='Home', olang='zh-Hant', more='See more', alt='A wooden window at night, with harbour lights beyond the rain',
-  note='No sign-in, no ads and no added trackers. Settings and progress stay in your own browser. Pages load typefaces from Google, and Snowball Duel and Camera Arcade load camera detection from Google and jsDelivr. The camera picture stays on your device.'),
+  note='No sign-in, no ads and no added trackers. Settings and progress stay in your own browser. Pages load typefaces from Google, and Snowball Duel, Camera Arcade and Meridian Voyage load camera detection from Google and jsDelivr. The camera picture stays on your device. If you choose to answer by voice in Meridian Voyage, your browser usually sends the sound to Google or Apple.'),
  'zh': dict(lang='zh-Hant', href=FONTS + 'Noto+Sans+TC:wght@400&family=Noto+Serif+TC:wght@400&family=Source+Serif+4:opsz,wght@8..60,400&display=swap', serif='"Source Serif 4","Noto Serif TC","Songti TC",serif', sans='"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif',
   desc='時鐘、遊戲和其他小玩意，打開瀏覽器就能玩。', hero='時鐘、遊戲，<br>和其他小玩意。', sub='這扇窗是一個時鐘，<br>現在是六時四十分。', upd='更新紀錄', other='English', home='主頁', olang='en', more='查看更多', alt='夜裏的木窗，雨中的海港燈火',
-  note='不用登入，沒有廣告，也沒有加入追蹤程式。設定和進度只會儲存在你自己的瀏覽器。頁面會從 Google 載入字型，雪球對決和鏡頭遊戲機會從 Google 和 jsDelivr 載入鏡頭偵測程式，鏡頭畫面不會離開你的裝置。')}
+  note='不用登入，沒有廣告，也沒有加入追蹤程式。設定和進度只會儲存在你自己的瀏覽器。頁面會從 Google 載入字型，雪球對決、鏡頭遊戲機和經緯號會從 Google 和 jsDelivr 載入鏡頭偵測程式，鏡頭畫面不會離開你的裝置。如果在經緯號選擇用說話回答，瀏覽器通常會把聲音傳送到 Google 或 Apple。')}
 CSS = '''*{box-sizing:border-box;min-width:0}
 html{color-scheme:light;-webkit-text-size-adjust:100%}
 body{margin:0;background:#fbfbfc;color:#23262d;font:400 16px/1.6 SANS;-webkit-font-smoothing:antialiased}
@@ -122,6 +123,7 @@ for L in UI:
     b = f'<main class="wrap">\n<div class="hero"><div><h1>{u["hero"]}</h1><p>{u["sub"]}</p></div><a href="{up}rain-window/{"index" if L == "en" else "zh"}.html"><img src="{up}assets/hero.jpg" alt="{u["alt"]}"></a></div>\n'
     for c in cats:
         ws = sorted((w for w in D['works'] if w['category'] == c['id']), key=lambda w: w['versions'][-1]['date'], reverse=True)
+        for w in sorted((w for w in ws if 'place' in w), key=lambda w: w['place']): ws.remove(w); ws.insert(w['place'] - 1, w)
         more = ''
         if len(ws) > MAX:
             more = f'<a class="more" href="{c["id"]}.html">{u["more"]} →</a>'
