@@ -251,6 +251,12 @@
    },
    "versions": [
     {
+     "v": "0.31",
+     "date": "2026-12-29",
+     "en": "New ball game: flick the ball up, and the cat works out where it will land and jumps to catch it, with slow motion, an automatic photo and a catch album. You can also blow bubbles. The cat now follows real time: it rests most of the day, is livelier around dawn and dusk, and no longer uses the litter box twice in a row. Petting it in the litter box no longer makes it forget what it was doing.",
+     "zh": "扔球改為自己動手：向上一撥，貓會預判落點，跳起來接。接到一刻有慢鏡，並自動拍照，收進「神接圖鑑」。新增吹泡泡。作息跟真實時間走：大部分時間休息，清晨和黃昏較活躍，不會剛上完廁所又去。上廁所時被摸，也會先辦完事。"
+    },
+    {
      "v": "0.30.1",
      "date": "2026-12-29",
      "en": "Removed the pet carrier. The cat's eyes are back to their earlier look when it is happy or enjoying itself.",

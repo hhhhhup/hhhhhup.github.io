@@ -285,7 +285,7 @@ N.CatMesh = class {
     // 閉眼時上下眼皮喺稍低位置相遇
     for (const [v, o] of [[u.uLidL.value, f.lidU], [u.uLidR.value, r]]) { const c = clamp(1 - o / .5, 0, 1); v.y = lerp(v.y, .13, c * c); if (o < .04) { v.x = -.15; v.y = .13; } else v.x -= c * c * .14; }
     u.uJaw.value = f.jaw;
-    this.eyes.forEach((e, i) => { e.matrix.multiplyMatrices(hm, e.userData.rest); e.matrixWorldNeedsUpdate = true; const q = e.material.uniforms; q.uFwd.value.copy(e.matrix); q.uInv.value.copy(e.matrix).invert(); q.uPupil.value = f.pupil; q.uGlow.value = f.glow; q.uGaze.value.set(f.gaze[0], f.gaze[1]); });
+    this.eyes.forEach((e, i) => { e.matrix.multiplyMatrices(hm, e.userData.rest); e.matrixWorldNeedsUpdate = true; const q = e.material.uniforms; q.uFwd.value.copy(e.matrix); q.uInv.value.copy(e.matrix).invert(); q.uPupil.value = f.pupil; q.uGlow.value = f.glow; { const x = f.cross || 0; q.uGaze.value.set(f.gaze[0] * (1 - x) - (i ? -1 : 1) * x * .42, f.gaze[1] * (1 - x) - x * .30); } });
     this.whiskers.matrix.copy(hm); for (const h of this.earHair) { h.matrix.copy(this.bones[h.userData.b]); h.matrixWorldNeedsUpdate = true; } this.whU.uWh.value = f.whisk; this.teethU.matrix.copy(hm); this.teethD.matrix.copy(jm);
     this.teethU.visible = this.teethD.visible = f.jaw > .08; this.tongue.visible = f.jaw > .06 || f.tongue > .02;
     const t = f.tongue, R = this.tongueRest, m = new T.Matrix4().makeRotationX(-.12 - t * .35 + (f.tongueUp || 0)); m.setPosition(R[0], R[1] + .02 * t, R[2] + t * .17 * J.hs); this.tongue.matrix.multiplyMatrices(jm, m);

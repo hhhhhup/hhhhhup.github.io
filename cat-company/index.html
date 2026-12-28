@@ -112,7 +112,7 @@ html.arm{background:#5d757b}
 #relL{display:flex;align-items:center;gap:8px;margin:8px 0 0;font-size:13px}#relL u{display:block;width:76px;height:5px;border-radius:5px;background:rgba(255,255,255,.32);overflow:hidden;text-decoration:none;box-shadow:0 0 0 1px rgba(10,20,22,.22)}#relL s{display:block;height:100%;background:#ffd98a;border-radius:5px;transition:width .8s}
 #sty{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(460px,calc(100vw - 20px));background:var(--pap);border-radius:22px;box-shadow:var(--sh);padding:8px 14px 14px;z-index:4}
 #sty header{display:flex;align-items:center;justify-content:space-between}#sty h2{font:700 23px/1.1 var(--hand);margin:0}#styG{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:7px}
-#styK{display:flex;gap:4px;overflow-x:auto;margin:4px -14px 9px;padding:0 14px;scrollbar-width:none;position:relative}#styK::-webkit-scrollbar{display:none}#styK button{flex:none;border:0;background:none;font:inherit;font-size:15px;color:inherit;opacity:.62;padding:6px 10px;border-radius:10px;min-height:36px;cursor:pointer}#styK button[aria-pressed=true]{opacity:1;font-weight:700;background:rgba(60,40,20,.10)}.styling #bar{visibility:hidden}.styling #tip{bottom:280px}
+#oopT{display:flex;gap:6px;margin:0 0 10px}#oopT button{flex:1;min-height:42px;border-radius:12px;border:0;font:inherit;font-weight:700;font-size:15px;background:rgba(120,110,90,.16);color:inherit;cursor:pointer}#oopT button[aria-pressed=true]{background:#33535c;color:#fff}#mini{position:fixed;left:max(14px,env(safe-area-inset-left,0px));bottom:calc(max(14px,env(safe-area-inset-bottom,0px)) + 96px);display:flex;align-items:center;gap:10px;padding:6px 14px 6px 6px;border:0;border-radius:14px;background:#fbf4e4;box-shadow:0 6px 22px rgba(30,25,15,.28);color:#33302a;font:inherit;text-align:left;z-index:3;cursor:pointer;animation:mini .32s cubic-bezier(.2,.9,.3,1.2)}#mini[hidden]{display:none}#mini canvas{width:74px;height:74px;border-radius:10px;display:block}#mini b{display:block;font-weight:700;font-size:17px;line-height:1.25}#mini small{display:block;font-size:13px;opacity:.78;margin-top:2px}@keyframes mini{from{transform:translateY(26px) scale(.9);opacity:0}}@media (prefers-reduced-motion:reduce){#mini{animation:none}}.arm #mini,.desk #mini,.arm #t-bub{display:none!important}#styK{display:flex;gap:4px;overflow-x:auto;margin:4px -14px 9px;padding:0 14px;scrollbar-width:none;position:relative}#styK::-webkit-scrollbar{display:none}#styK button{flex:none;border:0;background:none;font:inherit;font-size:15px;color:inherit;opacity:.62;padding:6px 10px;border-radius:10px;min-height:36px;cursor:pointer}#styK button[aria-pressed=true]{opacity:1;font-weight:700;background:rgba(60,40,20,.10)}.styling #bar{visibility:hidden}.styling #tip{bottom:280px}
 .edit #sw,.edit #relL{visibility:hidden}.quiet #sw,.quiet #relL{opacity:0;pointer-events:none}.arm #sw,.arm #relL,.arm #sty{display:none!important}
 .edit #bar,.edit #top,.edit #need{visibility:hidden}
 #v{-webkit-touch-callout:none}
@@ -149,6 +149,7 @@ html.arm{background:#5d757b}
 <div id="pic" hidden><canvas id="picC" width="900" height="1080"></canvas><img id="picI" alt="合照"><p id="picM" role="status"></p><div><button class="go" id="picS">儲存到手機和分享</button><button class="alt" id="picX">返去</button><button class="alt" id="picG">相簿</button><button class="alt" id="picD" hidden>刪除</button></div></div>
 <div id="bub"><b id="bubN"></b><span id="bubS"></span><button id="bubM" aria-label="選單">⋯</button></div>
 <div id="menu" hidden></div>
+<button id="mini" hidden aria-label="打開神接圖鑑"><canvas id="miniC" width="148" height="148"></canvas><span><b id="miniT"></b><small id="miniS"></small></span></button>
 <svg id="scr" hidden viewBox="0 0 60 60" style="position:fixed;width:64px;height:64px;pointer-events:none;z-index:5"><path d="M14 8c4 14 5 26 3 42M29 5c4 16 5 30 3 48M44 8c4 14 5 26 3 42" fill="none" stroke="#c2331d" stroke-width="3" stroke-linecap="round"/></svg>
 
 <style>
@@ -182,7 +183,7 @@ html.arm{background:#5d757b}
 #dres{margin:4px 0 0;font-size:15px}
 @media(max-width:640px){.dr{left:8px;right:8px;top:auto;bottom:8px;width:auto;height:58%}@keyframes in{from{transform:translateY(40px)}}}
 </style>
-<aside class="dr" id="dCat" hidden aria-label="揀貓"><header><h2 id="dT">揀隻貓返屋企</h2><span id="ver" style="margin:0 auto 0 10px;font-size:13px;opacity:.65">v0.30.1</span><button class="x" id="xCat" aria-label="閂">×</button></header><div class="bd">
+<aside class="dr" id="dCat" hidden aria-label="揀貓"><header><h2 id="dT">揀隻貓返屋企</h2><span id="ver" style="margin:0 auto 0 10px;font-size:13px;opacity:.65">v0.31</span><button class="x" id="xCat" aria-label="閂">×</button></header><div class="bd">
 <div id="gCatsW" hidden><h3 style="margin-top:4px">屋企啲貓</h3><div class="gr" id="gCats" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div><p class="nt" id="nCats"></p><button class="alt" id="bOut" hidden style="width:100%;margin-top:6px"></button></div>
 <h3><label for="fnm">佢叫咩名？</label></h3><input id="fnm" maxlength="12" autocomplete="off" spellcheck="false">
 <h3>文字</h3><div class="gr" id="gLang" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button class="ch" data-lang="std" aria-pressed="true">書面語</button><button class="ch" data-lang="yue" aria-pressed="false">粵語</button></div>
@@ -193,31 +194,34 @@ html.arm{background:#5d757b}
 <h3>眼色</h3><div class="gr" id="gEy" style="grid-template-columns:repeat(auto-fill,minmax(82px,1fr))"></div>
 <h3>性格</h3><div class="gr" id="gPer"></div>
 </div><footer><button class="alt" id="bRnd">隨機</button><button class="go" id="bGo">帶返屋企</button></footer></aside>
-<aside class="dr" id="dLog" hidden aria-label="貓貓日記"><header><h2>貓貓日記</h2><span class="two"><button class="alt" id="bOop">糗事圖鑑</button><button class="alt" id="bAlb">相簿</button></span><button class="x" id="xLog" aria-label="閂">×</button></header><div class="bd"><p id="dres"></p><p id="dres2" hidden></p><ul id="lst"></ul></div></aside>
+<aside class="dr" id="dLog" hidden aria-label="貓貓日記"><header><h2>貓貓日記</h2><span class="two"><button class="alt" id="bOop">圖鑑</button><button class="alt" id="bAlb">相簿</button></span><button class="x" id="xLog" aria-label="閂">×</button></header><div class="bd"><p id="dres"></p><p id="dres2" hidden></p><ul id="lst"></ul></div></aside>
 <aside class="dr" id="dAlb" hidden aria-label="相簿"><header><h2>相簿</h2><button class="x" id="xAlb" aria-label="閂">×</button></header><div class="bd"><p id="albN"></p><div id="albG"></div></div></aside>
-<aside class="dr" id="dOop" hidden aria-label="糗事圖鑑"><header><h2>糗事圖鑑</h2><span id="oopC"></span><button class="x" id="xOop" aria-label="閂">×</button></header><div class="bd"><p id="oopN"></p><div id="oopG"></div></div></aside>
+<aside class="dr" id="dOop" hidden aria-label="圖鑑"><header><h2>圖鑑</h2><span id="oopC"></span><button class="x" id="xOop" aria-label="閂">×</button></header><div class="bd"><div id="oopT" role="group" aria-label="揀圖鑑"><button data-tab="oops" aria-pressed="true">糗事圖鑑</button><button data-tab="ctch" aria-pressed="false">神接圖鑑</button></div><p id="oopN"></p><div id="oopG"></div></div></aside>
 
 <script src="three.min.js"></script>
 <script src="sculpt-r18.js"></script>
 <script src="coat.js"></script>
-<script src="catmesh-r37.js"></script>
+<script src="catmesh-r39.js"></script>
 <script src="rig-r37.js"></script>
 <script src="room-r37.js"></script>
 <script src="voices.js"></script>
 <script src="haptic-r33.js"></script>
-<script src="sound-r33.js"></script>
-<script src="brain-r38.js"></script>
-<script src="habits-r35.js"></script>
+<script src="sound-r39.js"></script>
+<script src="brain-r39.js"></script>
+<script src="habits-r39.js"></script>
 <script src="play-r36.js"></script>
-<script src="mood-r38.js"></script>
-<script src="toilet-r33.js"></script>
-<script src="detail-r33.js"></script>
+<script src="mood-r39.js"></script>
+<script src="toilet-r39.js"></script>
+<script src="detail-r39.js"></script>
 <script src="oops-r36.js"></script>
-<script src="pair-r37.js"></script>
+<script src="pair-r39.js"></script>
 <script src="decor-r37.js"></script>
-<script src="motion-r36.js"></script>
-<script src="album-r31.js"></script>
-<script src="text-r38.js"></script>
-<script src="app-r38.js"></script>
+<script src="motion-r39.js"></script>
+<script src="toss-r39.js"></script>
+<script src="bubble-r39.js"></script>
+<script src="rhythm-r39.js"></script>
+<script src="album-r39.js"></script>
+<script src="text-r39.js"></script>
+<script src="app-r39.js"></script>
 </body>
 </html>
