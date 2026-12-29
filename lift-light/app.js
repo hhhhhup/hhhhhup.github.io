@@ -48,7 +48,7 @@ function calib(m, load, seated) { const R = [0, 1].map(side => [0, 1].map(s => {
 
 /* ---------- 數次數和看姿勢 ---------- */
 class Run {
-  constructor(it, o = {}) { const m = this.m = MV[it.id], u = U(); this.it = it; this.cal = calib(m, it.load, it.seated && (m.seat || m.id === 'march')); this.alt = m.kind === 'alt'; this.reps = 0; this.nice = 0; this.streak = 0; this.best = 0; this.t = 0; this.idle = 0; this.held = 0; this.sd = [0, 1].map(() => ({ up: false, pk: 0, t: 0, base: 0, rest: 0, arm: true })); this.hi = { k: .7, a: .74, m: .66, s: .56 }[u.age] - (u.pain.length ? .06 : 0); this.hi *= m.hi || 1; this.shal = []; this.bad = []; this.ft = {}; this.faults = {}; this.flag = null; this.s = 0; this.ev = []; this.pks = []; this.n0 = 0; }
+  constructor(it, o = {}) { const m = this.m = MV[it.id], u = U(); this.it = it; this.cal = calib(m, it.load, it.seated && (m.seat || m.id === 'march')); this.alt = m.kind === 'alt'; this.reps = 0; this.nice = 0; this.streak = 0; this.best = 0; this.t = 0; this.idle = 0; this.held = 0; this.sd = [0, 1].map(() => ({ up: false, pk: 0, t: 0, base: 0, rest: 0, arm: true })); this.hi = { k: .7, a: .74, m: .66, s: .56 }[u.age] - (u.pain.length ? .06 : 0); this.hi *= m.hi || 1; const ro = (u.rom || {})[it.id]; if (ro) this.hi = Math.min(this.hi, ro); this.buf = []; this.bt = 0; this.shal = []; this.bad = []; this.ft = {}; this.faults = {}; this.flag = null; this.s = 0; this.ev = []; this.pks = []; this.n0 = 0; }
   val(F, i) { const [a, b] = this.cal.q[i], d = this.sd[i], v = this.m.q(F, i); if (this.m.rel) { if (d.r0 === undefined) d.r0 = v; if (this.t < .7 && !d.up) d.r0 = lerp(d.r0, v, .3); return clamp((v - d.r0) / (b - a) * (this.m.gain || 1) - d.base, -.5, 1.5); } return clamp((v - a) / (b - a) - d.base, -.5, 1.5); }
   tick(F, dt) {
     this.t += dt; this.idle += dt; this.ev.length = 0; const m = this.m;
@@ -57,16 +57,21 @@ class Run {
     if (this.tor0 === undefined) this.tor0 = F.tors; if (this.s < .12) this.tor0 = lerp(this.tor0, F.tors, .08);
     let top = -1; for (const i of this.alt ? [0, 1] : [0]) {
       const d = this.sd[i], s = this.val(F, i); top = Math.max(top, s); if (s < .25) { d.rest += dt; if (!this.alt || Math.abs(s) < .2) d.base = clamp(d.base + s * dt * .8, -.3, .24); if (d.rest > .1) d.t = 0; } else d.t += dt;
-      if (s > .3) d.rest = 0; if (d.mn !== undefined) { d.mn = Math.min(d.mn, s); if (s > d.mn + .15) d.mn = undefined; else continue; } d.pk = Math.max(d.pk, s); if (d.pk > .3) this.idle = Math.min(this.idle, 3);
+      if (s > .3) d.rest = 0; if (d.mn !== undefined) { d.mn = Math.min(d.mn, s); if (s > d.mn + .15) d.mn = undefined; else continue; } d.pk = Math.max(d.pk, s); if (d.pk > .24) this.idle = Math.min(this.idle, 3);
       if (!d.up && s > this.hi) d.up = true;
-      if (s < Math.max(.25, d.pk * .34) && d.pk > .3) { if (d.up) this.rep(d); else if (d.pk > .36) this.shallow(d); d.up = false; d.pk = 0; d.mn = s; }
+      if (s < Math.max(.25, d.pk * .34) && d.pk > .24) { if (d.up) this.rep(d); else if (d.pk > .28) this.shallow(d); d.up = false; d.pk = 0; d.mn = s; }
     }
     this.s = clamp(top);
     this.bad = []; for (const c of m.chk || []) { const on = c.t(F, this.s, this); this.ft[c.id] = clamp((this.ft[c.id] || 0) + (on ? dt : -dt * 1.5), 0, .5); if (this.ft[c.id] > .2) { this.bad.push(...c.pts); if (!this.flag) { this.flag = c; this.faults[c.id] = (this.faults[c.id] || 0) + 1; this.ev.push({ k: 'fault', c }); } } }
     return this.ev;
   }
-  rep(d) { this.reps++; this.idle = 0; this.pks.push(d.pk); const fast = d.t < tempo(this.m) * (this.alt ? .28 : .36); if (fast && !this.flag) { this.fastN = (this.fastN || 0) + 1; } const good = !this.flag && !(fast && this.fastN > 1); this.row = this.flag ? (this.row || 0) + 1 : 0; if (good) { this.nice++; this.streak++; this.best = Math.max(this.best, this.streak); } else this.streak = 0; this.ev.push({ k: 'rep', good, fixed: good && this.was, fast: fast && this.fastN > 1 }); this.was = !!this.flag; this.flag = null; this.shal = []; }
-  shallow(d) { if (this.flag) { this.flag = null; this.was = true; this.streak = 0; return; } this.shal.push(d.pk); this.streak = 0; if (this.shal.length >= 3) { this.hi = clamp(Math.min(...this.shal) * .95, .34, this.hi); this.shal = []; this.ev.push({ k: 'adapt' }); } else this.ev.push({ k: 'shallow' }); }
+  rep(d) { this.reps++; this.idle = 0; this.pks.push(d.pk); const fast = d.t < tempo(this.m) * (this.alt ? .28 : .36); if (fast && !this.flag) { this.fastN = (this.fastN || 0) + 1; } const good = !this.flag && !(fast && this.fastN > 1); this.row = this.flag ? (this.row || 0) + 1 : 0; if (good) { this.nice++; this.streak++; this.best = Math.max(this.best, this.streak); } else this.streak = 0; this.ev.push({ k: 'rep', w: this.flag, pk: d.pk, good, fixed: good && this.was, fast: fast && this.fastN > 1 }); this.was = !!this.flag; this.flag = null; this.shal = []; }
+  /* 記下每一下的骨架（只有關節位置，沒有影像），休息時重播 */
+  cap(lm, dt) {
+    this.bt += dt; if (this.bt > .06) { this.bt = 0; this.buf.push({ l: lm.map(p => [p.x, p.y, p.v]), bad: this.bad.slice() }); if (this.buf.length > 110) this.buf.shift(); }
+    for (const e of this.ev) { if (e.k === 'rep') { this.t1 = this.t; if (this.t0 === undefined) this.t0 = this.t; const o = { f: this.buf, c: e.w, pk: e.pk }; if (e.w) this.worst = this.worst || o; else if (e.good && (!this.top || e.pk > this.top.pk)) this.top = o; } if (e.k === 'rep' || e.k === 'shallow' || e.k === 'adapt') this.buf = this.buf.slice(-2); }
+  }
+  shallow(d) { if (this.flag) { this.flag = null; this.was = true; this.streak = 0; return; } this.shal.push(d.pk); this.streak = 0; if (this.shal.length >= 2) { this.hi = clamp(Math.min(...this.shal) * .93, Math.min(.26, this.hi), this.hi); if (!Cam.sim) (U().rom = U().rom || {})[this.it.id] = this.hi; this.shal = []; this.ev.push({ k: 'adapt' }); } else this.ev.push({ k: 'shallow' }); }
 }
 
 /* ---------- 選擇：舉左手、舉右手，或者按畫面 ---------- */
@@ -106,7 +111,7 @@ async function doStep(st, i, all) {
   let cueT = 0, low = 0, nag = 0, half = 0, lost = 0, breath = 0; const setCue = (t, k, sec) => { cue(t, k); cueT = sec; };
   await until(dt => {
     if (!Cam.seen) { lost += dt; run.t += 0; if (lost > 1.4 && !G.lost) { G.lost = true; A.mode = 'idle'; over('<h2>看不見你</h2><p>回到鏡頭前面就會繼續</p>'); say(['我等你回來', '我等你返嚟'], 2); } return false; }
-    if (G.lost) { G.lost = false; over(null); A.mode = 'go'; } lost = 0; cueT -= dt; const F = Cam.F, ev = run.tick(F, dt);
+    if (G.lost) { G.lost = false; over(null); A.mode = 'go'; } lost = 0; cueT -= dt; const F = Cam.F, ev = run.tick(F, dt); if (!timed && !hold && !G.follow) run.cap(Cam.lm, dt);
     /* 倒下或者突然坐低：先問安 */
     const l = Cam.lm, tall = Math.max(l[27].y, l[28].y) - l[0].y; G.tall = Math.max((G.tall || 0) * (1 - dt * .01), tall); low = tall < G.tall * .38 ? low + dt : 0; if (low > 2.5 && !Cam.sim) { low = 0; setTimeout(() => pause('fall')); }
     for (const e of ev) {
@@ -126,10 +131,21 @@ async function doStep(st, i, all) {
     if (run.row >= 4 && run.reps >= 5) { st.broke = 1; return true; } if (!breath && run.reps === 4 && cueT <= 0 && !timed) { breath = 1; setCue('用力時呼氣，不要憋氣', '', 3); say(['用力時呼氣，不要憋氣', '用力嗰陣呼氣，唔好忍氣'], 1); } return run.reps >= goal || run.idle > 24;
   });
   G.live = false; if (Cam.sim) Cam.sim.go = false; A.mode = 'idle'; $('#combo').hidden = true; $('#gauge').dataset.on = 0; st.done = hold ? Math.round(run.held) : run.reps;
-  if (!timed) { G.log.push({ id: st.id, load: st.load, done: st.done, nice: run.nice, hold, best: run.best, f: run.faults }); G.sets++; const t = st.broke ? ['姿勢開始散了，這組先停，做得對比做得多重要', '姿勢開始散喇，呢組停先，做得啱緊要過做得多'] : st.done >= goal || hold ? coachL('fin') : [`做到${num(st.done)}下也算數`, `做到${num(st.done)}下都計數`]; cue(t[0], 'ok'); say(t, 2); SND.win(); await sleep(1.8); } G.run = null;
+  if (!timed) { G.log.push({ id: st.id, load: st.load, done: st.done, nice: run.nice, hold, best: run.best, f: run.faults }); st.run = run; G.sets++; const t = st.broke ? ['姿勢開始散了，這組先停，做得對比做得多重要', '姿勢開始散喇，呢組停先，做得啱緊要過做得多'] : st.done >= goal || hold ? coachL('fin') : [`做到${num(st.done)}下也算數`, `做到${num(st.done)}下都計數`]; cue(t[0], 'ok'); say(t, 2); SND.win(); await sleep(1.8); } G.run = null;
 }
 
-/* ---------- 休息：先問感覺，再玩「哪個較重」，最後預告下一個動作 ---------- */
+/* ---------- 教練點評：重播剛才最值得看的一下，附上數字和上次比較 ---------- */
+async function review(st) {
+  const run = st.run, R = run.worst || run.top, c = R.c, m = MV[st.id], old = (G.prev || {})[st.id], sec = run.reps > 1 ? (run.t1 - run.t0) / (run.reps - 1) : 0, kg = l => { const [k, n] = KG(l); return k * n; };
+  const cmp = !old ? '' : kg(st.load) > kg(old.load) ? '比上次重了' : kg(st.load) === kg(old.load) && st.done > old.done ? `比上次多 ${st.done - old.done} 下` : '', t = c ? c.say : ['幅度夠，速度穩，保持這樣', '幅度夠，速度穩，保持住'];
+  const o = over(`<h2>${c ? '這一下可以更好' : '這一下最漂亮'}</h2><canvas class="rp"></canvas><p class="rs">${st.done} 下，漂亮 ${run.nice} 下${sec ? `<br>每下 ${sec.toFixed(1)} 秒` : ''}${cmp ? `，${cmp}` : ''}</p>`); cue(t[0], c ? 'bad' : 'ok'); speak(c ? [`看看這一下。${c.say[0]}`, `睇吓呢一下。${c.say[1]}`] : [`這一下最漂亮。${cmp || t[0]}`, `呢一下最靚。${cmp || t[1]}`], 2);
+  const cv = o.querySelector('canvas'), pts = R.f.flatMap(f => DOTS.map(i => f.l[i])).filter(p => p[2] > .35), A = Cam.vw / Cam.vh, X = pts.map(p => p[0] * A), Y = pts.map(p => p[1]), x0 = Math.min(...X), x1 = Math.max(...X), y0 = Math.min(...Y) - .13 * (Math.max(...Y) - Math.min(...Y)) - .02, y1 = Math.max(...Y);
+  let q = 0; await until(dt => { const now = R.f[Math.floor(q) % R.f.length]; q += dt * (c && now.bad.length ? 9 : 17); const f = R.f[Math.floor(q) % R.f.length], pr = Math.min(devicePixelRatio || 1, 2), w = cv.width = cv.clientWidth * pr, h = cv.height = cv.clientHeight * pr, k = Math.min(w / (x1 - x0 + .16), h / (y1 - y0 + .05)), g = cv.getContext('2d'), px = i => [(f.l[i][0] * A - (x0 + x1) / 2) * k + w / 2, (f.l[i][1] - (y0 + y1) / 2) * k + h / 2], u = h * .026; g.lineCap = 'round';
+    for (const [a, b] of BONES) if (f.l[a][2] > .35 && f.l[b][2] > .35) { const e = c && f.bad.includes(a) && f.bad.includes(b); g.strokeStyle = e ? '#ffc62b' : c ? '#fff0d2' : '#6ff2dc'; g.lineWidth = u * (e ? 1.5 : 1.1); g.beginPath(); g.moveTo(...px(a)); g.lineTo(...px(b)); g.stroke(); }
+    for (const i of [0, ...DOTS]) if (f.l[i][2] > .35) { const e = c && f.bad.includes(i); g.fillStyle = e ? '#ffc62b' : '#fff0d2'; g.beginPath(); g.arc(...px(i), i ? u * (e ? 1.7 : .9) : u * 2.6, 0, 7); g.fill(); } return false; }, 5.5);
+}
+
+/* ---------- 休息：先問感覺，再看點評，最後預告下一個動作 ---------- */
 async function rest(st, next, all, i) {
   const u = U(), end = G.T + st.rest, left = () => Math.max(0, end - G.T); $('#cnt').dataset.on = 0; $('#ld').textContent = ''; $('#nm').textContent = '休息'; beat.on = false;
   if (MV[st.id].kind !== 'hold') {
@@ -137,11 +153,7 @@ async function rest(st, next, all, i) {
     const g = await choose([{ h: '太吃力<small>舉左手</small>' }, { h: '剛剛好<small>不用動</small>', c: 'mid' }, { h: '很輕鬆<small>舉右手</small>' }], 9, 1, o), msg = adapt(u, st, st.broke ? -1 : g - 1, st.done); save();
     if (msg) { cue(msg[0], 'ok'); say(msg, 2); for (const x of all.slice(i + 1)) if (x.id === st.id && x.type === 'set') { const s = u.mv[st.id]; x.i = s.i; x.reps = fin(x.id, s.reps); x.slow = s.slow; x.load = x.lad[s.i]; } await sleep(1.6); } else await sleep(.5);
   }
-  if (left() > 17 && !G.follow) {
-    let a, b; const pool = ITEMS.filter(x => x.id !== G.lastG); do { a = any(pool); b = any(pool); } while (a === b); G.lastG = a.id; const o = over('<h2>哪一個較重？</h2>'), pic = x => `<img src="${THUMB[x.id]}" alt=""><span>${x.n[0]}</span><small>?</small>`; cue('動動腦筋'); speak([`${a.n[0]}，還是${b.n[0]}較重？`, `${a.n[1]}，定係${b.n[1]}重啲？`], 2);
-    const g = await choose([{ h: pic(a) }, { h: pic(b) }], 9, -1, o), win = a.kg > b.kg ? 0 : 1, bs = o.querySelectorAll('.pick button'); [a, b].forEach((x, k) => { bs[k].querySelector('small').textContent = '約 ' + x.kg.toLocaleString() + ' 公斤'; bs[k].classList.toggle('yes', k === win); });
-    const t = g === win ? ['猜中了！', '估中喇！'] : [`是${[a, b][win].n[0]}`, `係${[a, b][win].n[1]}`]; if (g === win) { G.quiz++; SND.win(); } cue(t[0], g === win ? 'ok' : ''); say(t, 2); await sleep(2.6);
-  }
+  if (left() > 9 && st.run && (st.run.worst || st.run.top)) await review(st);
   if (!next) return; const n = MV[next.id], chg = next.load !== st.load, [nk, n2] = KG(next.load); setMove(n, next.load, next.seated); A.slow = next.slow; A.mode = 'demo'; const o = over(`<p>下一個</p><h2>${n.n[0]}</h2>${nk && chg ? `<p>換成 ${loadTxt(next.load)}</p>` : nk ? `<p>${loadTxt(next.load)}</p>` : '<p>不用啞鈴</p>'}<div class="clock">${Math.ceil(Math.max(left(), 6))}</div><div class="row"></div>`); cue('慢慢呼吸，喝口水');
   speak([`下一個，${n.n[0]}${nk && chg ? `，換${nk}公斤，${n2 === 1 ? '一個' : '兩個'}` : ''}`, `下一個，${n.n[1]}${nk && chg ? `，轉${nk}公斤，${n2 === 1 ? '一個' : '兩個'}` : ''}`], 1);
   let ext = 0, lastS = 99; const c = o.querySelector('.clock'), t1 = Math.max(left(), 6); let t0 = 0, h = [0, 0], tap = -1; const pk = el('div', '', 'pick'); ['多休息 15 秒<small>舉左手</small>', '現在開始<small>舉右手</small>'].forEach((x, k) => { const b = el('button', x); b.onclick = () => tap = k; pk.append(b); }); o.lastChild.replaceWith(pk);
@@ -150,7 +162,7 @@ async function rest(st, next, all, i) {
 const dots = (i, all) => { $('#dots').innerHTML = all.length > 16 ? '' : all.map((_, k) => `<i class="${k < i ? 'on' : k === i ? 'now' : ''}"></i>`).join(''); };
 
 async function session() {
-  const u = U(), P = build(u, u.n, u.course), S = P.steps; G.token++; G.wait.length = 0; Object.assign(G, { kg: 0, reps: 0, nice: 0, sets: 0, quiz: 0, log: [], met: {}, t0: G.T, paused: false, lost: false, tall: 0, lastG: '' }); show('work'); $('#work').classList.toggle('solo', !!G.follow); $('#simtag').hidden = !(Cam.sim && !G.follow); $('#nm').textContent = '準備'; $('#ld').textContent = ''; $('#say').hidden = true; dots(0, S);
+  const u = U(), P = build(u, u.n, u.course), S = P.steps; G.token++; G.wait.length = 0; Object.assign(G, { kg: 0, reps: 0, nice: 0, sets: 0, prev: { ...(u.last || {}) }, log: [], met: {}, t0: G.T, paused: false, lost: false, tall: 0 }); show('work'); $('#work').classList.toggle('solo', !!G.follow); $('#simtag').hidden = !(Cam.sim && !G.follow); $('#nm').textContent = '準備'; $('#ld').textContent = ''; $('#say').hidden = true; dots(0, S);
   try { G.lock = await navigator.wakeLock.request('screen'); } catch { }
   try {
     setMove(MV.march); A.mode = 'idle'; say(coachL('hi'), 2); await place(); over(null);
@@ -164,10 +176,10 @@ function leave() { G.token++; hush(); beat.on = false; G.paused = false; $('#mod
 const equal = kg => { const i = [...ITEMS].reverse().find(x => x.kg <= kg) || ITEMS[0]; return [i, Math.max(1, Math.floor(kg / i.kg))]; };
 const stamps = (u, n) => { const W = u.course || 0; let h = ''; for (let w = 0; w < W; w++) { let s = ''; for (let d = 0; d < u.days; d++) { const k = w * u.days + d; s += `<i class="${k < n ? 'on' : k === n ? 'now' : ''}">${k + 1}</i>`; } h += `<div class="wk"><span>第 ${w + 1} 週${w === 0 ? '<br>學姿勢' : w === W - 1 ? '<br>驗成果' : ''}</span><div class="st">${s}</div></div>`; } return h; };
 function finish(P) {
-  const u = U(), demo = !!Cam.sim && !G.follow, kg = Math.round(G.kg), [it, n] = equal(kg), pct = G.reps ? Math.round(G.nice / G.reps * 100) : 0, mins = Math.max(1, Math.round((G.T - G.t0) / 60)); if (!demo) { u.total += kg; u.hist.push({ d: new Date().toLocaleDateString('sv'), kg, reps: G.reps, nice: G.follow ? null : pct, min: mins }); u.hist = u.hist.slice(-60); if (u.course) u.n++; } const nx = ITEMS.find(x => x.kg > u.total), fin = u.course && u.n >= u.course * u.days;
+  const u = U(), demo = !!Cam.sim && !G.follow, kg = Math.round(G.kg), [it, n] = equal(kg), pct = G.reps ? Math.round(G.nice / G.reps * 100) : 0, mins = Math.max(1, Math.round((G.T - G.t0) / 60)); if (!demo) { u.last = u.last || {}; G.log.forEach(l => { if (!l.hold) u.last[l.id] = { load: l.load, done: l.done }; }); u.total += kg; u.hist.push({ d: new Date().toLocaleDateString('sv'), kg, reps: G.reps, nice: G.follow ? null : pct, min: mins }); u.hist = u.hist.slice(-60); if (u.course) u.n++; } const nx = ITEMS.find(x => x.kg > u.total), fin = u.course && u.n >= u.course * u.days;
   const fs = {}; G.log.forEach(l => Object.entries(l.f).forEach(([k, v]) => fs[k] = (fs[k] || 0) + v)); const top = Object.entries(fs).sort((a, b) => b[1] - a[1])[0], tip = top && Object.values(C).find(c => c.id === top[0]) || (top && top[0] === 'lean' ? C.lean(0) : null), best = Math.max(0, ...G.log.map(l => l.best));
   $('#done').innerHTML = `<div class="in"><div class="lift"><img src="${THUMB[it.id]}" alt="${it.n[0]}"></div><div><h2>今天你舉起了</h2><div class="kg">${kg.toLocaleString()}<small>公斤</small></div><h2>等於${it.n[0]}${n > 1 ? `，舉 ${n} 次` : ''}</h2>
-  <ul><li>${mins} 分鐘，完成 ${G.sets} 組，共 ${G.reps} 下</li>${G.follow ? '' : `<li>姿勢漂亮的有 ${pct}%，最長連續 ${best} 下</li>`}${tip ? `<li>下次留意：${tip.say[0]}</li>` : ''}${G.quiz ? `<li>猜重量猜中 ${G.quiz} 次</li>` : ''}${demo ? '<li>這是模擬學員的成績，不會計入你的紀錄</li>' : nx ? `<li>累積 ${u.total.toLocaleString()} 公斤，下一個目標是${nx.n[0]}</li>` : ''}</ul>
+  <ul><li>${mins} 分鐘，完成 ${G.sets} 組，共 ${G.reps} 下</li>${G.follow ? '' : `<li>姿勢漂亮的有 ${pct}%，最長連續 ${best} 下</li>`}${tip ? `<li>下次留意：${tip.say[0]}</li>` : ''}${demo ? '<li>這是模擬學員的成績，不會計入你的紀錄</li>' : nx ? `<li>累積 ${u.total.toLocaleString()} 公斤，下一個目標是${nx.n[0]}</li>` : ''}</ul>
   ${u.course ? `<div class="weeks"><h3>${fin ? '課程完成，恭喜！' : '課程印章'}</h3>${stamps(u, u.n)}</div>` : ''}</div></div><div class="bar"><button class="big" id="dH">完成</button></div>`;
   if (fin) { u.n = 0; Object.values(u.mv).forEach(s => s.slow = 0); } save(); show('done'); SND.win(); speak([`今天你一共舉起了${kg}公斤，等於${it.n[0]}。休息一天，再來`, `今日你一共舉起咗${kg}公斤，等於${it.n[1]}。抖一日，再嚟過`], 2); $('#dH').onclick = leave; Cam.stop(); Cam.sim = null;
 }
@@ -213,7 +225,7 @@ async function begin(mode) {
 function noCam() { Cam.stop(); modal('<h2>這裡用不到鏡頭</h2><p>請檢查鏡頭有沒有接好，並在瀏覽器允許使用鏡頭。如果是在 Claude 手機 app 內開啟，請改用 Chrome、Edge 或 Safari。</p><p style="margin-top:10px">沒有鏡頭也可以跟着教練做，但教練看不到你，次數按節拍計算。</p><div class="chips"><button class="big" id="fA">不用鏡頭跟做</button><button class="ghost" id="fB">看示範</button><button class="ghost" id="fC">返回</button></div>'); const c = f => () => { $('#modal').hidden = true; f && f(); }; $('#fA').onclick = c(() => begin('follow')); $('#fB').onclick = c(() => begin('sim')); $('#fC').onclick = c(); }
 const A_ = (t, u) => `<li><a href="${u}" target="_blank" rel="noopener">${t}</a></li>`;
 function sources() {
-  modal(`<h2>安全和資料來源</h2><h3>什麼時候要停</h3><p>胸口痛、頭暈、氣喘得很厲害，立即停止並求助。關節痛就停下，檢查姿勢再試；仍然痛就不要做。</p><h3>教練看得到什麼</h3><p>看得到：全身骨架、關節角度、次數、快慢、左右是否平均。看不到：背部有沒有彎曲、有沒有憋氣、啞鈴有多重。重量由教練指定，請拿對應的啞鈴。這是健身輔助工具，不能代替醫生或物理治療師。</p><h3>公斤怎樣計算</h3><p>啞鈴重量乘以次數。大動作每下另加 10 公斤，徒手小動作每下算 3 公斤，代表你自己的體重。動物和物件的重量是約數。</p><h3>私隱</h3><p>鏡頭影像只在這部裝置處理，不上傳、不儲存。紀錄存在這個瀏覽器，清除瀏覽資料就會消失。</p><h3>編課參考</h3><ul>${A_('美國運動醫學會（ACSM）2026 阻力訓練指引：持續最重要，每週至少兩次練到主要肌群', 'https://acsm.org/resistance-training-guidelines-update-2026/')}${A_('美國國家肌力與體能協會（NSCA）長者阻力訓練立場聲明', 'https://pubmed.ncbi.nlm.nih.gov/31343601/')}${A_('Otago 長者肌力和平衡練習（牛津大學醫院）', 'https://www.ouh.nhs.uk/media/5xydterh/85619otago.pdf')}${A_('美國兒科學會：兒童肌力訓練', 'https://www.healthychildren.org/English/healthy-living/sports/Pages/strength-training.aspx')}${A_('手機鏡頭位置和姿勢辨識準確度研究（JMIR mHealth 2026）', 'https://mhealth.jmir.org/2026/1/e82412/PDF')}${A_('肌力加認知訓練的系統回顧', 'https://pubmed.ncbi.nlm.nih.gov/35712202/')}</ul><h3>工具</h3><p>MediaPipe Pose（Google，Apache 2.0）、three.js（MIT）。教練和物件的立體模型是自製的。</p><div class="chips"><button class="big" id="x">關閉</button></div>`); $('#x').onclick = () => $('#modal').hidden = true;
+  modal(`<h2>安全和資料來源</h2><h3>什麼時候要停</h3><p>胸口痛、頭暈、氣喘得很厲害，立即停止並求助。關節痛就停下，檢查姿勢再試；仍然痛就不要做。</p><h3>教練看得到什麼</h3><p>看得到：全身骨架、關節角度、次數、快慢、左右是否平均。看不到：背部有沒有彎曲、有沒有憋氣、啞鈴有多重。重量由教練指定，請拿對應的啞鈴。這是健身輔助工具，不能代替醫生或物理治療師。</p><h3>公斤怎樣計算</h3><p>啞鈴重量乘以次數。大動作每下另加 10 公斤，徒手小動作每下算 3 公斤，代表你自己的體重。動物和物件的重量是約數。</p><h3>私隱</h3><p>鏡頭影像只在這部裝置處理，不上傳、不儲存。紀錄存在這個瀏覽器，清除瀏覽資料就會消失。</p><h3>編課參考</h3><ul>${A_('美國運動醫學會（ACSM）2026 阻力訓練指引：持續最重要，每週至少兩次練到主要肌群', 'https://acsm.org/resistance-training-guidelines-update-2026/')}${A_('美國國家肌力與體能協會（NSCA）長者阻力訓練立場聲明', 'https://pubmed.ncbi.nlm.nih.gov/31343601/')}${A_('Otago 長者肌力和平衡練習（牛津大學醫院）', 'https://www.ouh.nhs.uk/media/5xydterh/85619otago.pdf')}${A_('美國兒科學會：兒童肌力訓練', 'https://www.healthychildren.org/English/healthy-living/sports/Pages/strength-training.aspx')}${A_('手機鏡頭位置和姿勢辨識準確度研究（JMIR mHealth 2026）', 'https://mhealth.jmir.org/2026/1/e82412/PDF')}</ul><h3>工具</h3><p>MediaPipe Pose（Google，Apache 2.0）、three.js（MIT）。教練和物件的立體模型是自製的。</p><div class="chips"><button class="big" id="x">關閉</button></div>`); $('#x').onclick = () => $('#modal').hidden = true;
 }
 
 /* ---------- 啟動和每格更新 ---------- */

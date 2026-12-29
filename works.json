@@ -52,6 +52,12 @@
    },
    "versions": [
     {
+     "v": "0.11",
+     "date": "2026-12-29",
+     "en": "Rows count at the right height and adapt to your range. Rests now replay one rep with a coach's note, in place of the guessing game.",
+     "zh": "划船改用合理的高度，並會適應你的幅度。休息時改為重播其中一下，附教練點評，取代猜重量。"
+    },
+    {
      "v": "0.10",
      "date": "2026-12-29",
      "en": "First version, with seventeen moves, two coaches and four- or eight-week courses.",
