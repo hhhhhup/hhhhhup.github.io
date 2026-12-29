@@ -9,13 +9,14 @@ from html import escape as e
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 D = json.load(open('works.json', encoding='utf8'))
 MAX = 4
+HERO = ['micron-body', 'meridian-voyage']  # works named at the top; the picture is assets/hero.jpg and opens the first
 FONTS = 'https://fonts.googleapis.com/css2?family='
 UI = {
  'en': dict(lang='en', href=FONTS + 'Figtree:wght@400&family=Source+Serif+4:opsz,wght@8..60,400&display=swap', serif='"Source Serif 4",Georgia,serif', sans='Figtree,"Helvetica Neue",Arial,sans-serif',
-  desc='Clocks, games and other small things that run in your browser.', hero='Clocks, games and other small things.', sub='This window is a clock. It reads 6:40.', upd='Updates', other='中文', home='Home', olang='zh-Hant', more='See more', alt='A wooden window at night, with harbour lights beyond the rain',
+  desc='Clocks, games and other small things that run in your browser.', hero='Clocks, games and other small things.', sub='Stand in front of the camera.<br>You move, they move.', upd='Updates', other='中文', home='Home', olang='zh-Hant', more='See more', alt='A child leaps in a star jump, and two game characters on the screen copy the move',
   note='No sign-in, no ads and no added trackers. Settings and progress stay in your own browser. Pages load typefaces from Google, and Snowball Duel, Camera Arcade and Meridian Voyage load camera detection from Google and jsDelivr. The camera picture stays on your device. If you choose to answer by voice in Meridian Voyage, your browser usually sends the sound to Google or Apple.'),
  'zh': dict(lang='zh-Hant', href=FONTS + 'Noto+Sans+TC:wght@400&family=Noto+Serif+TC:wght@400&family=Source+Serif+4:opsz,wght@8..60,400&display=swap', serif='"Source Serif 4","Noto Serif TC","Songti TC",serif', sans='"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif',
-  desc='時鐘、遊戲和其他小玩意，打開瀏覽器就能玩。', hero='時鐘、遊戲，<br>和其他小玩意。', sub='這扇窗是一個時鐘，<br>現在是六時四十分。', upd='更新紀錄', other='English', home='主頁', olang='en', more='查看更多', alt='夜裏的木窗，雨中的海港燈火',
+  desc='時鐘、遊戲和其他小玩意，打開瀏覽器就能玩。', hero='時鐘、遊戲，<br>和其他小玩意。', sub='站到鏡頭前，<br>你動，他們就跟着動。', upd='更新紀錄', other='English', home='主頁', olang='en', more='查看更多', alt='小朋友張開手腳跳起，螢幕裏兩個遊戲角色跟着做同一個動作',
   note='不用登入，沒有廣告，也沒有加入追蹤程式。設定和進度只會儲存在你自己的瀏覽器。頁面會從 Google 載入字型，雪球對決、鏡頭遊戲機和經緯號會從 Google 和 jsDelivr 載入鏡頭偵測程式，鏡頭畫面不會離開你的裝置。如果在經緯號選擇用說話回答，瀏覽器通常會把聲音傳送到 Google 或 Apple。')}
 CSS = '''*{box-sizing:border-box;min-width:0}
 html{color-scheme:light;-webkit-text-size-adjust:100%}
@@ -33,6 +34,7 @@ nav a{padding:10px 0}nav a:hover,.more:hover{color:#2f6db5}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.62fr);align-items:center;gap:40px;padding-top:12px}
 .hero h1{font-size:42px;line-height:1.22;letter-spacing:-.01em}
 .hero p{margin-top:24px;font-size:19px;line-height:1.5;color:#626873}
+.hero .go{display:flex;flex-direction:column;align-items:flex-start;font-size:16px;margin-top:18px;color:#2f6db5}.go a{padding:6px 0}.go a:hover{text-decoration:underline;text-underline-offset:4px}
 .hero img{aspect-ratio:5/3;border-radius:14px}
 section{padding-top:72px}
 .head{display:flex;align-items:baseline;justify-content:space-between;gap:20px;margin-bottom:20px}
@@ -66,7 +68,7 @@ nav{order:3;width:100%;justify-content:space-between;gap:0 14px;font-size:15px}
 .hero{grid-template-columns:minmax(0,1fr);gap:26px;padding-top:20px}
 .hero h1{font-size:34px;line-height:1.28}
 .hero p{margin-top:12px}
-.hero img{aspect-ratio:4/3;border-radius:12px}
+.hero img{border-radius:12px}.hero .go{margin-top:8px}
 section{padding-top:56px}
 .head{margin-bottom:14px}.head h2{font-size:27px}
 .grid{grid-template-columns:minmax(0,1fr);gap:20px}
@@ -115,12 +117,14 @@ for L in UI:
     u = UI[L]; up = '' if L == 'en' else '../'; out = '' if L == 'en' else 'zh/'
     os.makedirs('zh', exist_ok=True)
     def write(name, title, body): open(out + name, 'w', encoding='utf8').write(shell(L, title, name, body))
+    def link(w): return f"{up}{w['id']}/" + (('index.html#en' if w.get('language_hash') else 'index.html') if L == 'en' else 'zh.html' if w['chinese_page'] else 'index.html#zh')
     def tile(w, kind='card'):
-        v = w['versions']; pg = ('index.html#en' if w.get('language_hash') else 'index.html') if L == 'en' else 'zh.html' if w['chinese_page'] else 'index.html#zh'
-        return f'''<a class="{kind}" href="{up}{w['id']}/{pg}"><img src="{up}assets/{w['id']}.jpg" alt=""><div><h3>{e(w[L]['title'])}</h3><p>{e(w[L]['text'])}</p><p class="ver">v{v[0]['v']} · {day(v[-1]['date'], L)}</p></div></a>
+        v = w['versions']
+        return f'''<a class="{kind}" href="{link(w)}"><img src="{up}assets/{w['id']}.jpg" alt=""><div><h3>{e(w[L]['title'])}</h3><p>{e(w[L]['text'])}</p><p class="ver">v{v[0]['v']} · {day(v[-1]['date'], L)}</p></div></a>
 '''
     def group(ws): return tile(ws[0], 'solo') if len(ws) == 1 else '<div class="grid">\n' + ''.join(map(tile, ws)) + '</div>\n'
-    b = f'<main class="wrap">\n<div class="hero"><div><h1>{u["hero"]}</h1><p>{u["sub"]}</p></div><a href="{up}rain-window/{"index" if L == "en" else "zh"}.html"><img src="{up}assets/hero.jpg" alt="{u["alt"]}"></a></div>\n'
+    top = [next(w for w in D['works'] if w['id'] == i) for i in HERO]; go = ''.join(f'<a href="{link(w)}">{e(w[L]["title"])} →</a>' for w in top)
+    b = f'<main class="wrap">\n<div class="hero"><div><h1>{u["hero"]}</h1><p>{u["sub"]}</p><p class="go">{go}</p></div><a href="{link(top[0])}"><img src="{up}assets/hero.jpg" alt="{u["alt"]}"></a></div>\n'
     for c in cats:
         ws = sorted((w for w in D['works'] if w['category'] == c['id']), key=lambda w: w['versions'][-1]['date'], reverse=True)
         for w in sorted((w for w in ws if 'place' in w), key=lambda w: w['place']): ws.remove(w); ws.insert(w['place'] - 1, w)
