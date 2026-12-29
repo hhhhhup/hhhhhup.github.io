@@ -64,6 +64,12 @@
    },
    "versions": [
     {
+     "v": "1.2",
+     "date": "2026-12-29",
+     "en": "Keeps the screen on, and shifts slightly to protect it.",
+     "zh": "保持螢幕開着，並輕微移位保護螢幕。"
+    },
+    {
      "v": "1.1",
      "date": "2026-12-29",
      "en": "The minute digits now take exactly one minute to build.",
