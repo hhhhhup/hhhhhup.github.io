@@ -425,6 +425,27 @@
     }
    ],
    "language_hash": true
+  },
+  {
+   "id": "light-year-voyage",
+   "category": "experiments",
+   "chinese_page": false,
+   "en": {
+    "title": "Light-Year Voyage",
+    "text": "Help one speck of dust find out where she came from. Jump, spin and hug your way through fourteen stops in space. Needs a camera. In English."
+   },
+   "zh": {
+    "title": "光年號",
+    "text": "陪一粒塵闖宇宙，找出她從哪裏來。跳、轉、抱，用整個身體走過十四站。英文字和英文配音，看不懂可以轉中文。需要鏡頭。"
+   },
+   "versions": [
+    {
+     "v": "0.10",
+     "date": "2026-12-29",
+     "en": "First version, with fourteen stops.",
+     "zh": "首個版本，共十四站。"
+    }
+   ]
   }
  ]
 }

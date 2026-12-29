@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Light-Year Voyage</title>
+<meta name="description" content="A space adventure in fourteen stops, played with your whole body and a camera, for ages 9 to 11. 用鏡頭和整個身體玩的宇宙冒險，共十四站，給九至十一歲小朋友。">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@500;900&display=swap">
+<link rel="stylesheet" href="style.css?v=0.10">
+</head>
+<body>
+<canvas id="view" aria-label="Game picture"></canvas>
+<div id="nogl" hidden><p>This browser cannot show 3D pictures. Please try Chrome, Edge or Safari on a computer.</p></div>
+
+<main id="hub">
+  <header><h1 data-en="Light-Year Voyage" data-zh="光年號">Light-Year Voyage</h1><p data-en="A very small hero in a very big universe" data-zh="一粒塵闖宇宙">A very small hero in a very big universe</p></header>
+  <section id="card">
+    <button id="start" disabled><span>Loading</span><i></i></button>
+    <p id="err" role="alert" hidden></p>
+    <div class="row"><button id="keys" class="soft" data-en="No camera? Use keys" data-zh="沒有鏡頭？用鍵盤">No camera? Use keys</button><button id="src" class="soft" data-en="For grown-ups" data-zh="給大人看">For grown-ups</button></div>
+    <p class="tip" data-en="Play with your whole body. Stand two metres from the camera, with space around you. The picture stays on this device." data-zh="用整個身體玩。站在鏡頭前約兩米，四周留點空位。影像只在你的裝置上處理，不會上傳。">Play with your whole body. Stand two metres from the camera, with space around you. The picture stays on this device.</p>
+  </section>
+  <button id="globe" class="icon" aria-label="Language"></button>
+</main>
+
+<div id="hud" hidden>
+  <div id="meters"></div>
+  <div id="steps"></div>
+  <div id="side"><button id="mute" class="icon" aria-label="Sound"></button><button id="pause" class="icon" aria-label="Pause"></button></div>
+  <div id="hint" hidden></div>
+  <div id="dlg" hidden><div id="who"></div><p></p></div>
+  <div id="coach" hidden></div>
+  <canvas id="mini" width="320" height="180" hidden></canvas>
+</div>
+<div id="pops" aria-hidden="true"></div>
+<div id="page" hidden></div>
+<div id="hands" hidden><button id="hL"></button><button id="hB"></button><button id="hR"></button></div>
+<div id="brief" hidden><div id="fig"></div><div><b></b><span></span><em hidden></em></div></div>
+<div id="flash"></div>
+<div id="iris"></div>
+<div id="lost" hidden><div><b></b><span></span></div></div>
+<div id="panel" hidden><div id="sheet" role="dialog" aria-modal="true"></div></div>
+
+<script src="three.min.js?v=0.10"></script>
+<script src="engine.js?v=0.10"></script>
+<script src="looks.js?v=0.10"></script>
+<script src="models.js?v=0.10"></script>
+<script src="cam.js?v=0.10"></script>
+<script src="puppet.js?v=0.10"></script>
+<script src="voice.js?v=0.10"></script>
+<script src="core.js?v=0.10"></script>
+<script src="levels1.js?v=0.10"></script>
+<script src="levels2.js?v=0.10"></script>
+<script src="levels3.js?v=0.10"></script>
+<script src="levels4.js?v=0.10"></script>
+<script src="sources.js?v=0.10"></script>
+<script>boot();</script>
+</body>
+</html>
