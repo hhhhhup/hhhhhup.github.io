@@ -18,6 +18,27 @@
  ],
  "works": [
   {
+   "id": "journey-west",
+   "category": "experiments",
+   "chinese_page": false,
+   "en": {
+    "title": "Journey West",
+    "text": "Be the Monkey King with your whole body. Thirteen episodes of Journey to the West, for one or two players. Needs a camera. In Chinese only."
+   },
+   "zh": {
+    "title": "十萬八千里",
+    "text": "用整個身體扮孫悟空，走完西遊記十三回。一個人玩有電腦陪，也可以兩個人一起玩。國語或廣東話配音，需要鏡頭。"
+   },
+   "versions": [
+    {
+     "v": "0.3",
+     "date": "2026-12-29",
+     "en": "First version on this site, with thirteen episodes for one or two players.",
+     "zh": "首個放上網站的版本，共十三回，可以一個人或兩個人玩。"
+    }
+   ]
+  },
+  {
    "id": "lift-light",
    "category": "experiments",
    "chinese_page": false,
