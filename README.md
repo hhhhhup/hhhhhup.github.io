@@ -6,6 +6,7 @@ Clocks, games and other small things. Everything here is a static web page, with
 |---|---|
 | Cat Company, a 3D cat that lives in the browser (in written Chinese or Cantonese) | `cat-company/` |
 | Rain Window, a clock with no hands or digits | `rain-window/` |
+| Block Clock, falling blocks that rebuild the time every minute (in English or written Chinese) | `block-clock/` |
 | Bubble Clock, a day as 1440 soap bubbles | `soap-clock/` |
 | Snowball Duel, a phone camera game | `snowball-duel/` |
 | Sneeze Clock, a pixel face that sneezes the hour, with five small games | `sneeze-clock/` |
@@ -15,7 +16,7 @@ Clocks, games and other small things. Everything here is a static web page, with
 | Micron Voyage, a 3D trip through the body (in Mandarin, Cantonese or English) | `micron-voyage/` |
 | Micron Voyage: Body Edition, sixteen levels played with the whole body through a camera (in written Chinese or English) | `micron-body/` |
 
-A Chinese version of the site is in `zh/`, and of three works in their `zh.html`.
+A Chinese version of the site is in `zh/`, and of four works in their `zh.html`.
 
 ## Adding or updating a work
 
@@ -28,7 +29,7 @@ A Chinese version of the site is in `zh/`, and of three works in their `zh.html`
 ## Loaded from other sites
 
 - Snowball Duel, Camera Arcade and Meridian Voyage load MediaPipe detection from jsDelivr and Google. The camera picture is processed on the device.
-- Cat Company, Rain Window, Light-Year Voyage, Meridian Voyage and both Micron Voyage games load a typeface from Google Fonts.
+- Block Clock, Cat Company, Rain Window, Light-Year Voyage, Meridian Voyage and both Micron Voyage games load a typeface from Google Fonts.
 - Cat Company, Light-Year Voyage, Meridian Voyage and both Micron Voyage games include three.js (MIT) in their folders.
 - Micron Voyage: Body Edition and Light-Year Voyage include MediaPipe and its two detection models (Apache 2.0) in their `mp/` folders. The camera picture is processed on the device.
 - Light-Year Voyage's English voices were made with Kokoro-82M (Apache 2.0) and are in `light-year-voyage/vo/`. A changed English line has to be recorded again.
