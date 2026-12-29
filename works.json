@@ -173,6 +173,12 @@
    },
    "versions": [
     {
+     "v": "0.11.2",
+     "date": "2026-12-29",
+     "en": "Added a Home button.",
+     "zh": "加入返回主頁按鈕。"
+    },
+    {
      "v": "0.11.1",
      "date": "2026-12-29",
      "en": "On squarer screens, the \"What you learned\" list no longer covers Reddy's hat.",
@@ -406,6 +412,12 @@
    },
    "versions": [
     {
+     "v": "0.21.1",
+     "date": "2026-12-29",
+     "en": "Added a Home button.",
+     "zh": "加入返回主頁按鈕。"
+    },
+    {
      "v": "0.21",
      "date": "2026-12-29",
      "en": "Added English, for both text and voice.",
@@ -439,6 +451,12 @@
     "text": "陪一粒塵闖宇宙，找出她從哪裏來。跳、轉、抱，用整個身體走過十四站。英文字和英文配音，看不懂可以轉中文。需要鏡頭。"
    },
    "versions": [
+    {
+     "v": "0.10.1",
+     "date": "2026-12-29",
+     "en": "Added a Home button.",
+     "zh": "加入返回主頁按鈕。"
+    },
     {
      "v": "0.10",
      "date": "2026-12-29",

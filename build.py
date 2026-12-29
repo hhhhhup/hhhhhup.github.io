@@ -117,7 +117,7 @@ for L in UI:
     u = UI[L]; up = '' if L == 'en' else '../'; out = '' if L == 'en' else 'zh/'
     os.makedirs('zh', exist_ok=True)
     def write(name, title, body): open(out + name, 'w', encoding='utf8').write(shell(L, title, name, body))
-    def link(w): return f"{up}{w['id']}/" + (('index.html#en' if w.get('language_hash') else 'index.html') if L == 'en' else 'zh.html' if w['chinese_page'] else 'index.html#zh')
+    def link(w): return f"{up}{w['id']}/" + (('index.html' if w['chinese_page'] else 'index.html#en') if L == 'en' else 'zh.html' if w['chinese_page'] else 'index.html#zh')
     def tile(w, kind='card'):
         v = w['versions']
         return f'''<a class="{kind}" href="{link(w)}"><img src="{up}assets/{w['id']}.jpg" alt=""><div><h3>{e(w[L]['title'])}</h3><p>{e(w[L]['text'])}</p><p class="ver">v{v[0]['v']} · {day(v[-1]['date'], L)}</p></div></a>

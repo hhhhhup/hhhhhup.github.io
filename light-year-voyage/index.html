@@ -25,6 +25,23 @@
   <button id="globe" class="icon" aria-label="Language"></button>
 </main>
 
+<!-- 返回主頁：在封面、選關和暫停時出現，玩的時候收起 -->
+<style>
+#home{position:fixed;right:74px;top:16px;z-index:60;display:none;place-items:center;width:46px;height:46px;border-radius:18px;background:#4a4766;color:#fff}
+body:has(#hub:not([hidden])) #home,body:has(#title:not([hidden])) #home,body:has(#hubui:not([hidden])) #home,body:has(#panel:not([hidden])) #home{display:grid}
+@supports not selector(:has(a)){#home{display:grid}}
+#home svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}#home:hover{filter:brightness(1.08)}#home:focus-visible{outline:4px solid #ffd23f;outline-offset:3px}
+.tall #hub header{top:74px}
+</style>
+<a id="home" href="../index.html" aria-label="主頁 Home" title="主頁 Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.500 12 5l8 6.500M6.500 10v9h11v-9"/></svg></a>
+<script>
+{ // 從中文主頁進來，就返回中文主頁
+  let zh = location.hash === '#zh';
+  try { if (zh) sessionStorage.setItem('home-zh', '1'); else if (location.hash === '#en') sessionStorage.removeItem('home-zh'); else zh = sessionStorage.getItem('home-zh') === '1'; } catch (e) {}
+  if (zh) document.getElementById('home').href = '../zh/index.html';
+}
+</script>
+
 <div id="hud" hidden>
   <div id="meters"></div>
   <div id="steps"></div>
@@ -55,7 +72,7 @@
 <script src="levels2.js?v=0.10"></script>
 <script src="levels3.js?v=0.10"></script>
 <script src="levels4.js?v=0.10"></script>
-<script src="sources.js?v=0.10"></script>
+<script src="sources.js?v=0.10.1"></script>
 <script>boot();</script>
 </body>
 </html>

@@ -21,7 +21,8 @@ A Chinese version of the site is in `zh/`, and of three works in their `zh.html`
 
 1. Put the work in its own folder, and a 16:9 picture named after it in `assets/`.
 2. Add it to `works.json`, or add a new version with its date at the top of its `versions` list. Cat Company, Camera Arcade, Light-Year Voyage, Meridian Voyage and Micron Voyage: Body Edition have no official release yet, so their numbers stay below 1.0: a feature update adds 0.01 (v0.26), and a small fix adds a third number (v0.25.1). Cat Company, Light-Year Voyage (on its grown-ups page) and Meridian Voyage also show their number in the game, and the two must match. Works are listed newest first; give one a `place` number to fix its position in its category.
-   A work with `"language_hash": true` picks its language from `#en` or `#zh` in the address, so its links carry one.
+   Links to a work without its own `zh.html` carry `#en` or `#zh`: some works pick their language from it, and the Home button uses it to go back to the right home page.
+   Every work needs a Home button (`id="home"`) on its first screen; copy one from `light-year-voyage/index.html`.
 3. Run `python3 build.py`. It rebuilds the home and update pages in both languages.
 
 ## Loaded from other sites
