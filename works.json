@@ -18,6 +18,27 @@
  ],
  "works": [
   {
+   "id": "fathom",
+   "category": "experiments",
+   "chinese_page": false,
+   "en": {
+    "title": "Thousand Fathoms",
+    "text": "Dive as an octopus detective and find out why the coral turned white. Move to the beat, remember codes, follow the evidence. In Chinese. Needs a camera, or a mouse for the sonar game."
+   },
+   "zh": {
+    "title": "千噚號",
+    "text": "扮八爪魚阿墨下潛，跟節拍、記密碼、找證據，查出珊瑚為什麼變白。另有小遊戲「黑暗聲納」。廣東話或國語配音。需要鏡頭，小遊戲可以用滑鼠。"
+   },
+   "versions": [
+    {
+     "v": "0.20",
+     "date": "2026-12-30",
+     "en": "First version online, with the first dive, the Dark Sonar game, and support for a home-made Bluetooth controller.",
+     "zh": "首個網上版本，有第一潛、小遊戲「黑暗聲納」，並支援自製藍牙手掣。"
+    }
+   ]
+  },
+  {
    "id": "journey-west",
    "category": "experiments",
    "chinese_page": false,
