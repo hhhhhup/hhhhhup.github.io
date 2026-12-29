@@ -12,6 +12,7 @@ Clocks, games and other small things. Everything here is a static web page, with
 | Sneeze Clock, a pixel face that sneezes the hour, with five small games | `sneeze-clock/` |
 | Meridian Voyage, a world geography adventure played with the whole body through a camera (in English, or in written Chinese with Cantonese or Mandarin voices) | `meridian-voyage/` |
 | Light-Year Voyage, a space adventure in fourteen stops, played with the whole body through a camera (in English, with Chinese text and Cantonese or Mandarin voices as a backup) | `light-year-voyage/` |
+| Lift Light, a dumbbell coach that checks form and counts reps through a camera (in written Chinese, with Cantonese or Mandarin voices) | `lift-light/` |
 | Camera Arcade, nine camera games | its own repository, [camera-game](https://github.com/hhhhhup/camera-game) |
 | Micron Voyage, a 3D trip through the body (in Mandarin, Cantonese or English) | `micron-voyage/` |
 | Micron Voyage: Body Edition, sixteen levels played with the whole body through a camera (in written Chinese or English) | `micron-body/` |
@@ -21,7 +22,7 @@ A Chinese version of the site is in `zh/`, and of four works in their `zh.html`.
 ## Adding or updating a work
 
 1. Put the work in its own folder, and a 16:9 picture named after it in `assets/`.
-2. Add it to `works.json`, or add a new version with its date at the top of its `versions` list. Cat Company, Camera Arcade, Light-Year Voyage, Meridian Voyage and Micron Voyage: Body Edition have no official release yet, so their numbers stay below 1.0: a feature update adds 0.01 (v0.26), and a small fix adds a third number (v0.25.1). Cat Company, Light-Year Voyage (on its grown-ups page) and Meridian Voyage also show their number in the game, and the two must match. Works are listed newest first; give one a `place` number to fix its position in its category.
+2. Add it to `works.json`, or add a new version with its date at the top of its `versions` list. Cat Company, Camera Arcade, Lift Light, Light-Year Voyage, Meridian Voyage and Micron Voyage: Body Edition have no official release yet, so their numbers stay below 1.0: a feature update adds 0.01 (v0.26), and a small fix adds a third number (v0.25.1). Cat Company, Light-Year Voyage (on its grown-ups page) and Meridian Voyage also show their number in the game, and the two must match. Works are listed newest first; give one a `place` number to fix its position in its category.
    Links to a work without its own `zh.html` carry `#en` or `#zh`: some works pick their language from it, and the Home button uses it to go back to the right home page.
    Every work needs a Home button (`id="home"`) on its first screen; copy one from `light-year-voyage/index.html`.
 3. Run `python3 build.py`. It rebuilds the home and update pages in both languages.
@@ -29,8 +30,9 @@ A Chinese version of the site is in `zh/`, and of four works in their `zh.html`.
 ## Loaded from other sites
 
 - Snowball Duel, Camera Arcade and Meridian Voyage load MediaPipe detection from jsDelivr and Google. The camera picture is processed on the device.
-- Block Clock, Cat Company, Rain Window, Light-Year Voyage, Meridian Voyage and both Micron Voyage games load a typeface from Google Fonts.
-- Cat Company, Light-Year Voyage, Meridian Voyage and both Micron Voyage games include three.js (MIT) in their folders.
+- Block Clock, Cat Company, Lift Light, Rain Window, Light-Year Voyage, Meridian Voyage and both Micron Voyage games load a typeface from Google Fonts.
+- Cat Company, Lift Light, Light-Year Voyage, Meridian Voyage and both Micron Voyage games include three.js (MIT) in their folders.
 - Micron Voyage: Body Edition and Light-Year Voyage include MediaPipe and its two detection models (Apache 2.0) in their `mp/` folders. The camera picture is processed on the device.
+- Lift Light includes MediaPipe and its lite pose model (Apache 2.0) in `lift-light/mp/`. The camera picture is processed on the device. Its coaches (`coach1.bin`, `coach2.bin`) were modelled for it.
 - Light-Year Voyage's English voices were made with Kokoro-82M (Apache 2.0) and are in `light-year-voyage/vo/`. A changed English line has to be recorded again.
 - Cat Company's calls are cut from CC0 recordings on Freesound, taken from the ESC-50 dataset. The recordists are credited at the top of `cat-company/voices.js`.

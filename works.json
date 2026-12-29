@@ -18,6 +18,27 @@
  ],
  "works": [
   {
+   "id": "lift-light",
+   "category": "experiments",
+   "chinese_page": false,
+   "en": {
+    "title": "Lift Light",
+    "text": "A home dumbbell coach that watches your form and counts your reps, for ages 8 to 80. In Chinese. Needs a camera."
+   },
+   "zh": {
+    "title": "舉重若輕",
+    "text": "家用啞鈴教練，看姿勢、數次數、編課程，八歲到八十歲都合用。需要鏡頭。"
+   },
+   "versions": [
+    {
+     "v": "0.10",
+     "date": "2026-12-29",
+     "en": "First version, with seventeen moves, two coaches and four- or eight-week courses.",
+     "zh": "首個版本，有十七個動作、兩位教練，和四星期、八星期課程。"
+    }
+   ]
+  },
+  {
    "id": "camera-game",
    "category": "experiments",
    "chinese_page": false,
