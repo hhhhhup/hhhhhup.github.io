@@ -56,18 +56,24 @@
    "chinese_page": true,
    "en": {
     "title": "Block Clock",
-    "text": "Falling blocks fill two rows a minute, then rebuild the time."
+    "text": "Falling blocks take a minute to build the minute."
    },
    "zh": {
     "title": "方塊時鐘",
-    "text": "方塊一分鐘儲滿兩行，閃光一下，砌出新時間。"
+    "text": "方塊逐塊落下，用一分鐘砌出分鐘。"
    },
    "versions": [
+    {
+     "v": "1.1",
+     "date": "2026-12-29",
+     "en": "The minute digits now take exactly one minute to build.",
+     "zh": "分鐘的數字改為用一分鐘砌完。"
+    },
     {
      "v": "1.0",
      "date": "2026-12-29",
      "en": "First version, with three styles.",
-     "zh": "第一版，附三種玩法。"
+     "zh": "第一版，附三種樣式。"
     }
    ]
   },

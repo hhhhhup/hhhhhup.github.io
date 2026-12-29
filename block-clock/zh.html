@@ -16,29 +16,26 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:pointe
 #exact{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:4px 18px;border-radius:99px;font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;opacity:0;pointer-events:none;transition:opacity .25s}
 #exact.on{opacity:1}
 </style>
-<style>.home{position:fixed;left:calc(12px + env(safe-area-inset-left,0px));top:calc(12px + env(safe-area-inset-top,0px));z-index:8;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(18,20,30,.42)}.home:hover{background:rgba(18,20,30,.65)}</style>
-<a class="home" id="home" href="../zh/index.html" aria-label="主頁" title="主頁"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.500 12 5l8 6.500M6.500 10v9h11v-9"/></svg></a>
 <main><canvas id="cv" tabindex="0" role="img"></canvas><div id="exact"></div></main>
 <style>
-footer{position:fixed;inset:auto 0 0;padding:0 12px calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:8px;justify-content:center;pointer-events:none}
-footer>*{pointer-events:auto}
-.seg,.one{display:flex;border-radius:12px;background:var(--panel);box-shadow:0 2px 14px rgba(0,0,0,.18)}
-.seg{padding:3px}
-.seg button,.one{border:0;min-height:44px;padding:0 14px;white-space:nowrap;align-items:center}
-.seg button{background:none;border-radius:9px}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:800}
-#mode{position:absolute;bottom:100%;margin-bottom:8px}
+nav{position:fixed;right:calc(12px + env(safe-area-inset-right,0px));top:calc(12px + env(safe-area-inset-top,0px));display:grid;gap:8px;justify-items:end;transition:opacity .6s,visibility .6s}
+nav>a,nav>button,#styles>button{width:44px;height:44px;border:0;border-radius:50%;display:grid;place-items:center;padding:0;color:#fff;background:var(--btn);font-weight:800}
+nav>a:hover,nav>button:hover,#styles>button:hover{background:rgba(18,20,30,.75)}
+#styles{position:relative;display:flex}
+#mode{position:absolute;right:52px;top:0;display:grid;width:max-content;border-radius:22px;padding:3px;background:#2b2838;color:#fff}
+#mode button{border:0;background:none;min-height:38px;padding:0 13px;border-radius:19px;white-space:nowrap}
+#mode button[aria-pressed=true]{background:#fff;color:#14111d;font-weight:800}
 [hidden]{display:none!important}
-footer,.home{transition:opacity .6s,visibility .6s}
-.idle footer,.idle .home{opacity:0;visibility:hidden}
-@media(max-width:480px){.seg button,.one{padding:0 11px}}
+.idle nav{opacity:0;visibility:hidden}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
-<footer id="ctrl">
-<div class="seg" id="mode" role="group" hidden></div>
-<div class="seg" id="speed" role="group"></div>
-<button class="one" id="h12"></button><button class="one" id="sky"></button><button class="one" id="full"></button><button class="one" id="more" aria-expanded="false" aria-controls="mode"></button>
-</footer>
+<nav id="ctrl">
+<a id="home" href="../zh/index.html" aria-label="主頁" title="主頁"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.500 12 5l8 6.500M6.500 10v9h11v-9"/></svg></a>
+<div id="styles"><button id="more" aria-expanded="false" aria-controls="mode"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></button><div id="mode" role="group" hidden></div></div>
+<button id="h12"></button>
+<button id="sky"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 010 16z" fill="currentColor"/></svg></button>
+<button id="full"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+</nav>
 <script>
 {
 /* ---------- 方塊與拼砌 ---------- */
@@ -131,17 +128,17 @@ function clearRows(ps,ox,oy,W,H,u){
 }
 const step=(v,d)=>{const f=Math.floor(v);return f+ease(clamp((v-f)*Math.max(1,d/.16)))};
 // 像真人在玩：左右移、猶豫、轉向，最後快速落下
-function drop(p,ox,oy,sx,sy,top,lo,hi,u,dur,quick){
+function drop(p,ox,oy,sx,sy,top,lo,hi,u,dur){
   if(still.matches)return;
   const R=rng(p.s),tx=ox+p.x,ty=oy+p.y;sx=clamp(ox+Math.round(sx-ox),lo,hi-p.w);
   const yA=clamp(top-p.h,sy,ty),d=Math.round(tx-sx),acts=Array(Math.abs(d)).fill([Math.sign(d),0]);
   let rot=p.t===1?0:R()*4|0;for(let i=0;i<rot;i++)acts.splice(R()*(acts.length+1)|0,0,[0,1]);
   const side=tx+p.w<hi?1:tx>lo?-1:0;if(side&&R()<.6)acts.push([side,0],[-side,0]);
   if(p.t!==1&&R()<.35){acts.splice(R()*acts.length|0,0,[0,1],[0,-1])}
-  const cut=1-Math.min(.12,(quick?.32:.2)/dur),uA=clamp(u/.78);let x=sx,r=-rot,y;
+  const cut=1-Math.min(.12,.2/dur),uA=clamp(u/.78);let x=sx,r=-rot,y;
   if(acts.length){const v=step(uA*acts.length,dur*.78/acts.length),k=Math.floor(v);
     acts.forEach((a,i)=>{const w=i<k?1:i===k?v-k:0;x+=a[0]*w;r+=a[1]*w})}
-  const nA=Math.max(1,Math.round(yA-sy)),yB=quick?yA:yA+Math.floor((ty-yA)*.4);
+  const nA=Math.max(1,Math.round(yA-sy)),yB=yA+Math.floor((ty-yA)*.4);
   if(u<.78)y=yA===sy?sy:sy+step(uA*nA,dur*.78/nA)*(yA-sy)/nA;
   else if(u<cut){const n=yB-yA;y=n>0?yA+step((u-.78)/(cut-.78)*n,dur*.2/n):yA}
   else y=lerp(yB,ty,((u-cut)/(1-cut))**2);
@@ -160,21 +157,20 @@ function sky(h){
   let c=[8,7,11];
   if(st.sky){let i=1;while(SKY[i][0]<h)i++;const[a,x]=SKY[i-1],[b,y]=SKY[i];c=mix(x,y,(h-a)/(b-a))}
   dark=c[0]*.3+c[1]*.59+c[2]*.11<120;
-  const k=css(c);if(k!==shown){shown=k;root.style.setProperty('--bg',k);root.style.setProperty('--ink',dark?'#fff':'#1c1430');root.style.setProperty('--panel',css(mix(c,dark?[255,255,255]:[28,20,48],.14)))}
+  const k=css(c);if(k!==shown){shown=k;root.style.setProperty('--bg',k);root.style.setProperty('--ink',dark?'#fff':'#1c1430');root.style.setProperty('--btn',dark?'rgba(255,255,255,.2)':'rgba(18,20,30,.5)')}
   g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);
 }
 /* ---------- 狀態與時間 ---------- */
-const st={mode:0,h12:false,sky:true,speed:1};
-try{Object.assign(st,JSON.parse(localStorage.getItem('block-clock-2')||'{}'),{speed:1})}catch{}
-let base=Date.now(),mark=performance.now(),slots=[],ev={};
-const vnow=now=>st.speed===1?Date.now():base+(now-mark)*st.speed;
+const st={mode:0,h12:false,sky:true};
+try{Object.assign(st,JSON.parse(localStorage.getItem('block-clock-2')||'{}'))}catch{}
+let slots=[],ev={};
 const hh=h=>st.h12?(h%12||12):h,two=n=>String(n).padStart(2,'0');
 // 一個數字位：舊數字消行，新方塊逐塊落下
-function slot(i,x,y,d,now,every){
+function slot(i,x,y,d,now){
   let s=slots[i];
   if(!s||s.d!==d||s.x!==x||s.y!==y){
-    const move=s&&s.x===x&&s.y===y,room=every/st.speed;
-    slots[i]=s={d,x,y,ps:digit(d,Math.random()*9|0),old:move?s.ps:null,t:now,dur:still.matches?.001:Math.min(move?(every<100?8:22):6,room*.7)*1000}}
+    const move=s&&s.x===x&&s.y===y;
+    slots[i]=s={d,x,y,ps:digit(d,Math.random()*9|0),old:move?s.ps:null,t:now,dur:still.matches?.001:(move?22:6)*1000}}
   const u=(now-s.t)/s.dur;
   MASK[d].forEach((r,b)=>r.forEach((v,a)=>{if(v&&u<1){g.fillStyle=ink(.05);g.fillRect(x+a+.06,y+b+.06,.88,.88)}}));
   const c0=s.old?.16:0;
@@ -184,15 +180,15 @@ function slot(i,x,y,d,now,every){
   s.ps.forEach((p,k)=>{const q=(v-k*(1-len)/(n-1))/len;if(q>=1)put(p,x,y,clamp(.6-(q-1)*2.5));else if(q>0)late.push([p,q])});
   late.forEach(([p,q])=>drop(p,x,y,x+2+(p.s%3-1),y-7,y,x-1,x+7,q,s.dur/1000*(1-c0)*len));
 }
-function pit(ps,ox,oy,W,H,head,f,now,dur,back){
+function pit(ps,ox,oy,W,H,head,f,now,dur){
   const n=ps.length,k=Math.min(n-1,Math.floor(f*n)),u=f*n-k;let top=oy+H;
   for(let i=0;i<k;i++){put(ps[i],ox,oy,i===k-1?clamp(.6-u*dur*2):0);top=Math.min(top,oy+ps[i].y)}
-  drop(ps[k],ox,oy,ox+W/2-1,oy-head,back||top,ox,ox+W,u,dur,!!back);
+  drop(ps[k],ox,oy,ox+W/2-1,oy-head,top,ox,ox+W,u,dur);
   return ps[k+1];
 }
 const label=(t,x,y,s,a,al='center')=>{g.fillStyle=ink(a);g.font=`800 ${s}px "Chiron GoRound TC",sans-serif`;g.textAlign=al;g.textBaseline='middle';g.fillText(t,x,y)};
 
-/* 玩法一：大小時＋儲分鐘 */
+/* 樣式二：大小時＋儲分鐘 */
 function hourly(t,now){
   const wide=VW>VH*1.05,D=t.d,H=hh(D.getHours()),ds=[...String(H)].map(Number),id=t.day*24+D.getHours();
   const W=wide?33:16,HT=wide?19:29;stage(W,HT);
@@ -200,42 +196,45 @@ function hourly(t,now){
   const w=ds.length*7-1;
   g.save();if(wide)g.translate(0,1.4);else g.translate(1.5,1.2);g.scale(k,k);
   if(slots.length!==ds.length)slots=[];
-  const off=(13-w)/2;ds.forEach((d,i)=>slot(i,off+i*7,0,d,now,3600));g.restore();
+  const off=(13-w)/2;ds.forEach((d,i)=>slot(i,off+i*7,0,d,now));g.restore();
   g.fillStyle=ink(.07);g.beginPath();g.roundRect(wx-.2,wy-4.2,10.4,16.4,.4);g.fill();
   [[9,15],[6,30],[3,45]].forEach(([y,m])=>{g.fillStyle=ink(.28);g.fillRect(wx-.2,wy+y-.03,10.4,.06);label(m,wx-.6,wy+y,wide?.95:.9,.75,'right')});
   if(ev.id!==undefined&&id===ev.id+1)ev.clear=now;
   ev.id=id;
-  const cd=Math.min(1600,2400000/st.speed/8);
+  const cd=1600;
   if(ev.clear&&now-ev.clear<cd)clearRows(well(10,12,(id-1)%40),wx,wy,10,12,(now-ev.clear)/cd);
-  const nx=pit(well(10,12,id%40),wx,wy,10,12,4,t.sec%3600/3600,now,120/st.speed);
+  const nx=pit(well(10,12,id%40),wx,wy,10,12,4,t.sec%3600/3600,now,120);
   if(nx){const s=wide?.8:.48,cx=wide?33-1.0:14.75,cy=wide?1.8:13.2;g.save();
     if(wide){g.translate(3,17.6);label('下一塊',0,0,.85,.7,'left');g.translate(3.2,-nx.h*s/2)}
     else{g.translate(cx-nx.w*s/2,cy)}
     g.scale(s,s);nx.c.forEach(([a,b],i)=>cell(a,b,TONE[nx.t],nx.m[i]));g.restore()}
 }
-/* 主玩法：底部兩行一分鐘剛好儲滿，消行後更新時間 */
+/* 樣式一：小時不動，分鐘的數字用一分鐘逐塊砌好，然後閃光消行再砌 */
 const parts=(ms,s)=>{const d=new Date(ms),m=Math.floor(d.getMinutes()/s)*s;return[...two(hh(d.getHours()))+two(m)].map(Number)};
+const nums=id=>memo('n'+id+st.h12,()=>parts(id*6e4,1).map((d,i)=>({d,ps:digit(d,hash(id,i))})));
+const queue=id=>memo('q'+id+st.h12,()=>nums(id).flatMap(({ps},i)=>i<2?[]:ps.map((p,k)=>({p,i,r:(k+.5)/ps.length+i*.004}))).sort((a,b)=>a.r-b.r));
+const CLEAR=1.2,FALL=3,DONE=58.8;
 function minute(t,now){
-  const wide=VW>VH*.85,ds=parts(t.ms,1),id=Math.floor(t.ms/6e4);
-  const W=wide?34:15,HT=wide?21.5:31,pos=wide?[[2,6.5],[9,6.5],[19,6.5],[26,6.5]]:[[1,3.5],[8,3.5],[1,15.5],[8,15.5]];stage(W,HT,16);
-  const fw=wide?30:12,fx=wide?2:1.5,fy=wide?18.7:28;
-  g.fillStyle=ink(.09);g.beginPath();g.roundRect(fx-.2,fy-.2,fw+.4,2.4,.35);g.fill();
-  if(ev.id!==undefined&&id===ev.id+1)ev.clear=now;
-  ev.id=id;
-  const cd=Math.min(1400,60000/st.speed*.25);
-  if(ev.clear&&now-ev.clear<cd)clearRows(well(fw,2,(id-1)%40),fx,fy,fw,2,(now-ev.clear)/cd);
-  const ps=well(fw,2,id%40);pit(ps,fx,fy,fw,2,wide?18:29,t.ms%6e4/6e4,now,60/ps.length/st.speed,pos[0][1]);
-  if(wide)[8.7,12.7].forEach((y,i)=>{const o={t:i?4:0,x:0,y:0,c:[[0,0],[1,0],[0,1],[1,1]],m:[6,12,3,9]},hop=still.matches?0:Math.max(0,Math.sin(now/1000*Math.PI-i*.5))**6*.35;put(o,16,y-hop)});
-  pos.forEach(([x,y],i)=>slot(i,x,y,ds[i],now,60));
+  const wide=VW>VH*.85,pos=wide?[[1,5.5],[8,5.5],[18,5.5],[25,5.5]]:[[1,4],[8,4],[1,17.5],[8,17.5]];
+  stage(wide?32:15,wide?17:28.5,16);
+  const id=Math.floor(t.ms/6e4),s=t.ms%6e4/1000,q=queue(id),gap=(DONE-CLEAR-FALL)/(q.length-1),late=[];
+  if(s<CLEAR)nums(id-1).forEach(({ps},i)=>i>1&&clearRows(ps,...pos[i],6,10,s/CLEAR));
+  // 未砌到的部分以淡色顯示，隨時都看得到時間
+  g.fillStyle=ink(.17*(still.matches?1:clamp((s-.7)/.5)));
+  nums(id).forEach(({d},i)=>i>1&&MASK[d].forEach((r,b)=>r.forEach((v,a)=>{if(v)g.fillRect(pos[i][0]+a+.05,pos[i][1]+b+.05,.9,.9)})));
+  if(wide)[7.7,11.7].forEach((y,i)=>{const o={t:i?4:0,x:0,y:0,c:[[0,0],[1,0],[0,1],[1,1]],m:[6,12,3,9]},hop=still.matches?0:Math.max(0,Math.sin(now/1000*Math.PI-i*.5))**6*.35;put(o,15,y-hop)});
+  [0,1].forEach(i=>slot(i,...pos[i],nums(id)[i].d,now));
+  q.forEach(({p,i},k)=>{const u=(s-CLEAR-k*gap)/FALL;if(u>=1)put(p,...pos[i],clamp(.6-(u-1)*5));else if(u>0)late.push([p,i,u])});
+  late.forEach(([p,i,u])=>{const[x,y]=pos[i];drop(p,x,y,x+2+(p.s%3-1),y-(y>14?3.5:5.5),y,x-1,x+7,u,FALL)});
 }
-/* 玩法三：沙漏 */
+/* 樣式三：沙漏 */
 const X3=[0,7,17,24],COLON=(()=>[2,6].map((y,i)=>({t:i?4:0,x:14,y,c:[[0,0],[1,0],[0,1],[1,1]],m:[6,12,3,9]})))();
 const face=id=>memo('f'+id+st.h12,()=>parts(id*3e5,5).flatMap((d,i)=>digit(d,hash(id,i)).map((p,k,a)=>({...p,x:p.x+X3[i],r:k/a.length+i*.001})))
   .concat(COLON.map((p,i)=>({...p,r:.4+i*.3}))).sort((a,b)=>a.r-b.r));
 function glass(t,now){
   const id=Math.floor(t.ms/3e5),A=face(id),B=face(id+1),n=Math.max(A.length,B.length);
   stage(32,24.6);g.translate(1,.8);
-  const gone=t.ms%3e5/1000/st.speed,ends=300/st.speed,sl=Math.min(1.3,ends*.12),lift=still.matches?0:1-ease(clamp(gone/sl)),low=13;
+  const gone=t.ms%3e5/1000,ends=300,sl=1.3,lift=still.matches?0:1-ease(clamp(gone/sl)),low=13;
   const v=clamp((gone-sl)/(ends-sl)*1.01)*n,k=Math.floor(v),u=still.matches?0:v-k;
   const ai=i=>Math.floor(i*A.length/n),bi=i=>Math.floor(i*B.length/n),ty=lift*low;
   g.fillStyle=ink(.16);g.fillRect(0,11.47,30,.06);
@@ -250,34 +249,31 @@ function glass(t,now){
 /* ---------- 主循環 ---------- */
 const view=[minute,hourly,glass];let awake=performance.now()+6000;
 function frame(now){
-  const ms=vnow(now),d=new Date(ms),sec=d.getMinutes()*60+d.getSeconds()+d.getMilliseconds()/1000;
+  const ms=Date.now(),d=new Date(ms),sec=d.getMinutes()*60+d.getSeconds()+d.getMilliseconds()/1000;
   sky(d.getHours()+sec/3600);
   if(VW&&VH)view[st.mode]({ms,d,sec,day:Math.floor((ms-d.getTimezoneOffset()*6e4)/864e5)},now);
-  const up=now<awake||!!document.querySelector('#ctrl :focus-visible,#home:focus-visible'),on=st.mode>0&&(st.speed>1||up),x=$('exact'),s=two(hh(d.getHours()))+':'+two(d.getMinutes());
+  const up=now<awake||!!document.querySelector('#ctrl :focus-visible'),on=st.mode>0&&up,x=$('exact'),s=two(hh(d.getHours()))+':'+two(d.getMinutes());
   if(on&&x.textContent!==s)x.textContent=s;
-  if(st.speed===1&&cv.dataset.t!==s){cv.dataset.t=s;cv.setAttribute('aria-label',T.name+' '+s)}
+  if(cv.dataset.t!==s){cv.dataset.t=s;cv.setAttribute('aria-label',T.name+' '+s)}
   x.classList.toggle('on',on);
   if(!up&&!root.classList.contains('idle'))panel(false);
   root.classList.toggle('idle',!up);
   requestAnimationFrame(frame);
 }
 const zh=document.documentElement.lang!=='en';
-const T=zh?{name:'方塊時鐘',mode:['每分鐘','儲分鐘','沙漏'],modes:'玩法',speeds:'速度',x:n=>n===1?'真實':`快 ${n} 倍`,h:n=>n+' 小時制',sky:['背景：黑色','背景：隨天色'],full:['全螢幕','離開全螢幕']}
-  :{name:'Block Clock',mode:['Every minute','Filling hour','Hourglass'],modes:'Styles',speeds:'Speed',x:n=>n===1?'Real time':n+'×',h:n=>n+' hour',sky:['Sky: black','Sky: time of day'],full:['Full screen','Exit full screen']};
-const SPEED=[[1,10,60],[1,60,300],[1,60,300]];
+const T=zh?{name:'方塊時鐘',mode:['每分鐘','儲分鐘','沙漏'],modes:'樣式',h:n=>n+' 小時制',sky:['背景：黑色','背景：隨天色'],full:['全螢幕','離開全螢幕']}
+  :{name:'Block Clock',mode:['Every minute','Filling hour','Hourglass'],modes:'Styles',h:n=>n+' hour',sky:['Sky: black','Sky: time of day'],full:['Full screen','Exit full screen']};
 const btns=(el,a,cur)=>{if(el.children.length!==a.length)el.innerHTML=a.map(()=>'<button></button>').join('');a.forEach(([v,t],i)=>{const b=el.children[i];b.dataset.v=v;b.textContent=t;b.setAttribute('aria-pressed',v===cur)})};
 const panel=o=>{$('mode').hidden=!o;$('more').setAttribute('aria-expanded',o)};
 const wake=()=>{awake=performance.now()+5000};
 function ui(){
-  btns($('mode'),T.mode.map((t,i)=>[i,t]),st.mode);btns($('speed'),SPEED[st.mode].map(n=>[n,T.x(n)]),st.speed);
-  $('mode').setAttribute('aria-label',T.modes);$('speed').setAttribute('aria-label',T.speeds);
-  $('more').textContent=T.modes;$('h12').textContent=T.h(st.h12?12:24);$('sky').textContent=T.sky[+st.sky];
-  $('full').textContent=T.full[+!!document.fullscreenElement];$('full').hidden=!document.fullscreenEnabled;
+  btns($('mode'),T.mode.map((t,i)=>[i,t]),st.mode);
+  const lab=(i,t)=>{$(i).title=t;$(i).setAttribute('aria-label',t)};
+  $('mode').setAttribute('aria-label',T.modes);lab('more',T.modes);lab('h12',T.h(st.h12?12:24));$('h12').textContent=st.h12?12:24;
+  lab('sky',T.sky[+st.sky]);lab('full',T.full[+!!document.fullscreenElement]);$('full').hidden=!document.fullscreenEnabled;
   try{localStorage.setItem('block-clock-2',JSON.stringify({mode:st.mode,h12:st.h12,sky:st.sky}))}catch{}
 }
-const setSpeed=v=>{const n=performance.now();base=vnow(n);mark=n;st.speed=v;ev={}};
-$('mode').onclick=e=>{const b=e.target.closest('button');if(b){const i=SPEED[st.mode].indexOf(st.speed);st.mode=+b.dataset.v;setSpeed(SPEED[st.mode][i]);slots=[];panel(false);ui()}};
-$('speed').onclick=e=>{const b=e.target.closest('button');if(b){setSpeed(+b.dataset.v);ui()}};
+$('mode').onclick=e=>{const b=e.target.closest('button');if(b){st.mode=+b.dataset.v;ev={};slots=[];panel(false);ui()}};
 $('more').onclick=()=>panel($('mode').hidden);
 $('h12').onclick=()=>{st.h12=!st.h12;ui()};
 $('sky').onclick=()=>{st.sky=!st.sky;ui()};
