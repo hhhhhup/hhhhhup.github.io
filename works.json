@@ -333,7 +333,7 @@
   },
   {
    "id": "cat-company",
-   "category": "experiments",
+   "category": null,
    "chinese_page": false,
    "en": {
     "title": "Cat Company",
@@ -344,6 +344,12 @@
     "text": "一隻住在瀏覽器裏的貓。摸牠、餵牠、陪牠玩；不理牠，牠也會自己過日子。"
    },
    "versions": [
+    {
+     "v": "1.0",
+     "date": "2026-12-29",
+     "en": "First official release, now at the top of the home page with a cover and an introduction.",
+     "zh": "首個正式版。放在首頁最前面，加入封面和介紹。"
+    },
     {
      "v": "0.31.1",
      "date": "2026-12-29",
