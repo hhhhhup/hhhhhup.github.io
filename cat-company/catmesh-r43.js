@@ -26,7 +26,7 @@ function strands() {
 // 全場共用嘅光
 N.light = {
   uSunDir: { value: new T.Vector3(.5, .7, .4).normalize() }, uSun: { value: new T.Vector3(3, 2.8, 2.4) }, uSky: { value: new T.Vector3(.6, .7, .85) }, uGround: { value: new T.Vector3(.35, .27, .2) },
-  uLampPos: { value: new T.Vector3(-14, 12, 4) }, uLamp: { value: new T.Vector3(0, 0, 0) }, uShadowMap: { value: null }, uShadowMat: { value: new T.Matrix4() }, uShadowOn: { value: 0 }, uFloor: { value: 0 }, uTime: { value: 0 }, uWinP: { value: new T.Vector3(-21, 11, 0) }, uWinCol: { value: new T.Vector3(1.2, 1.3, 1.45) },
+  uLampPos: { value: new T.Vector3(-14, 12, 4) }, uLamp: { value: new T.Vector3(0, 0, 0) }, uShadowMap: { value: null }, uShadowMat: { value: new T.Matrix4() }, uShadowOn: { value: 0 }, uFloor: { value: 0 }, uTime: { value: 0 }, uWinP: { value: new T.Vector3(-21, 11, 0) }, uWinCol: { value: new T.Vector3(1.2, 1.3, 1.45) }, uBkd: N.houseU ? N.houseU.uBkd : { value: 0 },
 };
 const SST = 'float sst(float a,float b,float x){ float t=clamp((x-a)/(b-a),0.,1.); return t*t*(3.-2.*t); }\n';
 const LIGHT = SST + `
@@ -34,12 +34,14 @@ uniform vec3 uWinP,uWinCol;
 uniform vec3 uSunDir,uSun,uSky,uGround,uLampPos,uLamp; uniform sampler2D uShadowMap; uniform mat4 uShadowMat; uniform float uShadowOn;
 float unpackD(vec4 v){ return dot(v, vec4(255./256./(256.*256.*256.), 255./256./(256.*256.), 255./256./256., 255./256.)); }
 float ign(vec2 p){ return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715)))); }
+uniform float uBkd; ${N.WINGLSL || 'float winVis(vec3 p, vec3 L){ return 1.; }'}
 float shadowAt(vec3 w, float bias, float rad){
   if(uShadowOn<.5) return 1.; vec4 c=uShadowMat*vec4(w,1.); c.xyz/=c.w; if(c.x<0.||c.x>1.||c.y<0.||c.y>1.) return 1.;
   float a=ign(gl_FragCoord.xy)*6.2832, s=0.; vec2 px=rad/vec2(textureSize(uShadowMap,0));
   for(int i=0;i<8;i++){ float r=sqrt((float(i)+.5)/8.), t=a+float(i)*2.4; s+=step(c.z-bias, unpackD(texture2D(uShadowMap, c.xy+vec2(cos(t),sin(t))*r*px))); }
   return s/8.;
-}`;
+}
+float sunAt(vec3 w, float bias, float rad){ float v=uBkd>.5?winVis(w,uSunDir):1.; return v<.004?0.:v*shadowAt(w,bias,rad); }`;
 const SKIN = `
 #define NB ${N.BONES.length}
 uniform mat4 uB[NB]; attribute vec4 si, sw; 
@@ -118,7 +120,7 @@ void main(){
   vec3 V=normalize(cameraPosition-vW), Ng=normalize(vN), Tg=normalize(vT+(vec3(s.g,s.b,s.r)-.5)*.38);
   float furK=sst(.004,.05,vLen)*(1.-bare)*(1.-nose);
   vec3 Nf=normalize(mix(Ng,normalize(Ng+Tg*.45),furK));
-  float sh=shadowAt(vW+Ng*.05,.0022,3.2);
+  float sh=sunAt(vW+Ng*.05,.0022,3.2);
   float nl=dot(Nf,uSunDir), dif=clamp((nl+.28)/1.28,0.,1.); dif*=dif*.35+.65;
   float occ=mix(1.,mix(.34,1.,pow(clamp(vH+.12+(1.-sst(.0,.1,vLen))*.5,0.,1.),.75)),furK)*(.78+.3*s.r*furK+.22*(1.-furK));
   occ*=mix(1.,.62+.62*big,sst(.16,.45,vLen)*.8);
@@ -168,7 +170,7 @@ void main(){
   float limb=sst(.86,1.03,r); ir=mix(ir,vec3(.02,.016,.012),limb);
   vec3 c=mix(ir,vec3(.004),pup);
   c=mix(c,vec3(.55,.42,.36)*.5,sst(1.06,1.16,r));
-  float sh=shadowAt(vW+vN*.06,.002,3.);
+  float sh=sunAt(vW+vN*.06,.002,3.);
   vec3 L=normalize((transpose(mat3(uFwd))*uSunDir)); float caust=clamp(.55-dot(normalize(ip+1e-4),L.xy)*.45,0.,1.);
   // 上眼皮投影
   vec2 uv=vec2(o.x*uSide,o.y); float ly=uv.y-uv.x*uLidMe.w; float top=uLidMe.x*pow(clamp(1.-pow(abs(uv.x)/uLidMe.z,2.2),0.,1.),.62); float lidSh=sst(.0,.34,top-ly);
@@ -192,14 +194,14 @@ void main(){
 }`;
 
 N.CatMesh = class {
-  constructor(opts = {}) {
+  constructor(opts = {}) { this.lt = {}; for (const k of ['uSky', 'uGround', 'uWinCol', 'uLamp']) this.lt[k] = { value: N.light[k].value.clone() };
     this.group = new T.Group(); this.shells = opts.shells || 26;
     this.bones = N.BONES.map(() => new T.Matrix4());
     this.boneArr = this.bones;
     this.u = { uB: { value: this.bones }, uStrand: { value: strands() }, uShells: { value: this.shells }, uDens: { value: .95 }, uPuff: { value: 0 }, uMelt: { value: 0 }, uJaw: { value: 0 }, uLag: { value: new T.Vector3() }, uSway: { value: new T.Vector3() }, uNoseP: { value: new T.Vector3(0, -9, 0) }, uNose: { value: new T.Vector4() }, uLift: { value: .5 }, uLenMul: { value: 1 }, uHeadBack: { value: new T.Vector3() },
       uSharp: { value: .16 }, uTipA: { value: 0 }, uRootA: { value: 0 }, uBald: { value: 0 }, uHover: { value: 0 }, uHoverP: { value: new T.Vector3() }, uTouch: { value: new T.Vector4(0, -99, 0, 0) }, uTouchDir: { value: new T.Vector3() },
       uLidL: { value: new T.Vector4(.7, .6, .95, .15) }, uLidR: { value: new T.Vector4(.7, .6, .95, .15) },
-      cG: { value: null }, cD: { value: null }, cL: { value: null }, cAG: { value: null }, cAD: { value: null }, cW: { value: lin('#f4f0e8') }, cTip: { value: null }, cRoot: { value: null }, cNose: { value: null }, cRim: { value: null }, cPad: { value: null }, cEar: { value: null }, ...N.light, uFloor: { value: 0 }, uEdge: { value: new T.Vector4(0, 0, 0, 0) } };   // 每隻貓自己嘅地面高度：一隻喺窗台、一隻喺地下都唔會壓扁
+      cG: { value: null }, cD: { value: null }, cL: { value: null }, cAG: { value: null }, cAD: { value: null }, cW: { value: lin('#f4f0e8') }, cTip: { value: null }, cRoot: { value: null }, cNose: { value: null }, cRim: { value: null }, cPad: { value: null }, cEar: { value: null }, ...N.light, ...this.lt, uFloor: { value: 0 }, uEdge: { value: new T.Vector4(0, 0, 0, 0) } };   // 每隻貓自己嘅地面高度：一隻喺窗台、一隻喺地下都唔會壓扁
     this.furMat = new T.ShaderMaterial({ uniforms: this.u, vertexShader: furVS, fragmentShader: furFS, transparent: true, depthWrite: true, side: T.FrontSide });
     this.depthMat = new T.ShaderMaterial({ uniforms: this.u, vertexShader: depthVS, fragmentShader: depthFS, side: T.DoubleSide });
     this.face = { lidU: .72, lidD: .62, lidUR: null, tilt: 0, pupil: .3, gaze: [0, 0], jaw: 0, tongue: 0, whisk: 0, glow: 0 };
@@ -232,7 +234,7 @@ N.CatMesh = class {
     const { J, B } = this.M, hs = J.hs;
     this.eyes = [1, -1].map(k => {
       const geo = new T.SphereGeometry(J.eyeR, 40, 28), b = J.eyeBasis(k), E = k > 0 ? J.eyeL : J.eyeRt;
-      const mat = new T.ShaderMaterial({ vertexShader: eyeVS, fragmentShader: eyeFS, uniforms: { ...N.light, uStrand: this.u.uStrand, cA: { value: null }, cB: { value: null }, cC: { value: null }, uPupil: { value: .3 }, uGlow: { value: 0 }, uR: { value: J.eyeR }, uSide: { value: k }, uGaze: { value: new T.Vector2() }, uLidMe: k > 0 ? this.u.uLidL : this.u.uLidR, uInv: { value: new T.Matrix4() }, uFwd: { value: new T.Matrix4() }, ...N.win } });
+      const mat = new T.ShaderMaterial({ vertexShader: eyeVS, fragmentShader: eyeFS, uniforms: { ...N.light, ...this.lt, uStrand: this.u.uStrand, cA: { value: null }, cB: { value: null }, cC: { value: null }, uPupil: { value: .3 }, uGlow: { value: 0 }, uR: { value: J.eyeR }, uSide: { value: k }, uGaze: { value: new T.Vector2() }, uLidMe: k > 0 ? this.u.uLidL : this.u.uLidR, uInv: { value: new T.Matrix4() }, uFwd: { value: new T.Matrix4() }, ...N.win } });
       const m = new T.Mesh(geo, mat); m.matrixAutoUpdate = false; m.frustumCulled = false; m.renderOrder = 6;
       m.userData.rest = new T.Matrix4().makeBasis(new T.Vector3(...b.x), new T.Vector3(...b.y), new T.Vector3(...b.z)).setPosition(...E);
       this.group.add(m); return m;
@@ -247,7 +249,7 @@ N.CatMesh = class {
     const wg = new T.BufferGeometry(); wg.setAttribute('position', new T.Float32BufferAttribute(wp, 3)); wg.setAttribute('wd', new T.Float32BufferAttribute(wd, 3)); wg.setIndex(wi);
     this.whMat = new T.MeshBasicMaterial({ side: T.DoubleSide, transparent: true }); this.whU = { uWh: { value: 0 }, uHC: { value: new T.Vector3(...J.HC) } };
     const col = this.whMat.color, whU = this.whU;
-    this.whS = new T.ShaderMaterial({ side: T.DoubleSide, transparent: true, depthWrite: false, uniforms: { ...N.light, ...whU, uCol: { value: col } },
+    this.whS = new T.ShaderMaterial({ side: T.DoubleSide, transparent: true, depthWrite: false, uniforms: { ...N.light, ...this.lt, ...whU, uCol: { value: col } },
       vertexShader: `attribute vec3 wd; uniform float uWh,uTime; uniform vec3 uHC; varying float vT; varying vec3 vW; void main(){ vT=wd.x; vec3 p=position; float s=sign(wd.z); if(abs(wd.z)<1.5){ float a=-uWh*.55*wd.x; vec2 q=p.xz-vec2(s*.12,uHC.z+.45); float c=cos(a*s),sn=sin(a*s); q=mat2(c,sn,-sn,c)*q; p.xz=q+vec2(s*.12,uHC.z+.45); p.y+=sin(uTime*1.7+position.y*20.)*.006*wd.x; }
         vec4 w=modelMatrix*vec4(p,1.); vec4 v=viewMatrix*w; vec4 v2=viewMatrix*modelMatrix*vec4(p+vec3(s*.05,.0,-.01),1.); vec2 d=normalize(v2.xy-v.xy+1e-5); v.xy+=vec2(-d.y,d.x)*wd.y*max(1.,-v.z*.075); vW=w.xyz; gl_Position=projectionMatrix*v; }`,
       fragmentShader: `uniform vec3 uCol,uSun,uSky,uLamp,uWinCol; varying float vT; varying vec3 vW; void main(){ gl_FragColor=vec4(uCol*(uSun*.12+uSky*.7+uWinCol*.45+uLamp*.12),mix(.95,.35,vT)); 
@@ -265,7 +267,7 @@ N.CatMesh = class {
         for (let i = 0; i <= S; i++) { const t = i / S; const p = [a[0] + d[0] * len * t, a[1] + d[1] * len * t * (1 - t * .15), a[2] + d[2] * len * t * (1 - bend * t)]; for (const e of [-1, 1]) { ep.push(...p); ed.push(t, e * .0032 * (1 - t * .85), 3 * k); } if (i < S) { ei.push(v2, v2 + 1, v2 + 2, v2 + 1, v2 + 3, v2 + 2); } v2 += 2; }
       }
       const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(ep, 3)); g.setAttribute('wd', new T.Float32BufferAttribute(ed, 3)); g.setIndex(ei);
-      const mt = new T.ShaderMaterial({ side: T.DoubleSide, transparent: true, depthWrite: false, vertexShader: this.whS.vertexShader, fragmentShader: this.whS.fragmentShader }); mt.uniforms = { ...N.light, ...this.whU, uCol: { value: this.earHairCol = this.earHairCol || new T.Color('#e9dcc4') } };
+      const mt = new T.ShaderMaterial({ side: T.DoubleSide, transparent: true, depthWrite: false, vertexShader: this.whS.vertexShader, fragmentShader: this.whS.fragmentShader }); mt.uniforms = { ...N.light, ...this.lt, ...this.whU, uCol: { value: this.earHairCol = this.earHairCol || new T.Color('#e9dcc4') } };
       const m = new T.Mesh(g, mt); m.matrixAutoUpdate = false; m.frustumCulled = false; m.renderOrder = 9; m.userData.b = N.BI[k > 0 ? 'earL' : 'earR']; this.group.add(m); this.earHair.push(m);
     }
     // 牙同舌頭
@@ -291,6 +293,8 @@ N.CatMesh = class {
     const t = f.tongue, R = this.tongueRest, m = new T.Matrix4().makeRotationX(-.12 - t * .35 + (f.tongueUp || 0)); m.setPosition(R[0], R[1] + .02 * t, R[2] + t * .17 * J.hs); this.tongue.matrix.multiplyMatrices(jm, m);
     for (const o of [this.whiskers, this.teethU, this.teethD, this.tongue]) o.matrixWorldNeedsUpdate = true;
   }
+  // 每隻貓自己嘅環境光：k＝企嗰個位比地氈中間光幾多（新房間先有）
+  ambient(k) { const L = N.light, l = this.lt; for (const q in l) { l[q].value.copy(L[q].value); if (k) q === 'uLamp' ? l[q].value.multiplyScalar(Math.sqrt(k.y)) : l[q].value.multiply(k); } }
   setShells(n) { this.base = n; n = Math.round(n * (this.B ? (this.B.bald ? .1 : 1 + clamp(this.B.fur - .18, 0, .35) * 1.6) : 1)); n = Math.max(2, n); this.shells = n; this.u.uShells.value = n; if (this.geo) this.geo.instanceCount = n; }
 };
 N.win = { uWinX: { value: new T.Vector3(0, 0, 7) }, uWinY: { value: new T.Vector3(0, 6, 0) }, uWinI: { value: 1 } };

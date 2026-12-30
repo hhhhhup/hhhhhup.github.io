@@ -366,6 +366,12 @@
    },
    "versions": [
     {
+     "v": "1.1",
+     "date": "2026-12-30",
+     "en": "The room is rebuilt in Blender: oak floor, wall panelling, new curtains and furniture, with soft light that follows the time of day. The window-seat cushion now comes in six designs, and the cat's own light matches the corner it is in.",
+     "zh": "房間用 Blender 重新製作：橡木地板、牆板、窗簾和傢俬都是新的，柔和的光影會隨時間變化。窗台坐墊有六款可選，長按就可以更換。貓身上的光也會跟着所在位置變化。"
+    },
+    {
      "v": "1.0",
      "date": "2026-12-29",
      "en": "First official release, now at the top of the home page with a cover and an introduction.",
