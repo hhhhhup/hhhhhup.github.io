@@ -6,7 +6,7 @@
 <meta name="description" content="A Journey to the West adventure played with your whole body and a camera, for ages 9 to 11, in Chinese. 用整個身體玩的西遊記冒險：十三回、三十九個故事，由石猴出世玩到取得真經。國語或廣東話配音，給九至十一歲小朋友。">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="style.css?v=0.3">
+<link rel="stylesheet" href="style.css?v=0.3.1">
 </head>
 <body>
 <canvas id="view" aria-label="遊戲畫面"></canvas>
@@ -17,7 +17,7 @@
     <div class="go"><button id="g1" class="toy" disabled><img alt=""><b>一個人玩</b><small>電腦拍檔陪你玩</small></button><button id="g2" class="toy two" disabled><img alt=""><b>兩個人玩</b><small>並排站在鏡頭前</small></button></div>
     <div id="load"><i><u></u></i><span>金箍棒正在變長……</span></div>
     <p id="err" role="alert" hidden></p>
-    <div class="shelf"><fieldset id="set"><legend>聲音</legend><label><input type="radio" name="lang" value="yue"><span><img alt=""><b>廣東話</b></span></label><label><input type="radio" name="lang" value="cmn"><span><img alt=""><b>國語</b></span></label></fieldset><button id="bbig" class="toy sm"><img alt=""><b>字體：大</b></button><button id="bsrc" class="toy sm"><img alt=""><b>給大人看</b></button></div>
+    <div class="shelf"><fieldset id="set"><legend>聲音</legend><label><input type="radio" name="lang" value="yue"><span><img alt=""><b>廣東話</b></span></label><label><input type="radio" name="lang" value="cmn"><span><img alt=""><b>國語</b></span></label></fieldset><button id="bvo" class="toy sm" hidden aria-label="換一把廣東話聲"><img alt=""><b>換聲</b></button><button id="bbig" class="toy sm"><img alt=""><b>字體：大</b></button><button id="bsrc" class="toy sm"><img alt=""><b>給大人看</b></button></div>
     <p class="tip">站在鏡頭前約兩米，四周留點空位。影像只在你的裝置上處理，不會上傳或儲存。</p>
   </section>
 </main>
@@ -59,20 +59,20 @@ body:has(#title:not([hidden])) #home,body:has(#map:not([hidden])) #home,body:has
 <div id="lost" hidden><div><b>看不見你了</b><span>退後一點，讓頭和雙手都入鏡</span></div></div>
 <div id="panel" hidden><div id="sheet" role="dialog" aria-modal="true"></div></div>
 <script src="three.min.js"></script>
-<script src="core.js?v=0.3"></script>
-<script src="scene.js?v=0.3"></script>
-<script src="cast.js?v=0.3"></script>
-<script src="props.js?v=0.3"></script>
-<script src="cam.js?v=0.3"></script>
-<script src="fig.js?v=0.3"></script>
-<script src="voice.js?v=0.3"></script>
-<script src="play.js?v=0.3"></script>
-<script src="duo.js?v=0.3"></script>
-<script src="ep1.js?v=0.3"></script>
-<script src="ep2.js?v=0.3"></script>
-<script src="ep3.js?v=0.3"></script>
-<script src="ep4.js?v=0.3"></script>
-<script src="adult.js?v=0.3"></script>
-<script src="flow.js?v=0.3"></script>
+<script src="core.js?v=0.3.1"></script>
+<script src="scene.js?v=0.3.1"></script>
+<script src="cast.js?v=0.3.1"></script>
+<script src="props.js?v=0.3.1"></script>
+<script src="cam.js?v=0.3.1"></script>
+<script src="fig.js?v=0.3.1"></script>
+<script src="voice.js?v=0.3.1"></script>
+<script src="play.js?v=0.3.1"></script>
+<script src="duo.js?v=0.3.1"></script>
+<script src="ep1.js?v=0.3.1"></script>
+<script src="ep2.js?v=0.3.1"></script>
+<script src="ep3.js?v=0.3.1"></script>
+<script src="ep4.js?v=0.3.1"></script>
+<script src="adult.js?v=0.3.1"></script>
+<script src="flow.js?v=0.3.1"></script>
 </body>
 </html>
