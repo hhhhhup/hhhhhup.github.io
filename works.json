@@ -31,6 +31,12 @@
    },
    "versions": [
     {
+     "v": "0.12.2",
+     "date": "2027-01-01",
+     "en": "Fixed the Cantonese voice getting stuck. If it still does, recorded Mandarin takes over.",
+     "zh": "修正廣東話聲會卡住的問題。如果仍然卡住，會暫時改用預錄的國語配音。"
+    },
+    {
      "v": "0.12.1",
      "date": "2027-01-01",
      "en": "First version online, with the first case, The Bell That Lost Its Voice.",
