@@ -18,6 +18,27 @@
  ],
  "works": [
   {
+   "id": "foxlock",
+   "category": "experiments",
+   "chinese_page": false,
+   "en": {
+    "title": "Foxlock Holmes",
+    "text": "Be a fox detective in gaslit London. Your hand is the magnifying glass and your body cracks the code. The first case takes about nine minutes. In Chinese. Needs a camera."
+   },
+   "zh": {
+    "title": "狐爾摩斯",
+    "text": "扮狐狸偵探，在煤氣燈下的倫敦查案。手是放大鏡，身體用來解密碼，查出大鐘為什麼失聲。廣東話或國語配音，需要鏡頭。"
+   },
+   "versions": [
+    {
+     "v": "0.12.1",
+     "date": "2027-01-01",
+     "en": "First version online, with the first case, The Bell That Lost Its Voice.",
+     "zh": "首個網上版本，有第一案「大鐘失聲案」。"
+    }
+   ]
+  },
+  {
    "id": "fathom",
    "category": "experiments",
    "chinese_page": false,

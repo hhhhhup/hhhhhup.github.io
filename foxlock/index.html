@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<title>狐爾摩斯</title>
+<meta name="description" content="用鏡頭和整個身體玩的偵探遊戲，給九至十一歲小朋友。扮狐狸偵探，用手做放大鏡，查出大鐘為什麼失聲。A detective game played with your whole body and a camera, for ages 9 to 11.">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="style.css?v=0.12.1">
+</head>
+<body>
+<canvas id="view" aria-label="遊戲畫面"></canvas>
+<div id="nogl" hidden><p>這個瀏覽器無法顯示 3D 畫面。請用電腦版 Chrome、Edge 或 Safari 再試。</p></div>
+<main id="title"><h1>狐爾摩斯</h1><div id="tl">
+  <p class="lead">第一案：大鐘失聲案</p><p class="sub">用整個身體找線索，用頭腦找出真相。</p>
+  <div class="go"><button id="g1" disabled>開始查案</button><button id="g2" class="soft" disabled>用鍵盤試玩</button></div>
+  <div id="load"><i><u></u></i><span>華生正在找他的帽子……</span></div>
+  <p id="err" role="alert" hidden></p><div id="vfix" hidden><button id="vcmn">改用國語配音（不靠瀏覽器語音）</button><details><summary>診斷資料（可以截圖給 Claude）</summary><p></p></details></div>
+  <div class="set"><button id="bmute" aria-pressed="true"><b>聲音：開</b></button><fieldset><legend>聲音</legend><label><input type="radio" name="lang" value="yue"><span>廣東話</span></label><label><input type="radio" name="lang" value="cmn"><span>國語</span></label></fieldset><button id="bvo" class="soft" hidden>換一把廣東話聲</button><button id="btry" class="soft">試聽</button><button id="bbig" class="soft"><b>字體：大</b></button><button id="blog" class="soft">案件簿</button><button id="bsrc" class="soft">給大人看</button></div>
+  <p class="tip">站在鏡頭前約兩米，四周留點空位。影像只在你的裝置上處理，不會上傳或儲存。</p>
+</div></main>
+<section id="log" hidden><h2>案件簿</h2><ol></ol><div class="row"><button id="logx">返回</button></div></section>
+<div id="cal" hidden><b>請站到鏡頭前</b><canvas width="960" height="540"></canvas><u><i></i></u></div>
+<div id="hud" hidden><div id="meter" hidden><span></span><i><b></b></i><em></em></div><div id="hint" hidden></div><canvas id="mini" width="320" height="180" hidden></canvas><button id="tip" hidden><i></i><span>雙手抱頭＝提示</span></button></div>
+<svg id="watch" viewBox="0 0 100 112" hidden aria-hidden="true"><circle cx="50" cy="9" r="7" fill="none" stroke="#e0a83c" stroke-width="4"/><circle cx="50" cy="58" r="46" fill="#e0a83c"/><circle cx="50" cy="58" r="38" fill="#fff6dc"/><path d="M50 24v7M50 85v7M16 58h7M77 58h7" stroke="#5a2c1a" stroke-width="5" stroke-linecap="round"/><path class="h" d="M50 58V38" stroke="#5a2c1a" stroke-width="7" stroke-linecap="round"/><path class="m" d="M50 58V29" stroke="#d8303a" stroke-width="4.500" stroke-linecap="round"/><circle cx="50" cy="58" r="4.500" fill="#5a2c1a"/></svg>
+<div id="look" hidden></div>
+<div id="cards" hidden></div><div id="ev" hidden></div><div id="ask" hidden></div>
+<div id="cap" hidden><b></b><p></p><button id="skip" hidden><b></b><span>舉右手：下一句</span></button></div>
+<div id="duo" hidden></div><div id="brief" hidden></div><div id="card" hidden></div>
+<div id="idc" hidden><div><canvas width="420" height="420"></canvas><b class="cd3"></b><div><h2>貝格街<br>神探證</h2><div class="rk"></div><p>已破：大鐘失聲案</p></div></div></div>
+<div id="rest" hidden><h2>三杯茶時間</h2><b class="clk">3:00</b><p></p><div class="bar"><i></i></div><button id="rskip">大人按住三秒，可以跳過</button></div>
+<div id="pops" aria-hidden="true"></div>
+<div id="lost" hidden><div><b>看不見你了</b><br>退後一點，讓頭和雙手都入鏡</div></div>
+<div id="side"><button id="pause" aria-label="暫停"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div>
+<!-- 返回主頁：在封面、選關和暫停時出現，玩的時候收起 -->
+<style>
+#home{position:fixed;right:74px;top:16px;z-index:60;display:none;place-items:center;width:46px;height:46px;border-radius:18px;background:#2e1830;color:#fff}
+body:has(#title:not([hidden])) #home,body:has(#log:not([hidden])) #home,body:has(#panel:not([hidden])) #home{display:grid}
+@supports not selector(:has(a)){#home{display:grid}}
+#home svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}#home:hover{filter:brightness(1.08)}#home:focus-visible{outline:4px solid #ffd23f;outline-offset:3px}
+</style>
+<a id="home" href="../index.html" aria-label="主頁 Home" title="主頁 Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.500 12 5l8 6.500M6.500 10v9h11v-9"/></svg></a>
+<script>
+{ // 從中文主頁進來，就返回中文主頁
+  let zh = location.hash === '#zh';
+  try { if (zh) sessionStorage.setItem('home-zh', '1'); else if (location.hash === '#en') sessionStorage.removeItem('home-zh'); else zh = sessionStorage.getItem('home-zh') === '1'; } catch (e) {}
+  if (zh) document.getElementById('home').href = '../zh/index.html';
+}
+</script>
+<div id="keys" hidden>鍵盤：← → 移動　↓ 蹲　空白鍵 跳　R 原地跑　C 拍手　Q／E 左右手舉高　A／D 左右手平舉　W 雙手舉高　X 雙手平舉　H 抱頭（提示）　滑鼠＝手　Enter 下一句</div>
+<div id="panel" hidden><div id="sheet" role="dialog" aria-modal="true"></div></div>
+<script src="three.min.js?v=0.12.1"></script>
+<script src="core.js?v=0.12.1"></script>
+<script src="cam.js?v=0.12.1"></script>
+<script src="stage.js?v=0.12.1"></script>
+<script src="cast.js?v=0.12.1"></script>
+<script src="puppet.js?v=0.12.1"></script>
+<script src="voice.js?v=0.12.1"></script>
+<script src="ui.js?v=0.12.1"></script>
+<script src="case1.js?v=0.12.1"></script>
+<script src="main.js?v=0.12.1"></script>
+</body>
+</html>
