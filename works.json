@@ -405,6 +405,12 @@
    },
    "versions": [
     {
+     "v": "1.2.1",
+     "date": "2027-01-01",
+     "en": "The home button and the indoor temperature now sit together at the top right. Turn on the heater and the room warms up slowly.",
+     "zh": "主頁按鈕和屋內溫度移到右上角，點溫度可以看氣溫和選城市。開了暖爐，屋內溫度會慢慢上升。"
+    },
+    {
      "v": "1.2",
      "date": "2027-01-01",
      "en": "The cat now lives by the weather of a city you choose. In the cold it curls up tighter and looks for sun and warmth; in the heat it stretches out on the wooden floor, tires sooner and drinks more. A heater appears on cold days and a fan on hot days, and the cat decides whether to join you there. The city is only used to look up the temperature.",

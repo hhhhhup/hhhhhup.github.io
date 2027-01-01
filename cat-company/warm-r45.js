@@ -62,7 +62,7 @@ N.warmth = room => { if (room.isDesk) return null; const std = room.std, M = (g,
   // 風吹到呢點有幾大（0–1）
   w.wind = p => { if (w.kind !== 'fan' || w.k < .05) return 0; const x = p.x - P0.x, z = p.z - P0.z, d = Math.hypot(x, z) || 1, c = (x * w.air.x + z * w.air.z) / d; return w.k * sstep(.80, .985, c) * clamp(1.25 - d / 22, 0, 1); };
   // 暖爐烘到呢點有幾暖（度）
-  w.heatAt = p => { if (w.kind !== 'heat' || w.k < .05) return 0; const x = p.x - P0.x, z = p.z - P0.z, d = Math.hypot(x, z) || 1, c = (x * F.x + z * F.z) / d; return w.k * 13 * sstep(-.1, .55, c) * clamp(1 - (d - 3) / 9, 0, 1); };
+  w.heatAt = p => { if (w.kind !== 'heat' || w.k < .05) return 0; const x = p.x - P0.x, z = p.z - P0.z, d = Math.hypot(x, z) || 1, c = (x * F.x + z * F.z) / d; return w.k * 10 * sstep(-.1, .55, c) * clamp(1 - (d - 3) / 9, 0, 1); };
   w.ob = () => w.kind ? [[P0.x, P0.z, 2.9]] : [];
   w.hit = (o, d) => { if (!w.kind || w.sc < .9) return false; const A = w.kind === 'heat' ? [[1.3, 1.9], [3.3, 2.3]] : [[.5, 1.7], [2.4, .7], [4.6, 2.3]]; for (const [y, r] of A) { const a = o.clone().sub(V(P0.x, y, P0.z)), t = -a.dot(d); if (t > 0 && a.addScaledVector(d, t).length() < r) return true; } return false; };
   const s0 = room.step; room.step = (dt, cam) => { s0.call(room, dt, cam); w.step(dt); };
