@@ -450,6 +450,12 @@
    },
    "versions": [
     {
+     "v": "1.3.1",
+     "date": "2027-01-02",
+     "en": "Move the mouse to the bottom right corner to find a full screen button. The buttons at the top right are now see-through. The feather wand no longer sinks into the floor. A sleeping cat ignores toys until you wake it.",
+     "zh": "把滑鼠移到右下角，會出現全螢幕按鈕。右上角的按鈕改為半透明。逗貓棒不會再陷入地板。貓貓睡着時不理玩具，要先弄醒牠才會玩。"
+    },
+    {
      "v": "1.3",
      "date": "2027-01-02",
      "en": "The room now has its fourth wall, so you can drag the background and walk all the way round the cat. The new side has a front door, a sofa, a big plant and a wall clock that shows the real time. The cat can jump up on the sofa to knead, sit, lie down or sleep.",

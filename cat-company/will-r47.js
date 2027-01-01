@@ -29,4 +29,9 @@ W('rReady', o => function* () { yield* o.call(this); if (this.room.ball.hand) { 
 W('rBub', o => function* () { this.tk0().b = 1; yield* o.call(this); if (this.spent('bub')) yield* end('bub')(this); });
 W('update', o => function (dt) { const w = this.rt && this.rt.w; if (w) for (const k in w) if (w[k].off > 0) w[k].off -= dt; o.call(this, dt); });
 W('lapse', o => function (s) { const w = this.ry().w; if (w) for (const k in w) { w[k].off -= s; if (s > 600) w[k].n = null; } return o.call(this, s); });
+// 瞓著咗：玩具一律冇反應，要摸醒、叫醒或者嚇醒先會玩。轉身嗰幾秒都當瞓緊
+W('sleepOn', o => function* (...a) { const q = this.act; this.zzA = q; yield* o.apply(this, a); if (this.zzA === q) this.zzA = null; });
+Object.defineProperty(B, 'deep', { value: function () { return !!(this.asleep || this.zzA && this.zzA === this.act); }, writable: true, configurable: true, enumerable: false });
+W('event', o => function (k, a) { if (this.deep()) { if (/^(wand|laser|ball)$/.test(k)) return; if (k === 'call') { this.log1('callz'); if (this.act && this.act.name === 'rcall') this.stopAct(), this.act = null; } } return o.call(this, k, a); });
+for (const k of ['ready', 'bubSee', 'tossed']) W(k, o => function (...a) { if (this.deep()) return; return o.apply(this, a); });
 })();

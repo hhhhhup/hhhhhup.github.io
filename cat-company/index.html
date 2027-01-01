@@ -126,10 +126,13 @@ html.arm{background:#5d757b}
 .edit #bar,.edit #top,.edit #need{visibility:hidden}
 #v{-webkit-touch-callout:none}
 #bar,#top,#who{transition:opacity .8s}
+#top .ib{background:rgba(246,239,225,.56);box-shadow:0 2px 8px rgba(20,24,22,.16);transition:transform .15s,background .25s}#top .ib:hover,#top .ib:focus-visible,#top .ib:active{background:var(--pap)}
+#bFull{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));z-index:3;opacity:0;pointer-events:none;transition:opacity .3s,transform .15s}#bFull.on,#bFull:focus-visible{opacity:1;pointer-events:auto}#bFull .b{display:none}#bFull.fs .a{display:none}#bFull.fs .b{display:block}.edit #bFull,.desk #bFull,.arm #bFull{display:none}@media(max-width:1180px){#bFull{bottom:calc(max(14px,env(safe-area-inset-bottom,0px)) + 92px)}}
 .quiet #bar,.quiet #top,.quiet #need,.quiet #hi{opacity:0}
 .quiet #v{cursor:none!important}
 @media(max-width:900px){#bar{justify-content:flex-start}.tb{width:60px}}
 </style>
+<button class="ib" id="bFull" hidden title="全螢幕" aria-label="全螢幕"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="a" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="b" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button>
 <p id="tip" role="status"></p>
 <nav id="bar" aria-label="同貓互動"></nav>
 <style>
@@ -211,7 +214,7 @@ html.arm{background:#5d757b}
 #dres{margin:4px 0 0;font-size:15px}
 @media(max-width:640px){.dr{left:8px;right:8px;top:auto;bottom:8px;width:auto;height:58%}@keyframes in{from{transform:translateY(40px)}}}
 </style>
-<aside class="dr" id="dCat" hidden aria-label="揀貓"><header><h2 id="dT">揀隻貓返屋企</h2><span id="ver" style="margin:0 auto 0 10px;font-size:13px;opacity:.65">v1.3</span><button class="x" id="xCat" aria-label="閂">×</button></header><div class="bd">
+<aside class="dr" id="dCat" hidden aria-label="揀貓"><header><h2 id="dT">揀隻貓返屋企</h2><span id="ver" style="margin:0 auto 0 10px;font-size:13px;opacity:.65">v1.3.1</span><button class="x" id="xCat" aria-label="閂">×</button></header><div class="bd">
 <div id="gCatsW" hidden><h3 style="margin-top:4px">屋企啲貓</h3><div class="gr" id="gCats" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div><p class="nt" id="nCats"></p><button class="alt" id="bOut" hidden style="width:100%;margin-top:6px"></button></div>
 <h3><label for="fnm">佢叫咩名？</label></h3><input id="fnm" maxlength="12" autocomplete="off" spellcheck="false">
 <h3>文字</h3><div class="gr" id="gLang" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button class="ch" data-lang="std" aria-pressed="true">書面語</button><button class="ch" data-lang="yue" aria-pressed="false">粵語</button></div>
@@ -232,11 +235,11 @@ html.arm{background:#5d757b}
 <script src="house-r46.js"></script>
 <script src="catmesh-r46.js"></script>
 <script src="rig-r46.js"></script>
-<script src="room-r44.js"></script>
+<script src="room-r47.js"></script>
 <script src="voices.js"></script>
 <script src="haptic-r33.js"></script>
 <script src="sound-r44.js"></script>
-<script src="brain-r46.js"></script>
+<script src="brain-r47.js"></script>
 <script src="habits-r39.js"></script>
 <script src="play-r36.js"></script>
 <script src="mood-r39.js"></script>
@@ -250,12 +253,12 @@ html.arm{background:#5d757b}
 <script src="toss-r40.js"></script>
 <script src="bubble-r40.js"></script>
 <script src="rhythm-r39.js"></script>
-<script src="will-r40.js"></script>
+<script src="will-r47.js"></script>
 <script src="climate-r45.js"></script>
 <script src="sofa-r46.js"></script>
 <script src="orbit-r46.js"></script>
 <script src="album-r39.js"></script>
-<script src="text-r46.js"></script>
-<script src="app-r46.js"></script>
+<script src="text-r47.js"></script>
+<script src="app-r47.js"></script>
 </body>
 </html>
