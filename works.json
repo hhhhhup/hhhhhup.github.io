@@ -429,6 +429,12 @@
    },
    "versions": [
     {
+     "v": "1.3",
+     "date": "2027-01-02",
+     "en": "The room now has its fourth wall, so you can drag the background and walk all the way round the cat. The new side has a front door, a sofa, a big plant and a wall clock that shows the real time. The cat can jump up on the sofa to knead, sit, lie down or sleep.",
+     "zh": "房間加上第四面牆，拖一拖背景就可以圍着貓貓轉一整圈。新的一面有大門、沙發、大盆栽，還有顯示真實時間的掛鐘。貓貓會跳上沙發踩奶、坐着、躺着，或者睡一覺。"
+    },
+    {
      "v": "1.2.1",
      "date": "2027-01-01",
      "en": "The home button and the indoor temperature now sit together at the top right. Turn on the heater and the room warms up slowly.",

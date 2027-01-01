@@ -247,7 +247,7 @@ N.Rig = class {
     const dy = wrapA(this.yaw - this.lastYaw); this.lastYaw = this.yaw; this.yr = lerp(this.yr, dt > 1e-4 ? dy / dt : 0, 1 - Math.exp(-dt * 14));
     let bw = clamp(this.yr * this.spineL * B.size / Math.max(this.speed, 2.3) * .95, -1.25, 1.25); if (this.lead != null) bw = clamp(bw, -Math.abs(this.lead) * 1.5, Math.abs(this.lead) * 1.5); const bend = sp(this.bend, bw * (1 - lie), 8.5, .8, dt), lean = sp(this.lean, clamp(this.yr * this.speed * .011, -.24, .24), 7, .8, dt);
     // 望側面嗰陣，肩膊會跟住擰少少
-    const tw = sp(this.twist, clamp(this.hY.x[0] * this.lookW, -2.2, 2.2) * .40 * (1 - lie) * (1 - loco * .6), 4.6, .85, dt);
+    const tw = sp(this.twist, clamp(this.hY.x[0] * this.lookW * .40, -.5, .5) * (1 - lie) * (1 - loco * .6), 4.6, .85, dt);
     // ---- 企定都唔會死板：重心慢慢轉移 ----
     if ((this.stT = (this.stT || 0) - dt) < 0) { this.stG = this.stG > .5 ? .10 : 1; this.stT = this.stG > .5 ? 1.2 + Math.random() * 2 : 2 + Math.random() * 4; } const idle = (1 - loco) * (this.calm ? .2 : 1) * (1 - lie * .7) * sp(this.stC = this.stC || S1(1), this.stG, 1.6, 1, dt), idle0 = (1 - loco) * (this.calm ? .2 : 1) * (1 - lie * .7); if ((this.wsT -= dt) < 0) { this.wsT = 4 + Math.random() * 8; this.wsG = [-1, 0, 1][Math.random() * 3 | 0]; } const ws = sp(this.ws, this.wsG, 2.1, .8, dt) * idle0, hi = sstep(1.2, 1.9, p[1]);
     const wg = sp(this.wigC, this.wiggle, 9, 1, dt), wig = wg * Math.sin(t * 15.5), shk = sp(this.shakeC, this.shakeW, 9, 1, dt);
@@ -275,7 +275,7 @@ N.Rig = class {
     const nb = Cp.clone().add(this.neckO.clone().applyQuaternion(Cq)), hq0 = eul(p[11] * D, p[12] * D, p[13] * D);
     if (this.look && this.lookW > .001) {
       const loc = this.look.clone().applyMatrix4(world.clone().invert()), hc = this.lastHC || nb.clone().add(V(0, .6, .6)), d = loc.sub(hc);
-      const ty = Math.atan2(d.x, d.z), by = p[7] * D; const yl = ['sit', 'slouch'].includes(this.stage) ? 2.25 : 1.6; let ya = wrapA(ty - by); if (this.hT && Math.abs(ya) > 2.5 && ya * this.hT.ty < 0) ya = Math.sign(this.hT.ty) * yl; this.tYaw = clamp(ya, -yl, yl) + by * (1 - lie); this.tPit = clamp(-Math.atan2(d.y, Math.hypot(d.x, d.z)), -.95, this.stage === 'chin' ? .08 : this.poseName === 'chin' ? .3 : 1.0);   // 下巴擱住雙手：淨係隻眼望落去，個頭唔會插入檯面
+      const ty = Math.atan2(d.x, d.z), by = p[7] * D; const yl = ['sit', 'slouch'].includes(this.stage) ? 1.95 : 1.6; let ya = wrapA(ty - by); if (this.hT && Math.abs(ya) > 2.5 && ya * this.hT.ty < 0) ya = Math.sign(this.hT.ty) * yl; this.tYaw = clamp(ya, -yl, yl) + by * (1 - lie); this.tPit = clamp(-Math.atan2(d.y, Math.hypot(d.x, d.z)), -.95, this.stage === 'chin' ? .08 : this.poseName === 'chin' ? .3 : 1.0);   // 下巴擱住雙手：淨係隻眼望落去，個頭唔會插入檯面
     } else { this.tYaw = 0; this.tPit = 0; }
     const hr = this.headRate || 6, hT = this.hT; hT.t += dt; { const e = Math.hypot(this.tYaw - hT.ty, (this.tPit - hT.tp) * 1.2), thr = hr > 10 ? .045 : loco > .4 ? .05 : .13, u = Math.min(1, hT.t / hT.d);
       if (e > thr && u > .55 || e > .035 && hT.t > hT.d + .9) { const k = smoother(u); hT.fy = lerp(hT.fy, hT.ty, k); hT.fp = lerp(hT.fp, hT.tp, k); hT.ty = this.tYaw; hT.tp = this.tPit; hT.t = 0; const amp = Math.hypot(hT.ty - hT.fy, hT.tp - hT.fp); hT.d = clamp((2.0 / hr) * (.42 + amp * .75), .07, 1.6); } }

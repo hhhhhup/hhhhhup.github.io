@@ -51,7 +51,7 @@ uniform mat4 uB[NB]; attribute vec4 si, sw;
 mat4 skinM(){ return uB[int(si.x)]*sw.x+uB[int(si.y)]*sw.y+uB[int(si.z)]*sw.z+uB[int(si.w)]*sw.w; }
 uniform float uMelt;
 uniform vec4 uEdge; // 高處嘅邊：xy 中心、z 半徑（負數＝x 大過 xy.x 就係外面）、w 下面嗰層地面。伸出邊外嘅部分唔好壓平
-float flr(vec3 w, float fl){ float d=uEdge.z>0.?distance(w.xz,uEdge.xy)-uEdge.z:uEdge.z<0.?w.x-uEdge.x:0.; d=clamp(d/.45,0.,1.); return mix(fl,uEdge.w,d*d); }
+float flr(vec3 w, float fl){ float d=uEdge.z>0.?distance(w.xz,uEdge.xy)-uEdge.z:uEdge.z<-1.5?uEdge.y-w.z:uEdge.z<0.?w.x-uEdge.x:0.; d=clamp(d/.45,0.,1.); return mix(fl,uEdge.w,d*d); }
 // 貼地嗰面壓扁、向兩邊鬆開（頭同腳掌除外）
 vec3 soft(vec3 w, vec3 n, float y0, float fl){ float mk=smoothstep(.5,.95,y0)*uMelt*(1.-clamp(dot(step(vec4(4.5),si)*step(si,vec4(8.5)),sw)*1.3,0.,1.)); if(mk<.01) return w; float k=.32*mk, h=w.y-fl, q=.5*(h+sqrt(h*h+k*k)); w.xz+=n.xz*(q-h)*.75; w.y=fl+q; return w; }`;
 const LIDF = `

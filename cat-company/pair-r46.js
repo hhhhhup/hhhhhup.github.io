@@ -13,7 +13,7 @@ const pr = N.pair = { scr: (b, p) => (b.rig.headW || b.rig.pos).distanceTo(p) / 
 const free = b => { const a = b.act; return a && a.prio < 2 && !a.lock && b.awakeNow() && !b.level && !b.rig.air && !b.held && !b.asleep && !/^(aEat|aDrink|aToilet|aBeg|o_|x_|aHair|aCup|pose|aScreen|aWindow|aBox)/.test(a.name) && b.fear < .35 && (b.mad || 0) < .4; };
 // 大家爭住用嘅嘢
 const RES = { food: /^(aEat|rfood|aBeg)$/, water: /^(aDrink|o_wet)$/, lit: /^(aToilet|o_sand)$/, bench: /^(aWindow|o_win|o_hop|o_aim|aCup|x_view)$/, post: /^(aScratch|o_claw|aDangle|aPost|aPerchOn|x_king)$/, mouse: /^(aGift|o_miss|aPlay)$/, bed: /^aSleep$/, sun: /^aBask$/ };
-const uses = (b, k) => { const n = b.act && b.act.name; if (!n) return false; if (k === 'bench' && b.level > 2 && b.level < 5.5 || k === 'post' && b.level > 5.5) return true; if (k === 'lit' && b.room.lit && b.room.lit.inside(b.rig.pos.x, b.rig.pos.z)) return true; return RES[k].test(n); };
+const uses = (b, k) => { const n = b.act && b.act.name; if (!n) return false; if (k === 'bench' && b.level > 2 && b.level < 5.5 && !b.onSofa || k === 'post' && b.level > 5.5) return true; if (k === 'lit' && b.room.lit && b.room.lit.inside(b.rig.pos.x, b.rig.pos.z)) return true; return RES[k].test(n); };
 const inBed = b => { const q = b.room.bed; return !b.level && !b.desk && Math.hypot(b.rig.pos.x - q.x, b.rig.pos.z - q.z) < 2 * q.k; };
 
 // ============================================================ 兩隻一齊嘅戲：A 係主動嗰隻，B 係另一隻
