@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>拾風信差</title>
+<meta name="description" content="用鏡頭和雙臂玩的飛行冒險。扮小滿飛過里斯本和庫拉索，派信、降落、認識真實的城市。A flying adventure played with your arms and a camera, over Lisbon and Curaçao.">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--t:min(1vh,.62vw);--ink:#16324a;--cream:#fff5e0;--coral:#e4573b}
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#8cc6df;color:var(--cream);color-scheme:light;font-family:"Chiron GoRound TC","PingFang HK","Noto Sans TC","Microsoft JhengHei",sans-serif;font-weight:700;touch-action:none;user-select:none}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+.fx{position:fixed;inset:0;pointer-events:none}
+#white{background:#fff;opacity:0}
+#vig{background:radial-gradient(ellipse at 50% 50%,transparent 52%,rgba(10,30,60,.55) 100%);opacity:0}
+button{font:inherit;color:var(--cream);border:0;cursor:pointer;min-height:44px}
+button:focus-visible{outline:4px solid #ffd15c;outline-offset:3px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas><div class="fx" id="vig"></div><div class="fx" id="white"></div>
+
+<style>
+#cover{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:calc(var(--t)*6) calc(var(--t)*7)}
+#cover h1{margin:0;font-weight:900;font-size:calc(var(--t)*17);line-height:1.02;color:#fff;text-shadow:0 calc(var(--t)*.5) calc(var(--t)*3) rgba(13,56,96,.55)}
+#cover p{margin:calc(var(--t)*1.6) 0 0;font-size:max(16px,calc(var(--t)*3.5));line-height:1.45;max-width:20em;text-shadow:0 1px calc(var(--t)*1.6) rgba(8,40,74,.85)}
+.go{display:flex;flex-wrap:wrap;gap:calc(var(--t)*2);align-items:center}
+.go button{font-size:max(17px,calc(var(--t)*4));padding:calc(var(--t)*2) calc(var(--t)*4.4);border-radius:calc(var(--t)*1.6);background:var(--coral);font-weight:900}
+.go button.b{background:var(--ink)}
+.go button.c{background:none;font-size:max(16px,calc(var(--t)*2.9));text-decoration:underline;text-underline-offset:.3em;padding-inline:calc(var(--t)*1.5);text-shadow:0 1px 8px rgba(8,40,74,.9)}
+#cover button:disabled{opacity:.45;cursor:default}
+.st{display:flex;flex-wrap:wrap;gap:calc(var(--t)*1.4);margin-bottom:calc(var(--t)*2.2)}
+.st button{background:rgba(22,50,74,.55);padding:calc(var(--t)*1.2) calc(var(--t)*2.8);border-radius:calc(var(--t)*1.2);font-size:max(16px,calc(var(--t)*3))}
+.st button.on{background:#fff5e0;color:var(--ink);font-weight:900}
+#load{font-size:max(16px,calc(var(--t)*2.8));margin-top:calc(var(--t)*1)}#load div{height:10px;border-radius:5px;background:rgba(255,255,255,.35);width:min(420px,70vw);margin-top:8px;overflow:hidden}#bar{display:block;height:100%;width:0;background:#ffd34d}
+#msg{flex-basis:100%;font-size:max(16px,calc(var(--t)*2.8));min-height:1.5em;text-shadow:0 1px 8px rgba(8,40,74,.95)}
+</style>
+<section id="cover">
+  <div><h1>拾風信差</h1><p>第一站：葡萄牙里斯本。張開雙臂，把聲音送回一座安靜的城市。</p></div>
+  <div><div class="st" role="group" aria-label="選擇關卡"><button id="sL" class="on">第一站　里斯本</button><button id="sC">第二站　庫拉索</button><button id="sP">序章　晾衣峽</button></div>
+  <div class="go"><button id="bCam">開鏡頭飛</button><button id="bKey" class="b">用鍵盤試飛</button><button id="bRt" class="c" hidden>路線：全島</button><button id="bVoice" class="c">廣東話旁白：開</button><button id="bTry" class="c">試聽／換聲</button><button id="bEn" class="c">英文地名：同一把聲</button><button id="bMus" class="c">音樂：細聲</button><div id="msg">站離鏡頭約兩米，兩邊留出張開手臂的位置。影像只留在這部電腦。</div></div>
+  <div id="load"><span>正在砌好里斯本的一磚一瓦</span><div><i id="bar"></i></div></div></div>
+</section>
+
+<style>
+#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px calc(var(--t)*1.2) rgba(8,34,66,.8)}
+#num{position:absolute;left:calc(var(--t)*4);top:calc(var(--t)*3);font-size:max(16px,calc(var(--t)*3));line-height:1.25;font-variant-numeric:tabular-nums}
+#num b{font-size:calc(var(--t)*8.5);font-weight:900;line-height:1}
+#right{position:absolute;right:calc(var(--t)*3);top:calc(var(--t)*3);width:calc(var(--t)*40);text-align:right;font-size:max(16px,calc(var(--t)*3.2))}
+#mini{width:calc(var(--t)*26);margin-left:auto;border-radius:calc(var(--t)*1.6);display:block;margin-bottom:calc(var(--t)*1)}
+#say{position:absolute;left:50%;top:calc(var(--t)*4);transform:translateX(-50%);width:min(56vw,calc(var(--t)*95));text-align:center;font-size:max(17px,calc(var(--t)*4.1));line-height:1.35;opacity:0;transition:opacity .35s}
+#place{position:absolute;left:calc(var(--t)*4);top:calc(var(--t)*19);opacity:0;transition:opacity .4s;max-width:44vw}
+#place b{display:block;font-size:calc(var(--t)*6.4);font-weight:900;line-height:1.1;color:#fff}#place i{font-style:normal;font-size:max(16px,calc(var(--t)*3));color:#ffe2a6}
+#place small{display:block;font-size:max(14px,calc(var(--t)*2.3));color:#fff5e0}
+#clue{position:absolute;right:calc(var(--t)*3);top:calc(var(--t)*30);width:calc(var(--t)*40);background:#fff5e0;color:var(--ink);text-shadow:none;border-radius:calc(var(--t)*1.6);padding:calc(var(--t)*2) calc(var(--t)*2.4);font-size:max(16px,calc(var(--t)*3.3));line-height:1.4;opacity:0;transition:opacity .4s}#clue em{display:block;font-style:normal;color:#1f6f78;margin-top:.3em;font-size:.88em}#clue b{display:block;color:var(--coral);font-weight:900}
+#cue{position:absolute;left:0;right:0;bottom:calc(var(--t)*4);display:flex;justify-content:center;align-items:center;gap:calc(var(--t)*2.5);opacity:0;transition:opacity .25s}
+#cue canvas{width:calc(var(--t)*17);height:calc(var(--t)*17)}
+#cue span{font-size:max(26px,calc(var(--t)*8.6));font-weight:900;color:#fff}
+#mmap{position:fixed;left:calc(var(--t)*3);bottom:calc(var(--t)*3);width:calc(var(--t)*35);pointer-events:none;display:flex;flex-direction:column-reverse;gap:calc(var(--t)*.8)}#mapC{width:100%;display:block}#mapN{min-height:calc(var(--t)*3);line-height:1.2;text-shadow:0 1px calc(var(--t)*1.2) rgba(8,34,66,.9)}#mapN b{font-size:max(16px,calc(var(--t)*2.9));font-weight:900;color:#fff;margin-right:.5em}#mapN span{font-size:max(13px,calc(var(--t)*2));color:#ffe2a6}
+#keys{position:absolute;left:calc(var(--t)*4);bottom:calc(var(--t)*45);font-size:max(14px,calc(var(--t)*2.2));line-height:1.5;max-width:11em}
+#tool{position:fixed;right:calc(var(--t)*3);bottom:calc(var(--t)*3);display:flex;gap:10px}
+#tool button{background:rgba(22,50,74,.72);border-radius:12px;padding:8px 16px;font-size:max(15px,calc(var(--t)*2.3))}
+</style>
+<div id="hud" hidden>
+  <div id="num"><b id="spd">0</b> 公里／小時<br>高度 <span id="alt">0</span> 米</div>
+  <div id="right"><canvas id="mini" width="260" height="195" hidden></canvas><span id="let">風信 0</span></div>
+  <div id="say" aria-live="polite"></div><div id="place"></div><div id="clue"><b>線索</b><span id="clueT"></span><em>唔準的箭嘴，永遠指着相反方向！</em></div>
+  <div id="cue"><canvas id="fig" width="220" height="220"></canvas><span id="cueT"></span></div>
+  <div id="keys">左右鍵：傾側<br>上鍵：舉手爬升<br>下鍵：收翼俯衝／降落<br>空白鍵：拍翼／跳</div>
+</div>
+<div id="mmap" hidden><canvas id="mapC" width="440" height="440" role="img" aria-label="小地圖，北面向上"></canvas><div id="mapN"></div></div>
+<div id="tool" hidden><button id="bMap">收起地圖</button><button id="bView">換視角</button><button id="bPause">暫停</button></div>
+
+<style>
+#end,#pause{position:fixed;inset:0;display:flex;align-items:center;justify-content:flex-start;padding:calc(var(--t)*7);background:linear-gradient(90deg,rgba(18,28,70,.82),rgba(18,28,70,.35) 62%,transparent)}
+#end h2,#pause h2{margin:0;font-size:calc(var(--t)*10);font-weight:900;line-height:1.1}
+#end p{font-size:max(17px,calc(var(--t)*3.6));line-height:1.5;margin:calc(var(--t)*2) 0;max-width:19em}
+#end dl{display:grid;grid-template-columns:auto auto;gap:calc(var(--t)*.8) calc(var(--t)*4);justify-content:start;margin:calc(var(--t)*2) 0 calc(var(--t)*4);font-size:max(17px,calc(var(--t)*3.6))}
+#end dd{margin:0;font-weight:900;color:#ffd58a;font-variant-numeric:tabular-nums}
+#pause .go{margin-top:calc(var(--t)*4)}
+</style>
+<section id="end" hidden><div><h2>第一封信，送到了</h2><p>信一打開，風就跑出來。你看，全島的風車都轉了。</p><dl><dt>最快速度</dt><dd id="eS"></dd><dt>最高</dt><dd id="eA"></dd><dt>貼海飛行</dt><dd id="eK"></dd><dt>拾到風信</dt><dd id="eL"></dd><dt>撞飛衣服</dt><dd id="eC"></dd></dl><div class="go"><button id="bAgain">再飛一次</button></div></div></section>
+<section id="pause" hidden><div><h2>休息一下</h2><div class="go"><button id="bRes">繼續飛</button><button id="bQuit" class="b">重新開始</button></div></div></section>
+<style>
+#card{position:fixed;inset:0;background:#123b57}
+#cardV{position:absolute;inset:0 0 34vh;overflow:hidden}#cardI,#cardM{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#cardI{animation:pan 16s linear forwards}@keyframes pan{from{transform:scale(1.02)}to{transform:scale(1.12) translate(-1.2%,-1%)}}
+#card.live{background:none}
+#cardB{position:absolute;left:0;right:0;bottom:0;min-height:34vh;padding:calc(var(--t)*2.6) calc(var(--t)*7) calc(var(--t)*3);background:#123b57}#card.live #cardB{background:linear-gradient(transparent,rgba(10,34,58,.92) 40%);padding-top:calc(var(--t)*10)}
+#cardB h2{margin:0 0 calc(var(--t)*1);font-weight:900;font-size:calc(var(--t)*7.4);line-height:1.1;color:#fff}
+#cardB p{margin:0;font-size:max(18px,calc(var(--t)*4.3));line-height:1.42;max-width:36em;min-height:2.84em;text-wrap:pretty}
+#cardE{font-style:normal;font-size:.52em;color:#ffe2a6;font-weight:700}.sk{display:flex;gap:10px;align-items:center;margin-top:calc(var(--t)*1)}.sk button{background:rgba(255,255,255,.16);border-radius:10px;padding:6px 16px;font-size:max(14px,calc(var(--t)*2.1))}.sk button:hover{background:rgba(255,255,255,.3)}
+#dots{display:flex;gap:8px;margin-right:auto}#dots i{width:calc(var(--t)*5);height:6px;border-radius:3px;background:rgba(255,255,255,.3)}#dots i.on{background:#ffd34d}
+#quiz{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:calc(var(--t)*5) calc(var(--t)*6);background:linear-gradient(rgba(18,28,70,.82),rgba(18,28,70,.25) 45%,rgba(18,28,70,.6))}
+#quiz h2{margin:calc(var(--t)*.6) 0 0;font-size:calc(var(--t)*7.4);font-weight:900;line-height:1.2;color:#fff}#qN{font-size:max(16px,calc(var(--t)*3.2));color:#ffe2a6}
+.an{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(var(--t)*5)}
+.an button{--f:0;position:relative;overflow:hidden;background:#fff5e0;color:var(--ink);border-radius:calc(var(--t)*2.4);padding:calc(var(--t)*4) calc(var(--t)*3.5);text-align:left;display:flex;gap:calc(var(--t)*3);align-items:center}
+.an button::before{content:"";position:absolute;inset:0;background:#ffd34d;transform-origin:left;transform:scaleX(var(--f))}.an button>*{position:relative}
+.an em{font-style:normal;flex:none;background:var(--ink);color:#fff;border-radius:calc(var(--t)*1.4);padding:calc(var(--t)*1.6) calc(var(--t)*2);font-size:max(16px,calc(var(--t)*3.6));font-weight:900}
+.an em canvas{display:block;width:calc(var(--t)*19);height:calc(var(--t)*19)}.an em i{display:block;font-style:normal;text-align:center}
+.an b{display:block;font-size:calc(var(--t)*6);font-weight:900;line-height:1.15}.an span{font-size:max(16px,calc(var(--t)*3.3))}
+.an .ok{background:#8fd694}.an .no{background:#e7b3a6}
+#qW{font-size:max(18px,calc(var(--t)*4.2));line-height:1.4;min-height:2.8em;margin:0;max-width:40em}
+#rep{position:fixed;inset:0;overflow:auto;background:#123b57;padding:calc(var(--t)*3.5) calc(var(--t)*5);display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:calc(var(--t)*2.4) calc(var(--t)*3);align-content:safe center}
+#rep h2{grid-column:1/-1;margin:0;font-weight:900;font-size:calc(var(--t)*7);line-height:1.1;color:#fff}
+#rMap{width:100%;display:block;border-radius:calc(var(--t)*1.6)}#rep small{display:block;margin-top:8px;font-size:max(14px,calc(var(--t)*2));line-height:1.45;color:#cfe3ea}
+#pics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:calc(var(--t)*1.3)}#pics figure{margin:0;opacity:0;animation:pop .5s forwards}@keyframes pop{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+#pics canvas{width:100%;display:block;border-radius:8px;border:3px solid #fff5e0}#pics figcaption{font-size:max(13px,calc(var(--t)*1.9));line-height:1.3;margin-top:4px}
+#rep dl{display:flex;flex-wrap:wrap;gap:calc(var(--t)*1) calc(var(--t)*3.4);margin:calc(var(--t)*2) 0;font-size:max(15px,calc(var(--t)*2.5))}#rep dl div{display:flex;gap:.5em;align-items:baseline}#rep dd{margin:0;font-weight:900;color:#ffd34d;font-size:1.5em;font-variant-numeric:tabular-nums}
+#rep.many #pics{grid-template-columns:repeat(5,minmax(0,1fr));gap:calc(var(--t)*.9)}#rep.many #pics canvas{border-width:2px}#rep.many dl{gap:calc(var(--t)*.5) calc(var(--t)*2.6);margin:calc(var(--t)*1.2) 0;font-size:max(14px,calc(var(--t)*2.1))}
+@media(max-width:820px){#rep{grid-template-columns:minmax(0,1fr);align-content:start}}
+</style>
+<section id="card" hidden><div id="cardV"><img id="cardI" alt=""><canvas id="cardM"></canvas></div><div id="cardB"><h2><span id="cardT"></span> <i id="cardE"></i></h2><p id="cardS"></p><div class="sk"><div id="dots"></div><button id="skip1">下一頁</button><button id="skipA">跳過介紹</button></div></div></section>
+<section id="quiz" hidden><div><div id="qN"></div><h2 id="qT"></h2></div><div class="an"><button id="qA"><em><canvas id="hA" width="220" height="220" role="img" aria-label="紅鸛提起左腳"></canvas><i id="lA">左腳</i></em><div><b></b><span></span></div></button><button id="qB"><em><canvas id="hB" width="220" height="220" role="img" aria-label="紅鸛提起右腳"></canvas><i id="lB">右腳</i></em><div><b></b><span></span></div></button></div><p id="qW" aria-live="polite"></p></section>
+<section id="rep" hidden><h2>里斯本飛行紀錄</h2><div><canvas id="rMap"></canvas><small data-c="cur" hidden>島的海岸線和各地點的位置是真的；為了飛得順，遊戲裏的距離縮短了，海灣、山形、岩洞和街道是簡化的。送信的市區鹽田也拉近了。居民和信都是故事。海岸線資料：Natural Earth。</small><small data-c="lis">市中心的地標按真實經緯度擺放。為了飛得順，大橋和貝倫塔拉近了：由商業廣場出發，真實距離分別約四公里和七公里。河岸和山形是簡化圖。海岸線資料：Natural Earth。</small></div>
+<div><div id="pics"></div><dl><div><dt>送到的信</dt><dd id="rN"></dd></div><div><dt>問答</dt><dd id="rQ"></dd></div><div><dt>最快時速</dt><dd id="rS"></dd></div><div><dt>貼水飛行（米）</dt><dd id="rK"></dd></div><div><dt>打招呼（人）</dt><dd id="rH"></dd></div><div><dt>接到點心</dt><dd id="rP"></dd></div><div><dt>音符／顏料</dt><dd id="rM"></dd></div></dl><div class="go"><button id="bAg2">再飛一次</button></div></div></section>
+<video id="vid" playsinline muted hidden></video>
+
+<!-- 返回主頁：在封面和暫停時出現，飛的時候收起 -->
+<style>
+#home{position:fixed;right:18px;top:16px;z-index:60;display:none;place-items:center;width:46px;height:46px;border-radius:14px;background:#16324a;color:#fff5e0}
+body:has(#cover:not([hidden])) #home,body:has(#pause:not([hidden])) #home,body:has(#rep:not([hidden])) #home{display:grid}
+@supports not selector(:has(a)){#home{display:grid}}
+#home svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}#home:focus-visible{outline:4px solid #ffd34d;outline-offset:3px}
+</style>
+<a id="home" href="../index.html" aria-label="主頁 Home" title="主頁 Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.500 12 5l8 6.500M6.500 10v9h11v-9"/></svg></a>
+<script>
+{ // 從中文主頁進來，就返回中文主頁
+  let zh = location.hash === '#zh';
+  try { if (zh) sessionStorage.setItem('home-zh', '1'); else if (location.hash === '#en') sessionStorage.removeItem('home-zh'); else zh = sessionStorage.getItem('home-zh') === '1'; } catch (e) {}
+  if (zh) document.getElementById('home').href = '../zh/index.html';
+}
+</script>
+<script src="three.min.js?v=0.60"></script>
+<script src="geo.js?v=0.60"></script>
+<script src="world.js?v=0.60"></script>
+<script src="voice.js?v=0.60"></script>
+<script src="pose.js?v=0.60"></script>
+<script src="city.js?v=0.60"></script>
+<script src="music.js?v=0.60"></script>
+<script src="flock.js?v=0.60"></script>
+<script src="lisbon.js?v=0.60"></script>
+<script src="minimap.js?v=0.60"></script>
+<script src="geo_cur.js?v=0.60"></script>
+<script src="will.js?v=0.60"></script>
+<script src="isla.js?v=0.60"></script>
+<script src="curacao.js?v=0.60"></script>
+<script src="game.js?v=0.60"></script>
+<script src="birdsound.js?v=0.60"></script>
+<script>Cur.sounds();</script>
+</body>
+</html>

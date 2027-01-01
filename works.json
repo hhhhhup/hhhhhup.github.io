@@ -18,6 +18,27 @@
  ],
  "works": [
   {
+   "id": "wind-courier",
+   "category": "experiments",
+   "chinese_page": false,
+   "en": {
+    "title": "Wind Courier",
+    "text": "Spread your arms and fly. Deliver letters over Lisbon, then bring the colour back to the island of Curaçao, with caves, flamingos and a floating bridge to land on. In Chinese. Needs a camera, or use a keyboard."
+   },
+   "zh": {
+    "title": "拾風信差",
+    "text": "張開雙臂就能飛。到里斯本派信，再飛去加勒比海的庫拉索，鑽岩洞、跟紅鸛並排飛、降落在浮橋上，把顏色送回小島。廣東話旁白。需要鏡頭，也可以用鍵盤。"
+   },
+   "versions": [
+    {
+     "v": "0.60",
+     "date": "2027-01-02",
+     "en": "First version online, with a prologue and two stops: Lisbon and the whole island of Curaçao.",
+     "zh": "首個網上版本，有序章和兩站：里斯本，以及庫拉索全島。"
+    }
+   ]
+  },
+  {
    "id": "foxlock",
    "category": "experiments",
    "chinese_page": false,
