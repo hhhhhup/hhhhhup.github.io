@@ -149,13 +149,19 @@
    "chinese_page": false,
    "en": {
     "title": "Camera Arcade",
-    "text": "Nine games played with your hands, face or whole body. Needs a camera."
+    "text": "Eight games played with your hands, face or whole body. Needs a camera."
    },
    "zh": {
     "title": "鏡頭遊戲機",
-    "text": "用手、臉或整個身體來玩的九個遊戲，需要鏡頭。"
+    "text": "用手、臉或整個身體來玩的八個遊戲，需要鏡頭。"
    },
    "versions": [
+    {
+     "v": "0.13",
+     "date": "2027-01-02",
+     "en": "Removed Meridian Voyage, which has its own place on the home page.",
+     "zh": "移走經緯號，可以直接在主頁開啟。"
+    },
     {
      "v": "0.12",
      "date": "2026-12-29",

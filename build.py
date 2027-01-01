@@ -1,15 +1,14 @@
 """Rebuilds the home, category and update pages from works.json.  Run: python3 build.py
 
-The home page shows up to four works per category, newest first.  A work with a
-"place" number in works.json stays at that position instead.  A category with
-more gets its own page and a "See more" link.  The FEATURE work opens the page
+The home page shows every work in each category, newest first.  A work with a
+"place" number in works.json stays at that position instead.  A category
+page made earlier is kept up to date, so old links keep working.  The FEATURE work opens the page
 with its own cover and introduction; its category may be null."""
 import json, os
 from datetime import date
 from html import escape as e
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 D = json.load(open('works.json', encoding='utf8'))
-MAX = 4
 FEATURE = 'cat-company'  # opens the home page: assets/<id>-cover.jpg, -cover-small.jpg for phones, and one picture per caption below
 HERO = ['micron-body', 'meridian-voyage']  # works named at the top; the picture is assets/hero.jpg and opens the first
 FONTS = 'https://fonts.googleapis.com/css2?family='
@@ -26,10 +25,10 @@ INTRO = {
    ('rest', '牠有自己的一天', '大半天都在睡，清晨和黃昏最精神。多養一隻，兩隻貓會由陌生慢慢混熟。')])}
 UI = {
  'en': dict(lang='en', href=FONTS + 'Figtree:wght@400&family=Source+Serif+4:opsz,wght@8..60,400&display=swap', serif='"Source Serif 4",Georgia,serif', sans='Figtree,"Helvetica Neue",Arial,sans-serif',
-  desc='Clocks, games and other small things that run in your browser.', hero='Clocks, games and other small things.', sub='Stand in front of the camera.<br>You move, they move.', upd='Updates', other='中文', home='Home', visit='Go and see the cat', olang='zh-Hant', more='See more', alt='A child leaps in a star jump, and two game characters on the screen copy the move',
+  desc='Clocks, games and other small things that run in your browser.', hero='Clocks, games and other small things.', sub='Stand in front of the camera.<br>You move, they move.', upd='Updates', other='中文', home='Home', visit='Go and see the cat', olang='zh-Hant', alt='A child leaps in a star jump, and two game characters on the screen copy the move',
   note='No sign-in, no ads and no added trackers. Settings and progress stay in your own browser. Pages load typefaces from Google, and Snowball Duel, Camera Arcade and Meridian Voyage load camera detection from Google and jsDelivr. The camera picture stays on your device. If you choose to answer by voice in Meridian Voyage, your browser usually sends the sound to Google or Apple.'),
  'zh': dict(lang='zh-Hant', href=FONTS + 'Noto+Sans+TC:wght@400&family=Noto+Serif+TC:wght@400&family=Source+Serif+4:opsz,wght@8..60,400&display=swap', serif='"Source Serif 4","Noto Serif TC","Songti TC",serif', sans='"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif',
-  desc='時鐘、遊戲和其他小玩意，打開瀏覽器就能玩。', hero='時鐘、遊戲，<br>和其他小玩意。', sub='站到鏡頭前，<br>你動，他們就跟着動。', upd='更新紀錄', other='English', home='主頁', visit='去看貓', olang='en', more='查看更多', alt='小朋友張開手腳跳起，螢幕裏兩個遊戲角色跟着做同一個動作',
+  desc='時鐘、遊戲和其他小玩意，打開瀏覽器就能玩。', hero='時鐘、遊戲，<br>和其他小玩意。', sub='站到鏡頭前，<br>你動，他們就跟着動。', upd='更新紀錄', other='English', home='主頁', visit='去看貓', olang='en', alt='小朋友張開手腳跳起，螢幕裏兩個遊戲角色跟着做同一個動作',
   note='不用登入，沒有廣告，也沒有加入追蹤程式。設定和進度只會儲存在你自己的瀏覽器。頁面會從 Google 載入字型，雪球對決、鏡頭遊戲機和經緯號會從 Google 和 jsDelivr 載入鏡頭偵測程式，鏡頭畫面不會離開你的裝置。如果在經緯號選擇用說話回答，瀏覽器通常會把聲音傳送到 Google 或 Apple。')}
 CSS = '''*{box-sizing:border-box;min-width:0}
 html{color-scheme:light;-webkit-text-size-adjust:100%}
@@ -43,7 +42,7 @@ img{display:block;width:100%;object-fit:cover}
 .top{display:flex;align-items:center;justify-content:space-between;gap:24px;padding-top:26px;padding-bottom:26px}
 .brand{display:block;padding:0 14px 0 2px}.brand img{width:auto;height:66px}
 nav{display:flex;gap:34px;color:#5c626d}
-nav a{padding:10px 0}nav a:hover,.more:hover{color:#2f6db5}
+nav a{padding:10px 0}nav a:hover{color:#2f6db5}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.62fr);align-items:center;gap:40px;padding-top:12px}
 .hero h1{font-size:42px;line-height:1.22;letter-spacing:-.01em}
 .hero p{margin-top:24px;font-size:19px;line-height:1.5;color:#626873}
@@ -64,7 +63,6 @@ section{padding-top:72px}
 .feat+.hero{padding-top:88px}
 .head{display:flex;align-items:baseline;justify-content:space-between;gap:20px;margin-bottom:20px}
 .head h2{font-size:33px;line-height:1.25}
-.more{color:#2f6db5;padding:8px 0}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
 .card{display:flex;flex-direction:column;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 1px 2px rgba(28,34,48,.05),0 8px 26px rgba(28,34,48,.06);transition:box-shadow .3s}
 .card:hover{box-shadow:0 1px 2px rgba(28,34,48,.06),0 12px 34px rgba(28,34,48,.12)}
@@ -164,11 +162,9 @@ for L in UI:
     for c in cats:
         ws = sorted((w for w in D['works'] if w['category'] == c['id']), key=lambda w: w['versions'][-1]['date'], reverse=True)
         for w in sorted((w for w in ws if 'place' in w), key=lambda w: w['place']): ws.remove(w); ws.insert(w['place'] - 1, w)
-        more = ''
-        if len(ws) > MAX: more = f'<a class="more" href="{c["id"]}.html">{u["more"]} →</a>'
-        if more or os.path.exists(out + c['id'] + '.html'):  # an existing category page stays, so old links keep working
+        if os.path.exists(out + c['id'] + '.html'):  # an existing category page stays, so old links keep working
             write(c['id'] + '.html', c[L], f'<main class="wrap"><section><div class="head"><h2>{c[L]}</h2></div>\n{group(ws)}</section></main>')
-        b += f'<section id="{c["id"]}"><div class="head"><h2>{c[L]}</h2>{more}</div>\n{group(ws[:MAX])}</section>\n'
+        b += f'<section id="{c["id"]}"><div class="head"><h2>{c[L]}</h2></div>\n{group(ws)}</section>\n'
     write('index.html', u['hero'].replace('<br>', '').rstrip('.。'), b + '</main>')
     b = f'<main class="wrap log"><h1>{u["upd"]}</h1>\n'
     for w in sorted(D['works'], key=lambda w: w['versions'][0]['date'], reverse=True):

@@ -16,7 +16,7 @@ Clocks, games and other small things. Everything here is a static web page, with
 | Foxlock Holmes, a detective adventure with felt animals, played with the whole body through a camera (in written Chinese, with Cantonese or Mandarin voices) | `foxlock/` |
 | Thousand Fathoms, an ocean detective adventure played with the whole body through a camera, or with a home-made Bluetooth controller (in written Chinese, with Cantonese or Mandarin voices) | `fathom/` |
 | Lift Light, a dumbbell coach that checks form and counts reps through a camera (in written Chinese, with a Cantonese voice) | `lift-light/` |
-| Camera Arcade, nine camera games | its own repository, [camera-game](https://github.com/hhhhhup/camera-game) |
+| Camera Arcade, eight camera games | its own repository, [camera-game](https://github.com/hhhhhup/camera-game) |
 | Micron Voyage, a 3D trip through the body (in Mandarin, Cantonese or English) | `micron-voyage/` |
 | Micron Voyage: Body Edition, sixteen levels played with the whole body through a camera (in written Chinese or English) | `micron-body/` |
 
