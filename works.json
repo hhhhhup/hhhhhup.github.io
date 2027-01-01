@@ -106,6 +106,12 @@
    },
    "versions": [
     {
+     "v": "0.13.1",
+     "date": "2027-01-01",
+     "en": "Curls and the one-leg stand are picked up more reliably, and a misread word is fixed.",
+     "zh": "二頭彎舉和單腳站的感應更準確，並修正讀錯的字。"
+    },
+    {
      "v": "0.13",
      "date": "2027-01-01",
      "en": "The Cantonese voice no longer gets stuck. The Mandarin voice is gone.",

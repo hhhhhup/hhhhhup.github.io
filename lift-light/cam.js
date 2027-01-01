@@ -37,7 +37,7 @@ function feat(W, L, U) {
   F.tv = t.y / TL; F.leanS = Math.atan2(d(t, fw), Math.max(.01, t.y)) / RAD; F.lean = Math.max(0, F.leanS); F.roll = Math.atan2(d(t, ax), Math.max(.01, t.y)) / RAD;
   const leg = [0, 1].map(i => n(s(W[23 + i], W[25 + i])) + n(s(W[25 + i], W[27 + i]))), lg = (leg[0] + leg[1]) / 2; F.kneeGap = Math.abs(d(s(W[25], W[26]), ax)) / Math.max(.14, Math.abs(d(s(W[27], W[28]), ax))); F.hipH = (hp.y - Math.min(W[27].y, W[28].y)) / lg; 
   /* 2D 讀數（畫面上的高低）比深度準確得多，所以上下移動的動作都用它 */
-  const Y = i => (L[i].y + L[i + 1].y) / 2; F.hip2 = (Math.max(L[27].y, L[28].y) - Y(23)) / U; F.foot = [(L[28].y - L[27].y) / U, (L[27].y - L[28].y) / U]; F.tors = (Y(23) - Y(11)) / U; F.rise = (.3 - Y(11)) / U; F.down = -(Y(11) + Y(23)) / 2 / U + .5 / U; F.fore = (Y(13) - Y(15)) / U; F.elb = (Y(11) - Y(13)) / U; F.gap = n(s(W[15], W[16])) / Math.max(.2, n(s(W[11], W[12]))); F.body = Math.min(ang(W[11], W[23], W[27]), ang(W[12], W[24], W[28])); return F;
+  const Y = i => (L[i].y + L[i + 1].y) / 2; F.hip2 = (Math.max(L[27].y, L[28].y) - Y(23)) / U; F.foot = [(L[28].y - L[27].y) / U, (L[27].y - L[28].y) / U]; F.tors = (Y(23) - Y(11)) / U; F.rise = (.3 - Y(11)) / U; F.down = -(Y(11) + Y(23)) / 2 / U + .5 / U; F.fore = (Y(13) - Y(15)) / U; /* 彎舉：手腕高過手肘多少，或者手肘屈了多少，取較清楚的一個；啞鈴遮住手腕時仍然讀得到 */ F.curl = [0, 1].map(i => Math.max(((L[13 + i].y - L[15 + i].y) / U + .19) / .35, (150 - F.el[i]) / 105)); F.kneeUp = (L[26].y - L[25].y) / U; F.elb = (Y(11) - Y(13)) / U; F.gap = n(s(W[15], W[16])) / Math.max(.2, n(s(W[11], W[12]))); F.body = Math.min(ang(W[11], W[23], W[27]), ang(W[12], W[24], W[28])); return F;
 }
 /* 舉手選擇：手腕高過耳朵 */
 const handUp = i => Cam.seen && Cam.lm[15 + i].v > .3 && Cam.lm[15 + i].y < Cam.lm[7 + i].y - .01;

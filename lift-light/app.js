@@ -51,10 +51,12 @@ function calib(m, load, seated) { const R = [0, 1].map(side => [0, 1].map(s => {
 /* ---------- 數次數和看姿勢 ---------- */
 class Run {
   constructor(it, o = {}) { const m = this.m = MV[it.id], u = U(); this.it = it; this.cal = calib(m, it.load, it.seated && (m.seat || m.id === 'march')); this.alt = m.kind === 'alt'; this.reps = 0; this.nice = 0; this.streak = 0; this.best = 0; this.t = 0; this.idle = 0; this.held = 0; this.sd = [0, 1].map(() => ({ up: false, pk: 0, t: 0, base: 0, rest: 0, arm: true })); this.hi = { k: .7, a: .74, m: .66, s: .56 }[u.age] - (u.pain.length ? .06 : 0); this.hi *= m.hi || 1; const ro = (u.rom || {})[it.id]; if (ro) this.hi = Math.min(this.hi, ro); this.buf = []; this.bt = 0; this.shal = []; this.bad = []; this.ft = {}; this.faults = {}; this.flag = null; this.s = 0; this.ev = []; this.pks = []; this.n0 = 0; }
-  val(F, i) { const [a, b] = this.cal.q[i], d = this.sd[i], v = this.m.q(F, i); if (this.m.rel) { if (d.r0 === undefined) d.r0 = v; if (this.t < .7 && !d.up) d.r0 = lerp(d.r0, v, .3); return clamp((v - d.r0) / (b - a) * (this.m.gain || 1) - d.base, -.5, 1.5); } return clamp((v - a) / (b - a) - d.base, -.5, 1.5); }
+  val(F, i) { const [a, b] = this.cal.q[i], d = this.sd[i], v = this.m.q(F, i); if (this.m.rel) { if (d.r0 === undefined) d.r0 = v; return clamp((v - d.r0) / (b - a) * (this.m.gain || 1) - d.base, -.5, 1.5); } return clamp((v - a) / (b - a) - d.base, -.5, 1.5); }
+  /* 倒數時先記住站定的讀數，開始後就不會把已經抬起的腳當成站立 */
+  calm(F) { if (this.m.rel) for (const i of this.alt ? [0, 1] : [0]) { const d = this.sd[i], v = this.m.q(F, i); d.r0 = d.r0 === undefined ? v : lerp(d.r0, v, .1); } if (F.tors) this.tor0 = this.tor0 === undefined ? F.tors : lerp(this.tor0, F.tors, .1); }
   tick(F, dt) {
     this.t += dt; this.idle += dt; this.ev.length = 0; const m = this.m;
-    if (m.kind === 'hold') { this.val(F, 0); const on = m.hold(F, this); if (on) { this.held += dt; this.idle = 0; } this.s = clamp(this.val(F, 0)); this.on = on; return this.ev; }
+    if (m.kind === 'hold') { this.val(F, 0); if (m.hold(F, this)) this.off = 0; else this.off = (this.off || 0) + dt; const on = this.off < .35 && (this.on || !this.off); if (on) { this.held += dt; this.idle = 0; } this.s = clamp(this.val(F, 0)); this.on = on; return this.ev; }
     /* 站直時的讀數因人而異，開始前和每下之間慢慢修正 */
     if (this.tor0 === undefined) this.tor0 = F.tors; if (this.s < .12) this.tor0 = lerp(this.tor0, F.tors, .08);
     let top = -1; for (const i of this.alt ? [0, 1] : [0]) {
@@ -128,12 +130,12 @@ async function doStep(st, i, all) {
       }
     }
     if (cueT <= 0) { const k = Math.floor(run.t / 7) % m.cue.length; cue(m.cue[k][0]); }
-    if (hold) { if (!run.on && run.t > 2 && cueT <= 0) { setCue(m.id === 'balance' ? '提起一隻腳' : m.cue[0][0], 'bad', 2); if (run.t - nag > 5) { nag = run.t; speak(m.cue[0], 1); } } if (!half && run.held > st.sec / 2) { half = 1; if (m.id === 'balance') { const t = ['換另一隻腳', '轉另一隻腳']; setCue(t[0], 'ok', 3); say(t, 2); } } show(); return run.held >= st.sec || run.t > st.sec * 2.2; }
+    if (hold) { if (run.on && cueT <= 0) cue('很好，保持', 'ok'); if (!run.on && run.t > 2 && cueT <= 0) { setCue(m.id === 'balance' ? '提起一隻腳' : m.cue[0][0], 'bad', 2); if (run.t - nag > 5) { nag = run.t; speak(m.cue[0], 1); } } if (!half && run.held > st.sec / 2) { half = 1; if (m.id === 'balance') { const t = ['換另一隻腳', '轉另一隻腳']; setCue(t[0], 'ok', 3); say(t, 2); } } show(); return run.held >= st.sec || run.t > st.sec * 2.2; }
     if (timed) { show(); return run.t >= st.sec; }
     /* 看不到腳就提醒；一直數不到就自動放寬 */
     foot = l[27].v < .4 || l[28].v < .4 ? foot + dt : 0; if (foot > 3 && m.big && cueT <= 0 && !st.seated) { foot = -6; setCue('退後一點，要看到雙腳', 'bad', 3); speak(['退後一點，要看到雙腳', '退後少少，要見到對腳'], 2); }
     if (!run.reps && !eased && run.t > 12) { eased = 1; run.hi *= .65; }
-    show(); if (run.idle > 9 && run.idle - dt <= 9) { say(run.reps ? ['休息一下可以，再來', '抖一抖都得，再嚟'] : ['跟着我做，開始', '跟住我做，開始'], 2); }
+    show(); if (run.idle > 9 && run.idle - dt <= 9) { say(run.reps ? ['休息一下可以，再來', '休息一陣都得，再嚟'] : ['跟着我做，開始', '跟住我做，開始'], 2); }
     if (run.row >= 4 && run.reps >= 5) { st.broke = 1; return true; } if (!breath && run.reps === 4 && cueT <= 0 && !timed) { breath = 1; setCue('用力時呼氣，不要憋氣', '', 3); say(['用力時呼氣，不要憋氣', '用力嗰陣呼氣，唔好忍氣'], 1); } return run.reps >= goal || run.idle > 24;
   });
   if (G.sk) throw 'skip';
@@ -195,7 +197,7 @@ function finish(P) {
   $('#done').innerHTML = `<div class="in"><div class="lift"><img src="${THUMB[it.id]}" alt="${it.n[0]}"></div><div><h2>今天你舉起了</h2><div class="kg">${kg.toLocaleString()}<small>公斤</small></div><h2>等於${it.n[0]}${n > 1 ? `，舉 ${n} 次` : ''}</h2>
   <ul><li>${mins} 分鐘，完成 ${G.sets} 組，共 ${G.reps} 下</li>${G.follow ? '' : `<li>姿勢漂亮的有 ${pct}%，最長連續 ${best} 下</li>`}${tip ? `<li>下次留意：${tip.say[0]}</li>` : ''}${demo ? '<li>這是模擬學員的成績，不會計入你的紀錄</li>' : nx ? `<li>累積 ${u.total.toLocaleString()} 公斤，下一個目標是${nx.n[0]}</li>` : ''}</ul>
   ${u.course && !P.custom ? `<div class="weeks"><h3>${fin ? '課程完成，恭喜！' : '課程印章'}</h3>${stamps(u, u.n)}</div>` : ''}</div></div>${recap(u)}<div class="bar"><button class="big" id="dH">完成</button></div>`; $('#done').scrollTop = 0;
-  if (fin) { u.n = 0; Object.values(u.mv).forEach(s => s.slow = 0); } save(); show('done'); SND.win(); speak([`今天練完了，你舉起的重量，等於${it.n[0]}。休息一天，再來`, `今日你一共舉起咗${kg}公斤，等於${it.n[1]}。抖一日，再嚟過`], 2); $('#dH').onclick = leave; Cam.stop(); Cam.sim = null;
+  if (fin) { u.n = 0; Object.values(u.mv).forEach(s => s.slow = 0); } save(); show('done'); SND.win(); speak([`今天練完了，你舉起的重量，等於${it.n[0]}。休息一天，再來`, `今日你一共舉起咗${kg}公斤，等於${it.n[1]}。休息一日，再嚟過`], 2); $('#dH').onclick = leave; Cam.stop(); Cam.sim = null;
 }
 
 /* ---------- 暫停和彈窗 ---------- */
@@ -259,7 +261,7 @@ let lastT = 0; function frame(now) {
   if (G.scr === 'cover' && G.cs) { G.cs.size(...fit($('#cvC'))); const t = now / 1000, b = Math.sin(t * 1.6) * .5 + .5, H = G.ch[U().coach], J = H.pose({ ...STAND, y: .88 + b * .014, lean: -2, head: -6, ft: WIDE, kp: [[.4, 0, 1], [-.4, 0, 1]], u: [.42, .95, .05], f: [.02, 1, 0], g: [-1, 0, .1] }, raw); H.g.position.y = 0; G.el.position.set(0, (J.haL.y + J.haR.y) / 2 + .035, 0); G.el.rotation.z = Math.sin(t * .8) * .025; G.cs.render(raw); }
   if (G.scr !== 'work' || !G.H) return; beat.step(); const N = FAST; for (let k = 0; k < N; k++) {
     const dt = raw; if (G.paused) break; G.T += dt; if (Cam.sim) Cam.sim.skip = k < N - 1; Cam.tick(now + k, dt); if (G.sayT > 0 && (G.sayT -= dt) <= 0) $('#say').hidden = true;
-    if (G.skOn && G.both >= 0 && !G.follow && !Cam.sim) { G.both = handUp(0) && handUp(1) ? G.both + dt : 0; $('#bK').style.setProperty('--p', clamp(G.both / 1.2)); if (G.both > 1.2) { G.both = -1; SND.pick(); skipNow(); } } coachStep(dt); const ws = G.wait; G.wait = []; const keep = ws.filter(f => !f(dt)); G.wait.push(...keep); if (N > 1 && k % 4 === 3) { /* 測試加速時讓等待鏈前進 */ }
+    if (G.skOn && G.both >= 0 && !G.follow && !Cam.sim) { G.both = handUp(0) && handUp(1) ? G.both + dt : 0; $('#bK').style.setProperty('--p', clamp(G.both / 1.2)); if (G.both > 1.2) { G.both = -1; SND.pick(); skipNow(); } } if (G.run && !G.live && A.mode === 'idle' && Cam.seen) G.run.calm(Cam.F); coachStep(dt); const ws = G.wait; G.wait = []; const keep = ws.filter(f => !f(dt)); G.wait.push(...keep); if (N > 1 && k % 4 === 3) { /* 測試加速時讓等待鏈前進 */ }
   }
   if (Q.get('nr')) return; const cv = $('#cvV'), w = Math.round(cv.clientWidth * Math.min(pr, 1.5)), h = Math.round(cv.clientHeight * Math.min(pr, 1.5)); if (!G.follow && w > 2) { if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } drawCam(cv, { bad: G.live && G.run ? G.run.bad : [], good: G.live && G.run && !G.run.bad.length && G.run.s > G.run.hi }); }
   if (G.run) { const g = $('#gauge'); g.children[1].style.bottom = 8 + clamp(G.run.s) * 82 + '%'; g.children[2].style.bottom = 8 + A.s * 82 + '%'; g.children[0].style.height = (1 - G.run.hi) * 82 + 12 + '%'; }
