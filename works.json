@@ -405,6 +405,12 @@
    },
    "versions": [
     {
+     "v": "1.2",
+     "date": "2027-01-01",
+     "en": "The cat now lives by the weather of a city you choose. In the cold it curls up tighter and looks for sun and warmth; in the heat it stretches out on the wooden floor, tires sooner and drinks more. A heater appears on cold days and a fan on hot days, and the cat decides whether to join you there. The city is only used to look up the temperature.",
+     "zh": "貓貓會跟着你所選城市的氣溫生活：天冷時捲得更緊，會找太陽和暖和的地方；天熱時躺在木地板上，玩一會就累，喝水也多一些。天冷家裏會放暖爐，天熱會放風扇，點一下就能開關，貓會自己決定去不去。城市只用來查氣溫。"
+    },
+    {
      "v": "1.1",
      "date": "2026-12-30",
      "en": "The room is rebuilt in Blender: oak floor, wall panelling, new curtains and furniture, with soft light that follows the time of day. The window-seat cushion now comes in six designs, and the cat's own light matches the corner it is in.",

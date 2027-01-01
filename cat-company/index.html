@@ -90,7 +90,7 @@ html.arm{background:#5d757b}
 <style>.home{position:fixed;left:calc(12px + env(safe-area-inset-left,0px));top:calc(12px + env(safe-area-inset-top,0px));z-index:3;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:var(--ink);background:var(--pap);box-shadow:0 3px 12px rgba(20,24,22,.25);transition:opacity .8s}.home:hover{background:var(--pap2)}.home:focus-visible{outline:2px solid #fff;outline-offset:2px}#who{left:72px;max-width:min(400px,calc(100vw - 264px))}.quiet .home{opacity:0}.desk .home{display:none}@media(max-width:560px){#who{left:66px;max-width:calc(100vw - 182px)}}</style>
 <a class="home" id="home" href="../index.html" aria-label="返主頁" title="返主頁"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.500 12 5l8 6.500M6.500 10v9h11v-9"/></svg></a>
 <script>if(location.hash==='#zh')document.getElementById('home').href='../zh/index.html'</script>
-<div id="who"><div id="nr"><h2 id="nm"></h2><span id="md"></span><button id="sw" hidden><i id="swC"></i><span id="swN"></span></button></div><p id="st" role="status"></p><p id="hi"></p><ul id="need"></ul><p id="relL" hidden><span id="relT"></span><u><s id="relS"></s></u></p></div>
+<div id="who"><div id="nr"><h2 id="nm"></h2><span id="md"></span><button id="sw" hidden><i id="swC"></i><span id="swN"></span></button></div><p id="st" role="status"></p><p id="hi"></p><ul id="need"></ul><p id="relL" hidden><span id="relT"></span><u><s id="relS"></s></u></p><button id="wx" class="mild" hidden aria-label="氣溫同城市"><svg viewBox="0 0 24 24"><path d="M14 13.600V5.500a2.500 2.500 0 0 0-5 0v8.100a4.300 4.300 0 1 0 5 0Z"/><path d="M11.500 9v7.500M17.500 6h2.500M17.500 9.500h2.500"/></svg><span id="wxT"></span></button></div>
 <div id="top">
   <button class="ib" id="bCat" title="換貓" aria-label="換貓：揀品種、毛色、性格"><svg viewBox="0 0 24 24"><path d="M5 9.5V4l4 2.6a9.6 9.6 0 0 1 6 0L19 4v5.5c.7 1.1 1 2.2 1 3.4 0 4-3.6 7.1-8 7.1s-8-3.100-8-7.100c0-1.200.3-2.300 1-3.400Z"/><path d="M9 12v.6M15 12v.6M11 15.500l1 .8 1-.8"/></svg></button>
   <button class="ib" id="bLog" title="貓貓日記" aria-label="貓貓日記"><svg viewBox="0 0 24 24"><path d="M6 4h11a1.500 1.500 0 0 1 1.500 1.500V20H7.500A2.500 2.500 0 0 1 5 17.500V5a1 1 0 0 1 1-1ZM5 17.500A2.500 2.500 0 0 1 7.500 15h11M9 8.500h6"/></svg></button>
@@ -130,6 +130,25 @@ html.arm{background:#5d757b}
 </style>
 <p id="tip" role="status"></p>
 <nav id="bar" aria-label="同貓互動"></nav>
+<style>
+#wx{pointer-events:auto;display:flex;align-items:center;gap:5px;min-height:32px;margin:9px 0 0;padding:0 11px 0 7px;border:0;border-radius:12px;background:rgba(246,239,225,.94);color:#1e3238;text-shadow:none;font:inherit;font-size:13.5px;font-weight:500;white-space:nowrap;cursor:pointer;position:relative;transition:opacity .8s}
+#wx::after{content:"";position:absolute;inset:-6px}
+#wx[hidden]{display:none}#wx svg{width:19px;height:19px;fill:none;stroke:#5d7378;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#wx.cold svg{stroke:#3f78a8}#wx.warm svg{stroke:#c9822b}#wx.hot svg{stroke:#c0432d}
+.edit #wx{visibility:hidden}.quiet #wx{opacity:0;pointer-events:none}.arm #wx,.desk #wx,.arm #wxp,.desk #wxp,.arm #t-warm{display:none!important}
+#wxp{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(430px,calc(100vw - 20px));max-height:calc(100vh - 28px);overflow-y:auto;background:var(--pap);border-radius:22px;box-shadow:var(--sh);padding:8px 16px 14px;z-index:4;color:#1e3238}
+#wxp header{display:flex;align-items:center;justify-content:space-between}#wxp h2{font:700 23px/1.1 var(--hand);margin:0}#wxp p{margin:0}#wxN{font-size:19px;font-weight:700;line-height:1.4}#wxL{font-size:15px;line-height:1.55;margin-top:2px!important}
+#wxM{display:flex;gap:6px;margin:12px 0}#wxM button{flex:1;min-height:42px;border:0;border-radius:12px;background:rgba(120,110,90,.16);color:inherit;font:inherit;font-weight:700;font-size:15px;cursor:pointer;padding:0 4px}#wxM button[aria-pressed=true]{background:#33535c;color:#fff}
+#wxCL{display:flex;align-items:center;gap:12px;font-size:15px;font-weight:700}#wxC{flex:1;min-height:44px;border:0;border-radius:12px;background:#fff;color:inherit;font:inherit;font-size:16px;font-weight:500;padding:0 12px}
+#wxp .wn{font-size:13.5px;line-height:1.55;margin-top:7px;color:#4f5f63}#wxp .cr{font-size:12.5px}#wxp a{color:#2f5f6b}
+#wxR{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;padding-top:10px;border-top:1px solid rgba(60,40,20,.13);font-size:14.5px;line-height:1.5}#wxA{flex:none;min-height:42px;padding:0 18px;border:0;border-radius:12px;background:#c0662f;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.tb[hidden]{display:none}
+</style>
+<section id="wxp" hidden aria-label="氣溫"><header><h2>氣溫</h2><button class="x" id="xWx" aria-label="閂">×</button></header><p id="wxN"></p><p id="wxL"></p>
+<div id="wxM" role="group" aria-label="氣溫跟咩"><button data-m="auto">跟城市</button><button data-m="cold">冷天</button><button data-m="mild">舒服</button><button data-m="hot">熱天</button></div>
+<label id="wxCL"><span>城市</span><select id="wxC"></select></label>
+<p class="wn">城市只係用嚟查天氣，等貓貓跟住當地氣溫生活。唔會攞你嘅位置，亦唔使開定位。</p><p class="wn" id="wxS"></p>
+<div id="wxR"><span id="wxK"></span><button id="wxA" hidden></button></div>
+<p class="wn cr">氣溫資料：<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>（CC BY 4.0）</p></section>
 <section id="sty" hidden aria-label="揀款式"><header><h2 id="styT"></h2><button class="x" id="xSty" aria-label="閂">×</button></header><div id="styK" role="group" aria-label="揀物件"></div><div id="styG"></div></section>
 <style>
 #pic{position:fixed;inset:0;container-type:size;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(24,38,43,.72);z-index:6}
@@ -190,7 +209,7 @@ html.arm{background:#5d757b}
 #dres{margin:4px 0 0;font-size:15px}
 @media(max-width:640px){.dr{left:8px;right:8px;top:auto;bottom:8px;width:auto;height:58%}@keyframes in{from{transform:translateY(40px)}}}
 </style>
-<aside class="dr" id="dCat" hidden aria-label="揀貓"><header><h2 id="dT">揀隻貓返屋企</h2><span id="ver" style="margin:0 auto 0 10px;font-size:13px;opacity:.65">v1.1</span><button class="x" id="xCat" aria-label="閂">×</button></header><div class="bd">
+<aside class="dr" id="dCat" hidden aria-label="揀貓"><header><h2 id="dT">揀隻貓返屋企</h2><span id="ver" style="margin:0 auto 0 10px;font-size:13px;opacity:.65">v1.2</span><button class="x" id="xCat" aria-label="閂">×</button></header><div class="bd">
 <div id="gCatsW" hidden><h3 style="margin-top:4px">屋企啲貓</h3><div class="gr" id="gCats" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div><p class="nt" id="nCats"></p><button class="alt" id="bOut" hidden style="width:100%;margin-top:6px"></button></div>
 <h3><label for="fnm">佢叫咩名？</label></h3><input id="fnm" maxlength="12" autocomplete="off" spellcheck="false">
 <h3>文字</h3><div class="gr" id="gLang" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button class="ch" data-lang="std" aria-pressed="true">書面語</button><button class="ch" data-lang="yue" aria-pressed="false">粵語</button></div>
@@ -208,14 +227,14 @@ html.arm{background:#5d757b}
 <script src="three.min.js"></script>
 <script src="sculpt-r18.js"></script>
 <script src="coat.js"></script>
-<script src="house-r43.js"></script>
-<script src="catmesh-r43.js"></script>
+<script src="house-r44.js"></script>
+<script src="catmesh-r44.js"></script>
 <script src="rig-r37.js"></script>
-<script src="room-r43.js"></script>
+<script src="room-r44.js"></script>
 <script src="voices.js"></script>
 <script src="haptic-r33.js"></script>
-<script src="sound-r39.js"></script>
-<script src="brain-r39.js"></script>
+<script src="sound-r44.js"></script>
+<script src="brain-r44.js"></script>
 <script src="habits-r39.js"></script>
 <script src="play-r36.js"></script>
 <script src="mood-r39.js"></script>
@@ -223,14 +242,16 @@ html.arm{background:#5d757b}
 <script src="detail-r39.js"></script>
 <script src="oops-r36.js"></script>
 <script src="pair-r39.js"></script>
-<script src="decor-r43.js"></script>
+<script src="warm-r44.js"></script>
+<script src="decor-r44.js"></script>
 <script src="motion-r39.js"></script>
 <script src="toss-r40.js"></script>
 <script src="bubble-r40.js"></script>
 <script src="rhythm-r39.js"></script>
 <script src="will-r40.js"></script>
+<script src="climate-r44.js"></script>
 <script src="album-r39.js"></script>
-<script src="text-r43.js"></script>
-<script src="app-r43.js"></script>
+<script src="text-r44.js"></script>
+<script src="app-r44.js"></script>
 </body>
 </html>

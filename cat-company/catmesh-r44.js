@@ -26,15 +26,18 @@ function strands() {
 // 全場共用嘅光
 N.light = {
   uSunDir: { value: new T.Vector3(.5, .7, .4).normalize() }, uSun: { value: new T.Vector3(3, 2.8, 2.4) }, uSky: { value: new T.Vector3(.6, .7, .85) }, uGround: { value: new T.Vector3(.35, .27, .2) },
-  uLampPos: { value: new T.Vector3(-14, 12, 4) }, uLamp: { value: new T.Vector3(0, 0, 0) }, uShadowMap: { value: null }, uShadowMat: { value: new T.Matrix4() }, uShadowOn: { value: 0 }, uFloor: { value: 0 }, uTime: { value: 0 }, uWinP: { value: new T.Vector3(-21, 11, 0) }, uWinCol: { value: new T.Vector3(1.2, 1.3, 1.45) }, uBkd: N.houseU ? N.houseU.uBkd : { value: 0 },
+  uLampPos: { value: new T.Vector3(-14, 12, 4) }, uLamp: { value: new T.Vector3(0, 0, 0) }, uShadowMap: { value: null }, uShadowMat: { value: new T.Matrix4() }, uShadowOn: { value: 0 }, uFloor: { value: 0 }, uTime: { value: 0 }, uWinP: { value: new T.Vector3(-21, 11, 0) }, uWinCol: { value: new T.Vector3(1.2, 1.3, 1.45) }, uBkd: N.houseU ? N.houseU.uBkd : { value: 0 }, uHeat: { value: new T.Vector4(0, 3, 0, 0) }, uHeatC: { value: new T.Vector3(1, .44, .15) }, uHeatF: { value: new T.Vector3(-1, 0, 0) },
 };
 const SST = 'float sst(float a,float b,float x){ float t=clamp((x-a)/(b-a),0.,1.); return t*t*(3.-2.*t); }\n';
+N.HEATGLSL = `uniform vec4 uHeat; uniform vec3 uHeatC,uHeatF;
+vec3 heatL(vec3 p, vec3 n, float w){ if(uHeat.w<.002) return vec3(0.); vec3 d=uHeat.xyz-p; float l2=dot(d,d); d/=sqrt(l2); return uHeatC*uHeat.w*clamp((dot(n,d)+w)/(1.+w),0.,1.)*smoothstep(-.05,.75,dot(-d,uHeatF))/(1.+l2*.055); }
+`;
 const LIGHT = SST + `
 uniform vec3 uWinP,uWinCol;
 uniform vec3 uSunDir,uSun,uSky,uGround,uLampPos,uLamp; uniform sampler2D uShadowMap; uniform mat4 uShadowMat; uniform float uShadowOn;
 float unpackD(vec4 v){ return dot(v, vec4(255./256./(256.*256.*256.), 255./256./(256.*256.), 255./256./256., 255./256.)); }
 float ign(vec2 p){ return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715)))); }
-uniform float uBkd; ${N.WINGLSL || 'float winVis(vec3 p, vec3 L){ return 1.; }'}
+${N.HEATGLSL}uniform float uBkd; ${N.WINGLSL || 'float winVis(vec3 p, vec3 L){ return 1.; }'}
 float shadowAt(vec3 w, float bias, float rad){
   if(uShadowOn<.5) return 1.; vec4 c=uShadowMat*vec4(w,1.); c.xyz/=c.w; if(c.x<0.||c.x>1.||c.y<0.||c.y>1.) return 1.;
   float a=ign(gl_FragCoord.xy)*6.2832, s=0.; vec2 px=rad/vec2(textureSize(uShadowMap,0));
@@ -58,7 +61,7 @@ float lidOpen(vec2 uv, vec4 L){ uv.y-=uv.x*L.w; float e=clamp(1.-pow(abs(uv.x)/L
 const furVS = SST + `
 ${SKIN}
 attribute vec3 flow; attribute vec4 mask, aux; attribute vec3 lid; attribute float ao;
-uniform vec4 uTouch; uniform vec3 uTouchDir; uniform float uShells,uPuff,uJaw,uLift,uFloor,uTime,uLenMul; uniform vec3 uHeadBack; uniform vec3 uLag,uSway,uNoseP; uniform vec4 uNose; // uNose: 鼻頭上下、鼻翼張開、吞嚥、面頰鼓
+uniform vec4 uTouch; uniform vec3 uTouchDir; uniform float uShells,uPuff,uJaw,uLift,uFloor,uTime,uLenMul; uniform vec3 uHeadBack; uniform vec3 uLag,uSway,uNoseP; uniform vec4 uWind; uniform vec4 uNose; // uNose: 鼻頭上下、鼻翼張開、吞嚥、面頰鼓
 varying vec3 vRest,vRestN,vN,vT,vW,vFl; varying float vH,vAO,vLen; varying vec4 vMask,vAux; varying vec3 vLid;
 void main(){
   vFl=flow; float h=float(gl_InstanceID)/max(1.,uShells-1.); vH=h; vRest=position; vRestN=normal; vMask=mask; vAux=aux; vLid=lid; vAO=ao;
@@ -75,6 +78,7 @@ void main(){
   d+=vec3(0.,-1.,0.)*h*h*sst(.2,.8,L)*.35;
   { float bl=smoothstep(.15,-.55,normal.y)*smoothstep(.75,1.15,position.y)*smoothstep(1.35,.5,abs(position.z+.15))*(1.-smoothstep(2.1,2.6,position.y)); w+=uSway*bl; }
   float flo=flr(w,uFloor); w=soft(w,n,position.y,flo); vec3 td=w-uTouch.xyz; float tk=exp(-dot(td,td)/.10)*uTouch.w; d=mix(d,n*h*.18+uTouchDir*.9*h*h+f*.5*h*h,tk*.8); w-=n*tk*.035*(lid.z>.5?0.:lid.z<-.5?sst(1.05,2.2,lid.x):1.);
+  if(uWind.w>.001){ float g=sin(uTime*13.+dot(position,vec3(3.1,4.7,5.3)))*.5+sin(uTime*21.+dot(position,vec3(-5.9,7.3,3.7)))*.3; d+=uWind.xyz*uWind.w*(.62+.55*g)*h*h*(.30+.70*sst(.05,.40,L)); }
   d+=uLag*h*h*sst(.04,.45,L)*(1.-tk*.8); vec3 wp=w+d*L; 
   float fl=flr(wp,uFloor)+.004+h*.01; if(wp.y<fl){ wp.y=fl; }
   vN=n; vT=normalize(n*(up*.8+.12)+f*(.35+1.2*h)+cl*.25); vW=wp;
@@ -128,7 +132,7 @@ void main(){
   vec3 amb=(mix(uGround,uSky,Nf.y*.5+.5)*1.45+(uSky*.62+uLamp*.13)*clamp(dot(Nf,V),0.,1.))*ao;
   vec3 Ld=uLampPos-vW; float ld=length(Ld); Ld/=ld; float lnl=clamp((dot(Nf,Ld)+.3)/1.3,0.,1.); vec3 lamp=uLamp*lnl/(1.+ld*ld*.006);
   vec3 Wd=uWinP-vW; float wl=length(Wd); Wd/=wl; float wd=clamp((dot(Nf,Wd)+.45)/1.45,0.,1.); vec3 win=uWinCol*wd*wd*ao/(1.+wl*wl*.0012);
-  vec3 col=c*(uSun*dif*sh+amb+lamp*ao+win)*occ;
+  vec3 heat=heatL(vW,Nf,.35)*2.6*ao; vec3 col=c*(uSun*dif*sh+amb+lamp*ao+win+heat)*occ;
   // 毛嘅光澤（Kajiya-Kay）
   vec3 H=normalize(uSunDir+V), H2=normalize(Ld+V); float th=dot(Tg,H), sp=pow(sqrt(max(0.,1.-th*th)),48.)*sst(-.1,.4,nl); float th2=dot(Tg,H2), sp2=pow(sqrt(max(0.,1.-th2*th2)),40.);
   float lum=dot(c,vec3(.3,.6,.1));
@@ -176,7 +180,7 @@ void main(){
   vec2 uv=vec2(o.x*uSide,o.y); float ly=uv.y-uv.x*uLidMe.w; float top=uLidMe.x*pow(clamp(1.-pow(abs(uv.x)/uLidMe.z,2.2),0.,1.),.62); float lidSh=sst(.0,.34,top-ly);
   float edge=sst(0.,.11,min(top-ly,ly+uLidMe.y*pow(clamp(1.-pow(abs(uv.x)/uLidMe.z,2.2),0.,1.),.72)));
   vec3 Ld=uLampPos-vW; float ld=length(Ld); Ld/=ld;
-  vec3 amb=mix(uGround,uSky,.62)*1.25; vec3 li=uSun*mix(.12,.6,sh)*max(0.,dot(vN,uSunDir)*.6+.4)*(.55+.75*caust)+amb+uWinCol*.55+uLamp*(.5+.5*dot(vN,Ld))/(1.+ld*ld*.006)*1.1;
+  vec3 amb=mix(uGround,uSky,.62)*1.25; vec3 li=uSun*mix(.12,.6,sh)*max(0.,dot(vN,uSunDir)*.6+.4)*(.55+.75*caust)+amb+uWinCol*.55+uLamp*(.5+.5*dot(vN,Ld))/(1.+ld*ld*.006)*1.1+heatL(vW,vN,.5)*1.6;
   vec3 col=c*li*mix(.28,1.,lidSh)*mix(.35,1.,edge);
   // 反光膜（夜晚眼會發光）
   col+=pup*uGlow*mix(vec3(.25,.75,.45),vec3(.9,.7,.25),clamp(uGaze.x+.5,0.,1.))*pow(clamp(dot(normalize(vN),normalize(cameraPosition-vW)),0.,1.),6.)*.30;
@@ -198,7 +202,7 @@ N.CatMesh = class {
     this.group = new T.Group(); this.shells = opts.shells || 26;
     this.bones = N.BONES.map(() => new T.Matrix4());
     this.boneArr = this.bones;
-    this.u = { uB: { value: this.bones }, uStrand: { value: strands() }, uShells: { value: this.shells }, uDens: { value: .95 }, uPuff: { value: 0 }, uMelt: { value: 0 }, uJaw: { value: 0 }, uLag: { value: new T.Vector3() }, uSway: { value: new T.Vector3() }, uNoseP: { value: new T.Vector3(0, -9, 0) }, uNose: { value: new T.Vector4() }, uLift: { value: .5 }, uLenMul: { value: 1 }, uHeadBack: { value: new T.Vector3() },
+    this.u = { uB: { value: this.bones }, uStrand: { value: strands() }, uShells: { value: this.shells }, uDens: { value: .95 }, uPuff: { value: 0 }, uMelt: { value: 0 }, uJaw: { value: 0 }, uLag: { value: new T.Vector3() }, uWind: { value: new T.Vector4() }, uSway: { value: new T.Vector3() }, uNoseP: { value: new T.Vector3(0, -9, 0) }, uNose: { value: new T.Vector4() }, uLift: { value: .5 }, uLenMul: { value: 1 }, uHeadBack: { value: new T.Vector3() },
       uSharp: { value: .16 }, uTipA: { value: 0 }, uRootA: { value: 0 }, uBald: { value: 0 }, uHover: { value: 0 }, uHoverP: { value: new T.Vector3() }, uTouch: { value: new T.Vector4(0, -99, 0, 0) }, uTouchDir: { value: new T.Vector3() },
       uLidL: { value: new T.Vector4(.7, .6, .95, .15) }, uLidR: { value: new T.Vector4(.7, .6, .95, .15) },
       cG: { value: null }, cD: { value: null }, cL: { value: null }, cAG: { value: null }, cAD: { value: null }, cW: { value: lin('#f4f0e8') }, cTip: { value: null }, cRoot: { value: null }, cNose: { value: null }, cRim: { value: null }, cPad: { value: null }, cEar: { value: null }, ...N.light, ...this.lt, uFloor: { value: 0 }, uEdge: { value: new T.Vector4(0, 0, 0, 0) } };   // 每隻貓自己嘅地面高度：一隻喺窗台、一隻喺地下都唔會壓扁
