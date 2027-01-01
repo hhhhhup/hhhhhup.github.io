@@ -1,4 +1,4 @@
-/* 廣東話語音：用裝置內置的香港聲線，預設較準的男聲（Fung／雲龍等；認不出名字就用第 2 把）。
+/* 廣東話語音：固定用裝置內置的 Fung（用戶試聽後選定，最準）；裝置沒有 Fung 才用其他香港男聲。
    最重要的規則：一次只交一句給瀏覽器，而且未開口的句子絕對不取消。
    高音質聲線要一兩秒才開口，這時取消會令語音引擎卡死，要重開瀏覽器才恢復。 */
 const SPEAK = [['噉', '敢'], ['㗎', '架'], ['俾', '比'], ['……', '，']], SAFARI = /^((?!chrome|android|edg).)*safari/i.test(navigator.userAgent);
@@ -8,13 +8,13 @@ const Voice = (() => {
   const load = () => { try { list = syn ? syn.getVoices() : []; } catch { } }; load(); try { syn.addEventListener('voiceschanged', load); } catch { }
   for (const e of ['pagehide', 'beforeunload']) addEventListener(e, () => { try { syn && syn.cancel(); } catch { } });
   const all = () => (list.length || load(), list).filter(v => WANT.test(v.lang) && !ODD.test(v.name));
-  const find = () => { const l = all(); return (DB.vn && l.find(v => v.name === DB.vn)) || l.find(v => MALE.test(v.name)) || (l.length > 2 ? l[1] : l[0]) || null; };
+  const find = () => { const l = all(); return l.find(v => /^fung/i.test(v.name)) || l.find(v => MALE.test(v.name)) || (l.length > 2 ? l[1] : l[0]) || null; };
   const long = t => t.replace(/[，。！？、]/g, '').length * .23 + (t.match(/[，。！？、]/g) || []).length * .22, later = ms => { clearTimeout(tm); tm = setTimeout(pump, ms); };
   const release = (c, ms) => { if (cur !== c) return; clearInterval(c.iv); cur = null; later(ms); };
   function pump() {
     if (cur || !queue.length) return; if (now() < rest) { later(rest - now() + 20); return; } const q = queue.shift(); if (now() - q.at > q.life) { pump(); return; } const v = find(); if (!syn || !v) return;
     const u = new SpeechSynthesisUtterance(q.t), c = cur = { u, q, at: now(), begun: 0, mute: 0 }; /* 卡住時才換方法：不調音高，再不行用系統預設聲 */
-    if (way < 2) { u.voice = v; u.lang = v.lang; } else u.lang = 'zh-HK'; if (way < 1) { const p = U(); u.rate = p.age === 's' ? .88 : .96; u.pitch = p.coach ? .96 : 1.05; }
+    if (way < 2 || /^fung/i.test(v.name)) { u.voice = v; u.lang = v.lang; } else u.lang = 'zh-HK'; if (way < 1) { const p = U(); u.rate = p.age === 's' ? .88 : .96; u.pitch = p.coach ? .96 : 1.05; }
     u.onstart = () => { if (cur !== c) return; c.begun = now(); fails = 0; api.dead = 0; if (AC) G.talk = AC.currentTime + long(q.t); if (api.onOk) api.onOk(v); if (c.mute) cut(c); };
     u.onend = u.onerror = () => { if (c.begun || cur !== c) release(c, 40); else lost(c); };
     try { if (syn.paused) syn.resume(); syn.speak(u); } catch { lost(c); return; }

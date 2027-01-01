@@ -213,7 +213,7 @@ const HELLO = ['', '你好，我哋開始喇'], DEADMSG = '廣東話語音沒有
 function voiceChips(box) {
   const u = U(), extra = el('div', '', 'chips vx'), msg = el('p', '', 'note');
   const test = () => { audio(); Voice.retry(); msg.textContent = '準備發聲……'; Voice.onOk = v => { msg.textContent = `正在用：${v.name}`; }; Voice.onDead = () => { msg.textContent = `${DEADMSG}（${Voice.info()}）`; }; Voice.stop(); Voice.say(HELLO, 2); };
-  const draw = () => { extra.innerHTML = ''; extra.hidden = u.voice === 'off'; if (extra.hidden) return; const l = Voice.all(), now = Voice.find(); if (!l.length) { msg.textContent = '這部裝置沒有廣東話聲線。請在系統設定下載「中文（香港）」語音，再重新整理。'; extra.append(msg); return; } l.slice(0, 5).forEach((v, i) => { const b = el('button', `廣東話聲 ${i + 1}`, 'chip'); b.setAttribute('aria-pressed', v === now); b.onclick = () => { DB.vn = v.name; save(); draw(); test(); }; extra.append(b); }); const t = el('button', '試聽', 'chip'); t.onclick = test; extra.append(t, msg); };
+  const draw = () => { extra.innerHTML = ''; extra.hidden = u.voice === 'off'; if (extra.hidden) return; if (!Voice.find()) { msg.textContent = '這部裝置沒有廣東話聲線。請在系統設定下載「中文（香港）」語音，再重新整理。'; extra.append(msg); return; } const t = el('button', '試聽', 'chip'); t.onclick = test; extra.append(t, msg); };
   chips(box, [['yue', '廣東話'], ['off', '不要語音']], () => u.voice, v => { u.voice = v; save(); draw(); if (v !== 'off') test(); else Voice.stop(); }); box.after(extra); draw(); setTimeout(() => extra.isConnected && !msg.textContent && draw(), 900);
 }
 /* ---------- 封面、設定、課表 ---------- */
