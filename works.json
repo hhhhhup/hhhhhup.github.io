@@ -106,6 +106,12 @@
    },
    "versions": [
     {
+     "v": "0.12",
+     "date": "2027-01-01",
+     "en": "Pick your own moves from the home page, keep a log of every set, and see the muscles you worked on a body map. Moves can be skipped. Clearer voices, and lunges now count.",
+     "zh": "主頁可以自選動作；記錄每組次數，練完用人體圖顯示練到的肌肉；動作可以跳過。語音更準確，後弓步可以正常計數，學員可以改名和刪除。"
+    },
+    {
      "v": "0.11",
      "date": "2026-12-29",
      "en": "Rows count at the right height and adapt to your range. Rests now replay one rep with a coach's note, in place of the guessing game.",

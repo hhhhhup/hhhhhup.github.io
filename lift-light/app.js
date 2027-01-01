@@ -2,6 +2,7 @@
 const $ = q => document.querySelector(q), el = (t, h, c) => { const e = document.createElement(t); if (h != null) e.innerHTML = h; if (c) e.className = c; return e; }, esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])), Q = new URLSearchParams(location.search), FAST = +Q.get('fast') || 1;
 const NEWU = name => ({ name, age: 'a', goal: 'str', min: 10, lvl: 0, seat: 0, pain: [], coach: 0, voice: 'yue', course: 4, days: 2, n: 0, mv: {}, total: 0, hist: [], fresh: 1 });
 let DB = { users: [NEWU('我')], cur: 0, z: 1, music: 1 }; try { const o = JSON.parse(localStorage.getItem('lift-light')); if (o && o.users && o.users.length) DB = { ...DB, ...o }; } catch { }
+if (!DB.m2) { DB.m2 = 1; DB.users.forEach(u => { u.rom = {}; }); } /* 弓步換了量度方法，舊的幅度作廢 */
 const save = () => { try { localStorage.setItem('lift-light', JSON.stringify(DB)); } catch { } }, U = () => DB.users[DB.cur] || DB.users[DB.cur = 0];
 const ZS = [1, 1.18, 1.36], setZ = z => { DB.z = z; document.documentElement.style.setProperty('--z', ZS[z]); save(); }; setZ(DB.z || 0);
 const show = id => { document.querySelectorAll('.scr').forEach(s => s.hidden = s.id !== id); G.scr = id; }, toast = (t, s = 4) => { $('#toast').textContent = t; $('#toast').hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => $('#toast').hidden = true, s * 1000); };
@@ -13,26 +14,26 @@ function tone(f, d = .15, v = .2, ty = 'triangle', at = 0, f2) { if (!AC) return
 const SND = { rep: () => tone(520, .12, .25, 'triangle', 0, 780), nice: () => { tone(784, .14, .2); tone(1175, .22, .2, 'triangle', .08); }, bad: () => tone(300, .2, .2, 'sine', 0, 220), beep: () => tone(660, .12, .22, 'square'), go: () => tone(990, .4, .22, 'square'), pick: () => { tone(620, .1, .2); tone(930, .16, .2, 'triangle', .07); }, win: () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, .35, .2, 'triangle', i * .11)) };
 /* 輕快節拍：訓練時才播，說話時自動變細聲 */
 const beat = { n: 0, at: 0, on: false, step() { if (!AC || !DB.music || !this.on || G.paused) { this.at = 0; return; } const now = AC.currentTime, q = 60 / 100 / 2; if (!this.at || this.at < now - 1) this.at = now + .05; const v = now < G.talk ? .35 : 1; while (this.at < now + .15) { const i = this.n++ % 16, a = this.at - now; if (i % 4 === 0) tone(110, .16, .2 * v, 'sine', a, 48); if (i % 4 === 2) tone(1900, .03, .035 * v, 'square', a); if ([0, 3, 6, 10, 12].includes(i)) tone([131, 131, 156, 175][Math.floor(this.n / 16) % 4], .2, .07 * v, 'triangle', a); this.at += q; } } };
-G.talk = 0; let voices = []; const getV = () => { try { voices = speechSynthesis.getVoices(); } catch { } }; getV(); try { speechSynthesis.onvoiceschanged = getV; } catch { }
-const VC = { yue: ['zh-HK', 'yue'], cmn: ['zh-TW', 'zh-CN', 'cmn'] }, findV = l => { for (const p of VC[l]) { const v = voices.filter(v => v.lang.replace('_', '-').toLowerCase().startsWith(p.toLowerCase())); if (v.length) return v.find(x => /premium|enhanced|natural|siri/i.test(x.name)) || v[0]; } return null; };
-/* p：2 立即打斷，1 等說完，0 沒空就不說 */
-function speak(t, p = 1) {
-  const u = U(); if (u.voice === 'off' || !window.speechSynthesis || G.paused) return; const s = Array.isArray(t) ? t[u.voice === 'yue' ? 1 : 0] : t; try { const busy = speechSynthesis.speaking || speechSynthesis.pending; if (busy && p === 0) return; if (p === 2 && busy) speechSynthesis.cancel(); const v = findV(u.voice); if (voices.length && !v) return; const a = new SpeechSynthesisUtterance(s); if (v) a.voice = v; a.lang = v ? v.lang : VC[u.voice][0]; a.rate = u.age === 's' ? .88 : 1; a.pitch = u.coach ? .8 : 1.08; if (AC) { G.talk = AC.currentTime + .4 + s.length * .21; } speechSynthesis.speak(a); } catch { }
-}
-const hush = () => { try { speechSynthesis.cancel(); } catch { } };
+G.talk = 0;
+/* p：2 立即打斷，1 排隊，0 正在說話就不說 */
+function speak(t, p = 1) { if (!G.paused) Voice.say(t, p); }
+const hush = () => Voice.stop();
 function say(t, p = 1, sec) { const s = $('#say'); s.textContent = t[0]; s.hidden = t[0] === $('#cue').textContent; G.sayT = sec || 2.2 + t[0].length * .13; speak(t, p); }
 const cue = (t, k = '') => { const c = $('#cue'); if (c.textContent !== t || c.className !== k) { c.textContent = t; c.className = k; } };
 
 /* ---------- 教練說話 ---------- */
 const NAMES = ['阿晴', '力伯'], LN = {
   hi: [[['我是阿晴。今天做得好看，比做得多重要', '我係阿晴。今日做得靚，緊要過做得多'], ['準備好了嗎？我們一起來', '準備好未？我哋一齊嚟']], [['我是力伯，今年七十二歲。膝蓋比你的手機舊，一樣開得着', '我係力伯，今年七十二歲。膝頭舊過你部手機，一樣開得着'], ['慢慢來，我這把年紀也不趕時間', '慢慢嚟，我呢把年紀都唔趕時間']]],
-  nice: [[['漂亮！', '靚！'], ['很好！', '好好！'], ['就是這樣！', '就係咁！']], [['好樣的！', '好嘢！'], ['比我年輕時還好！', '好過我後生嗰陣！'], ['穩！', '穩陣！']]],
+  nice: [[['漂亮！', '靚！'], ['很好！', '好好！'], ['就是這樣！', '就係敢！']], [['好樣的！', '好嘢！'], ['比我年輕時還好！', '好過我後生嗰陣！'], ['很穩！', '好穩陣！']]],
   last: [['最後三下！', '最後三下！'], ['還有三下，你可以的', '仲有三下，你得嘅']], fix: [['對，改好了！', '啱喇，改好咗！'], ['這下好多了！', '呢下好好多！']],
   fin: [[['這組完成，做得好！', '呢組搞掂，做得好！'], ['完成！喝口水', '搞掂！飲啖水']], [['完成！晚飯可以多吃一口', '搞掂！今晚可以食多啖飯'], ['收工一組！我也出了點汗', '收工一組！我都出咗啲汗']]]
 }, any = a => a[Math.floor(Math.random() * a.length)], coachL = k => any(LN[k][U().coach]);
 
 /* ---------- 時間：所有等待都跟遊戲時鐘走，暫停和離開時一起停 ---------- */
 const until = (f, max = 1e9) => { const k = G.token; let t = 0; return new Promise((ok, no) => G.wait.push(dt => { if (k !== G.token) { no('stop'); return true; } t += dt; if (f && f(dt, t)) { ok(true); return true; } if (t >= max) { ok(false); return true; } return false; })); }, sleep = s => until(null, s);
+/* 示範和倒數時可以隨時跳過 */
+const nap = s => until(() => G.sk, s).then(() => { if (G.sk) throw 'skip'; });
+const skipNow = () => { if (G.scr === 'work' && G.skOn) G.sk = 1; };
 
 /* ---------- 教練的動作 ---------- */
 const A = { m: null, mode: 'idle', c: 0, side: 0, s: 0, seated: false, load: '0', n: 0, slow: 0 };
@@ -91,25 +92,26 @@ async function place() {
 
 /* ---------- 一個動作 ---------- */
 async function doStep(st, i, all) {
-  const m = MV[st.id], u = U(), timed = st.type === 'timed', hold = m.kind === 'hold', [kg, two] = KG(st.load), first = !G.met[st.id]; G.met[st.id] = 1; over(null); $('#cnt').dataset.on = $('#gauge').dataset.on = 0; $('#combo').hidden = true;
+  G.sk = 0; G.skOn = 1; G.both = 0; $('#bK').hidden = false; $('#bK small').hidden = !!G.follow; const m = MV[st.id], u = U(), timed = st.type === 'timed', hold = m.kind === 'hold', [kg, two] = KG(st.load), first = !G.met[st.id]; G.met[st.id] = 1; over(null); $('#cnt').dataset.on = $('#gauge').dataset.on = 0; $('#combo').hidden = true;
   setMove(m, st.load, st.seated); A.slow = st.slow; A.mode = 'demo'; $('#nm').textContent = m.n[0]; $('#ld').textContent = kg ? loadTxt(st.load) : ''; dots(i, all); G.st.yaw = m.view + .9;
   if (Cam.sim) { Cam.sim.set(m, { kg, two, seated: st.seated && (m.seat || m.id === 'march') }); Cam.sim.go = false; Cam.sim.up = -1; }
   /* 示範：第一次詳細講，之後只提一句 */
   if (first) {
-    cue(m.why[0]); say([`${m.n[0]}。${m.why[0]}`, `${m.n[1]}。${m.why[1]}`], 2); await sleep(timed ? 2.5 : 3.6);
-    if (m.chair && !st.seated) { cue('椅子貼着牆放，不要用有輪的椅子'); say(['椅子靠牆放穩，不要用有輪子的', '張凳貼住牆放穩，唔好用有轆嘅']); await sleep(3.4); }
-    if (m.rail) { const t = m.rail === 2 ? ['站到椅子旁邊，一隻手扶椅背', '企喺張凳隔籬，一隻手扶住凳背'] : ['站到椅背後面，手扶椅背', '企喺凳背後面，手扶住凳背']; cue(t[0]); say(t); await sleep(2.8); }
-    if (kg && !timed) { cue(`拿起 ${loadTxt(st.load)}`); say([`拿起${kg}公斤啞鈴，${two === 1 ? '一個' : '兩個'}`, `拎起${kg}公斤啞鈴，${two === 1 ? '一個' : '兩個'}`]); await sleep(3); }
-    if (m.turn && !G.follow) { cue('身體向側面轉一點，我看得更清楚'); say(['身體斜斜地站，我看得更清楚', '個身斜斜企，我睇得清楚啲']); await sleep(2.6); }
-    for (const c of timed ? m.cue.slice(0, 1) : m.cue) { cue(c[0]); say(c); await sleep(2.8); }
-  } else { cue(kg ? `拿起 ${loadTxt(st.load)}` : m.cue[0][0]); say([`${m.n[0]}${kg ? `，${kg}公斤` : ''}`, `${m.n[1]}${kg ? `，${kg}公斤` : ''}`], 2); await sleep(2.4); }
+    cue(m.why[0]); say([`${m.n[0]}。${m.why[0]}`, `${m.n[1]}。${m.why[1]}`], 2); await nap(timed ? 2.5 : 3.6);
+    if (m.chair && !st.seated) { cue('椅子貼着牆放，不要用有輪的椅子'); say(['椅子靠牆放穩，不要用有輪子的', '張凳貼住牆放穩，唔好用有轆嘅']); await nap(3.4); }
+    if (m.rail) { const t = m.rail === 2 ? ['站到椅子旁邊，一隻手扶椅背', '企喺張凳隔籬，一隻手扶住凳背'] : ['站到椅背後面，手扶椅背', '企喺凳背後面，手扶住凳背']; cue(t[0]); say(t); await nap(2.8); }
+    if (kg && !timed) { cue(`拿起 ${loadTxt(st.load)}`); say([`拿起${kg}公斤啞鈴，${two === 1 ? '一個' : '兩個'}`, `拎起${kg}公斤啞鈴，${two === 1 ? '一個' : '兩個'}`]); await nap(3); }
+    if (m.turn && !G.follow) { cue('身體向側面轉一點，我看得更清楚'); say(['身體斜斜地站，我看得更清楚', '個身斜斜企，我睇得清楚啲']); await nap(2.6); }
+    for (const c of timed ? m.cue.slice(0, 1) : m.cue) { cue(c[0]); say(c); await nap(2.8); }
+  } else { cue(kg ? `拿起 ${loadTxt(st.load)}` : m.cue[0][0]); say([`${m.n[0]}${kg ? `，${kg}公斤` : ''}`, `${m.n[1]}${kg ? `，${kg}公斤` : ''}`], 2); await nap(2.4); }
   const run = G.run = new Run(st); A.c = 0; A.n = 0; A.late = 0; A.side = 0; setMove(m, st.load, st.seated); G.H.pose({ ...poseOf(m, 0, 0, 0, A.seated, st.load === '0'), g1: m.g1 }, 0);
   /* 倒數 */
-  A.mode = 'idle'; for (const n of [3, 2, 1]) { cue(String(n)); SND.beep(); speak([CN[n], CN[n]], 2); await sleep(.75); } SND.go(); speak(['開始', '開始'], 2);
+  A.mode = 'idle'; for (const n of [3, 2, 1]) { cue(String(n)); SND.beep(); speak([CN[n], CN[n]], 2); await nap(.75); } SND.go(); speak(['開始', '開始'], 2);
   const goal = st.reps || 0; $('#cnt').dataset.on = 1; $('#gauge').dataset.on = timed || hold || G.follow ? 0 : 1; const show = () => { $('#cnt b').textContent = timed || hold ? Math.max(0, Math.ceil(st.sec - (hold ? run.held : run.t))) : run.reps; $('#cnt span').textContent = timed || hold ? '秒' : '/' + goal; }; show(); cue(m.cue[0][0]);
   A.mode = 'go'; G.live = true; if (Cam.sim) { Cam.sim.go = true; Cam.sim.rate = 1 / (u.age === 's' ? 1.15 : 1); Cam.sim.rom = timed ? 1 : .97; Cam.sim.pick = G.follow ? null : s => { const c = m.chk || []; s.fault = !timed && c.length && (s.n === 2 || s.n === 3) && st.set === 1 ? c[0] : !timed && m.deep && s.n === 5 && st.set === 1 ? 'shallow' : c[1] && s.n === 6 && st.set === 1 ? c[1] : null; }; }
-  let cueT = 0, low = 0, nag = 0, half = 0, lost = 0, breath = 0; const setCue = (t, k, sec) => { cue(t, k); cueT = sec; };
-  await until(dt => {
+  let cueT = 0, low = 0, nag = 0, half = 0, lost = 0, breath = 0, foot = 0, eased = 0; const setCue = (t, k, sec) => { cue(t, k); cueT = sec; };
+  $('#bK small').hidden = true; G.both = -1; await until(dt => {
+    if (G.sk) return true;
     if (!Cam.seen) { lost += dt; run.t += 0; if (lost > 1.4 && !G.lost) { G.lost = true; A.mode = 'idle'; over('<h2>看不見你</h2><p>回到鏡頭前面就會繼續</p>'); say(['我等你回來', '我等你返嚟'], 2); } return false; }
     if (G.lost) { G.lost = false; over(null); A.mode = 'go'; } lost = 0; cueT -= dt; const F = Cam.F, ev = run.tick(F, dt); if (!timed && !hold && !G.follow) run.cap(Cam.lm, dt);
     /* 倒下或者突然坐低：先問安 */
@@ -117,20 +119,24 @@ async function doStep(st, i, all) {
     for (const e of ev) {
       if (e.k === 'fault' && !timed) { setCue(e.c.say[0], 'bad', 3.6); SND.bad(); say(e.c.say, 2); G.fix = true; }
       if (e.k === 'shallow' && !timed) { setCue((m.deep || ['動作再大一點'])[0], 'bad', 3); SND.bad(); speak(m.deep || ['動作再大一點', '動作大啲'], 2); }
-      if (e.k === 'adapt' && !timed) { setCue('這個幅度適合你，照這樣做', 'ok', 3.4); say(['這個幅度適合你，照這樣做', '呢個幅度啱你，照咁做'], 2); }
+      if (e.k === 'adapt' && !timed) { setCue('這個幅度適合你，照這樣做', 'ok', 3.4); say(['這個幅度適合你，照這樣做', '呢個幅度啱你，照敢做'], 2); }
       if (e.k === 'rep') {
         const c = $('#cnt'); c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); e.good && !G.follow ? SND.nice() : SND.rep(); const left = goal - run.reps;
-        if (!timed) { G.kg += repKg(st.id, st.load); G.reps++; if (e.good) G.nice++; if (e.fast) { setCue('慢一點，放下時數兩秒', 'bad', 3); speak(['慢一點', '慢啲'], 2); } else if (e.fixed && !G.follow) { const t = any(LN.fix); setCue(t[0], 'ok', 2.4); say(t, 2); } else if (left === 3 && goal > 6) { const t = any(LN.last); setCue(t[0], 'ok', 2.4); speak(t, 2); } else if (left > 0 && (m.kind !== 'alt' || run.reps % 5 === 0 || left < 3)) speak([num(run.reps), num(run.reps)], cueT > 1.5 ? 0 : 2);
+        if (!timed) { G.kg += repKg(st.id, st.load); G.reps++; if (e.good) G.nice++; if (e.fast) { setCue('慢一點，放下時數兩秒', 'bad', 3); speak(['慢一點', '慢啲'], 2); } else if (e.fixed && !G.follow) { const t = any(LN.fix); setCue(t[0], 'ok', 2.4); say(t, 2); } else if (left === 3 && goal > 6) { const t = any(LN.last); setCue(t[0], 'ok', 2.4); speak(t, 2); } else if (left > 0 && (m.kind !== 'alt' || run.reps % 5 === 0 || left < 3)) speak([num(run.reps), num(run.reps)], 0);
           if (run.streak >= 5 && !G.follow) { $('#combo').hidden = false; $('#combo').innerHTML = `連續 ${run.streak} 下漂亮`; if (run.streak === 5) say(coachL('nice'), 1); } else $('#combo').hidden = true; }
       }
     }
     if (cueT <= 0) { const k = Math.floor(run.t / 7) % m.cue.length; cue(m.cue[k][0]); }
     if (hold) { if (!run.on && run.t > 2 && cueT <= 0) { setCue(m.id === 'balance' ? '提起一隻腳' : m.cue[0][0], 'bad', 2); if (run.t - nag > 5) { nag = run.t; speak(m.cue[0], 1); } } if (!half && run.held > st.sec / 2) { half = 1; if (m.id === 'balance') { const t = ['換另一隻腳', '轉另一隻腳']; setCue(t[0], 'ok', 3); say(t, 2); } } show(); return run.held >= st.sec || run.t > st.sec * 2.2; }
     if (timed) { show(); return run.t >= st.sec; }
+    /* 看不到腳就提醒；一直數不到就自動放寬 */
+    foot = l[27].v < .4 || l[28].v < .4 ? foot + dt : 0; if (foot > 3 && m.big && cueT <= 0 && !st.seated) { foot = -6; setCue('退後一點，要看到雙腳', 'bad', 3); speak(['退後一點，要看到雙腳', '退後少少，要見到對腳'], 2); }
+    if (!run.reps && !eased && run.t > 12) { eased = 1; run.hi *= .65; }
     show(); if (run.idle > 9 && run.idle - dt <= 9) { say(run.reps ? ['休息一下可以，再來', '抖一抖都得，再嚟'] : ['跟着我做，開始', '跟住我做，開始'], 2); }
     if (run.row >= 4 && run.reps >= 5) { st.broke = 1; return true; } if (!breath && run.reps === 4 && cueT <= 0 && !timed) { breath = 1; setCue('用力時呼氣，不要憋氣', '', 3); say(['用力時呼氣，不要憋氣', '用力嗰陣呼氣，唔好忍氣'], 1); } return run.reps >= goal || run.idle > 24;
   });
-  G.live = false; if (Cam.sim) Cam.sim.go = false; A.mode = 'idle'; $('#combo').hidden = true; $('#gauge').dataset.on = 0; st.done = hold ? Math.round(run.held) : run.reps;
+  if (G.sk) throw 'skip';
+  G.skOn = 0; $('#bK').hidden = true; G.live = false; if (Cam.sim) Cam.sim.go = false; A.mode = 'idle'; $('#combo').hidden = true; $('#gauge').dataset.on = 0; st.done = hold ? Math.round(run.held) : run.reps;
   if (!timed) { G.log.push({ id: st.id, load: st.load, done: st.done, nice: run.nice, hold, best: run.best, f: run.faults }); st.run = run; G.sets++; const t = st.broke ? ['姿勢開始散了，這組先停，做得對比做得多重要', '姿勢開始散喇，呢組停先，做得啱緊要過做得多'] : st.done >= goal || hold ? coachL('fin') : [`做到${num(st.done)}下也算數`, `做到${num(st.done)}下都計數`]; cue(t[0], 'ok'); say(t, 2); SND.win(); await sleep(1.8); } G.run = null;
 }
 
@@ -146,7 +152,7 @@ async function review(st) {
 }
 
 /* ---------- 休息：先問感覺，再看點評，最後預告下一個動作 ---------- */
-async function rest(st, next, all, i) {
+async function rest(st, nextOf, all, i) {
   const u = U(), end = G.T + st.rest, left = () => Math.max(0, end - G.T); $('#cnt').dataset.on = 0; $('#ld').textContent = ''; $('#nm').textContent = '休息'; beat.on = false;
   if (MV[st.id].kind !== 'hold') {
     const o = over('<h2>感覺怎樣？</h2><p>放下啞鈴，舉手選擇</p>'); cue('舉左手或者右手'); speak(['放下啞鈴。太吃力舉左手，很輕鬆舉右手', '放低啞鈴。太攰舉左手，好輕鬆舉右手'], 2);
@@ -154,19 +160,26 @@ async function rest(st, next, all, i) {
     if (msg) { cue(msg[0], 'ok'); say(msg, 2); for (const x of all.slice(i + 1)) if (x.id === st.id && x.type === 'set') { const s = u.mv[st.id]; x.i = s.i; x.reps = fin(x.id, s.reps); x.slow = s.slow; x.load = x.lad[s.i]; } await sleep(1.6); } else await sleep(.5);
   }
   if (left() > 9 && st.run && (st.run.worst || st.run.top)) await review(st);
-  if (!next) return; const n = MV[next.id], chg = next.load !== st.load, [nk, n2] = KG(next.load); setMove(n, next.load, next.seated); A.slow = next.slow; A.mode = 'demo'; const o = over(`<p>下一個</p><h2>${n.n[0]}</h2>${nk && chg ? `<p>換成 ${loadTxt(next.load)}</p>` : nk ? `<p>${loadTxt(next.load)}</p>` : '<p>不用啞鈴</p>'}<div class="clock">${Math.ceil(Math.max(left(), 6))}</div><div class="row"></div>`); cue('慢慢呼吸，喝口水');
+  for (let next, turn = 0; (next = nextOf(i)); turn++) {
+  const n = MV[next.id], chg = next.load !== st.load, [nk, n2] = KG(next.load); setMove(n, next.load, next.seated); A.slow = next.slow; A.mode = 'demo'; const o = over(`<h2><small>下一個</small>${n.n[0]}</h2>${nk && chg ? `<p>換成 ${loadTxt(next.load)}</p>` : nk ? `<p>${loadTxt(next.load)}</p>` : '<p>不用啞鈴</p>'}<div class="clock">${Math.ceil(Math.max(left(), turn ? 8 : 6))}</div><div class="row"></div>`); cue('慢慢呼吸，喝口水');
   speak([`下一個，${n.n[0]}${nk && chg ? `，換${nk}公斤，${n2 === 1 ? '一個' : '兩個'}` : ''}`, `下一個，${n.n[1]}${nk && chg ? `，轉${nk}公斤，${n2 === 1 ? '一個' : '兩個'}` : ''}`], 1);
-  let ext = 0, lastS = 99; const c = o.querySelector('.clock'), t1 = Math.max(left(), 6); let t0 = 0, h = [0, 0], tap = -1; const pk = el('div', '', 'pick'); ['多休息 15 秒<small>舉左手</small>', '現在開始<small>舉右手</small>'].forEach((x, k) => { const b = el('button', x); b.onclick = () => tap = k; pk.append(b); }); o.lastChild.replaceWith(pk);
-  await until(dt => { t0 += dt; const r = Math.ceil(t1 + ext - t0); c.textContent = Math.max(0, r); if (r !== lastS && r <= 3 && r > 0) SND.beep(); lastS = r; if (!G.follow && !Cam.sim) for (const k of [0, 1]) { h[k] = handUp(k) && !handUp(1 - k) ? h[k] + dt : 0; pk.children[k].style.setProperty('--p', clamp(h[k])); if (h[k] > 1) { tap = k; h[k] = -2; } } if (tap === 0) { ext += 15; tap = -1; SND.pick(); } return tap === 1 || r <= 0; }); over(null);
+  let ext = 0, lastS = 99; const c = o.querySelector('.clock'), t1 = Math.max(left(), turn ? 8 : 6); let t0 = 0, h = [0, 0], tap = -1; const pk = el('div', '', 'pick'); let bt = 0, gone = false; ['多休息<small>舉左手</small>', `跳過<small>${G.follow ? '這個動作' : '舉起雙手'}</small>`, '開始<small>舉右手</small>'].forEach((x, k) => { const b = el('button', x, k === 1 ? 'mid' : ''); b.onclick = () => { if (k === 1) gone = true; else tap = k ? 1 : 0; }; pk.append(b); }); o.lastChild.replaceWith(pk);
+  await until(dt => { t0 += dt; const r = Math.ceil(t1 + ext - t0); c.textContent = Math.max(0, r); if (r !== lastS && r <= 3 && r > 0) SND.beep(); lastS = r; if (!G.follow && !Cam.sim) for (const k of [0, 1]) { h[k] = handUp(k) && !handUp(1 - k) ? h[k] + dt : 0; pk.children[k * 2].style.setProperty('--p', clamp(h[k])); if (h[k] > 1) { tap = k; h[k] = -2; } } if (!G.follow && !Cam.sim) { bt = handUp(0) && handUp(1) ? bt + dt : 0; pk.children[1].style.setProperty('--p', clamp(bt / 1.2)); if (bt > 1.2) gone = true; } if (gone) return true; if (tap === 0) { ext += 15; tap = -1; SND.pick(); } return tap === 1 || r <= 0; }); over(null); if (!gone) return; SND.pick(); G.skip.add(next.id); speak(['跳過這個動作', '跳過呢個動作'], 2);
+  }
 }
 const dots = (i, all) => { $('#dots').innerHTML = all.length > 16 ? '' : all.map((_, k) => `<i class="${k < i ? 'on' : k === i ? 'now' : ''}"></i>`).join(''); };
 
 async function session() {
-  const u = U(), P = build(u, u.n, u.course), S = P.steps; G.token++; G.wait.length = 0; Object.assign(G, { kg: 0, reps: 0, nice: 0, sets: 0, prev: { ...(u.last || {}) }, log: [], met: {}, t0: G.T, paused: false, lost: false, tall: 0 }); show('work'); $('#work').classList.toggle('solo', !!G.follow); $('#simtag').hidden = !(Cam.sim && !G.follow); $('#nm').textContent = '準備'; $('#ld').textContent = ''; $('#say').hidden = true; dots(0, S);
+  const u = U(), P = (G.custom = G.nextCustom || null) || build(u, u.n, u.course), S = P.steps; G.token++; G.wait.length = 0; Object.assign(G, { kg: 0, reps: 0, nice: 0, sets: 0, prev: { ...(u.last || {}) }, log: [], met: {}, skip: new Set(G.custom ? [] : G.pre || []), t0: G.T, paused: false, lost: false, tall: 0 }); show('work'); $('#work').classList.toggle('solo', !!G.follow); $('#simtag').hidden = !(Cam.sim && !G.follow); $('#nm').textContent = '準備'; $('#ld').textContent = ''; $('#say').hidden = true; dots(0, S);
   try { G.lock = await navigator.wakeLock.request('screen'); } catch { }
   try {
-    setMove(MV.march); A.mode = 'idle'; say(coachL('hi'), 2); await place(); over(null);
-    for (let i = 0; i < S.length; i++) { beat.on = true; await doStep(S[i], i, S); const nx = S[i + 1]; if (S[i].rest && nx) await rest(S[i], nx, S, i); else if (nx) await sleep(.6); G.met; }
+    setMove(MV.march); A.mode = 'idle'; Voice.onDead = () => toast('廣東話聲線沒有反應，暫時改用國語錄音。關閉瀏覽器或 Claude app 再打開，通常會恢復。', 8); say(coachL('hi'), 2); await place(); over(null);
+    const nextOf = i => S.find((s, k) => k > i && !G.skip.has(s.id));
+    for (let i = 0; i < S.length; i++) {
+      if (G.skip.has(S[i].id)) continue; beat.on = true;
+      try { await doStep(S[i], i, S); } catch (e) { if (e !== 'skip') throw e; /* 跳過：這個動作今天餘下的組也不做 */ if (G.run && G.run.reps && S[i].type === 'set') { G.log.push({ id: S[i].id, load: S[i].load, done: G.run.reps, nice: G.run.nice, best: G.run.best, f: G.run.faults }); G.sets++; } G.skip.add(S[i].id); G.run = null; G.live = false; G.lost = false; G.skOn = 0; $('#bK').hidden = true; A.mode = 'idle'; if (Cam.sim) Cam.sim.go = false; over(null); cue(`跳過${MV[S[i].id].n[0]}`); speak(['跳過這個動作', '跳過呢個動作'], 2); await sleep(1.4); continue; }
+      const nx = nextOf(i); if (S[i].rest && nx) await rest(S[i], nextOf, S, i); else if (nx) await sleep(.6);
+    }
     beat.on = false; finish(P);
   } catch (e) { beat.on = false; if (e !== 'stop') { console.error(e); toast('出現問題，請重新開始'); leave(); } }
 }
@@ -176,12 +189,12 @@ function leave() { G.token++; hush(); beat.on = false; G.paused = false; $('#mod
 const equal = kg => { const i = [...ITEMS].reverse().find(x => x.kg <= kg) || ITEMS[0]; return [i, Math.max(1, Math.floor(kg / i.kg))]; };
 const stamps = (u, n) => { const W = u.course || 0; let h = ''; for (let w = 0; w < W; w++) { let s = ''; for (let d = 0; d < u.days; d++) { const k = w * u.days + d; s += `<i class="${k < n ? 'on' : k === n ? 'now' : ''}">${k + 1}</i>`; } h += `<div class="wk"><span>第 ${w + 1} 週${w === 0 ? '<br>學姿勢' : w === W - 1 ? '<br>驗成果' : ''}</span><div class="st">${s}</div></div>`; } return h; };
 function finish(P) {
-  const u = U(), demo = !!Cam.sim && !G.follow, kg = Math.round(G.kg), [it, n] = equal(kg), pct = G.reps ? Math.round(G.nice / G.reps * 100) : 0, mins = Math.max(1, Math.round((G.T - G.t0) / 60)); if (!demo) { u.last = u.last || {}; G.log.forEach(l => { if (!l.hold) u.last[l.id] = { load: l.load, done: l.done }; }); u.total += kg; u.hist.push({ d: new Date().toLocaleDateString('sv'), kg, reps: G.reps, nice: G.follow ? null : pct, min: mins }); u.hist = u.hist.slice(-60); if (u.course) u.n++; } const nx = ITEMS.find(x => x.kg > u.total), fin = u.course && u.n >= u.course * u.days;
+  const u = U(), demo = !!Cam.sim && !G.follow, kg = Math.round(G.kg), [it, n] = equal(kg), pct = G.reps ? Math.round(G.nice / G.reps * 100) : 0, mins = Math.max(1, Math.round((G.T - G.t0) / 60)); if (!demo) { u.last = u.last || {}; G.log.forEach(l => { if (!l.hold) u.last[l.id] = { load: l.load, done: l.done }; }); u.total += kg; u.hist.push({ d: new Date().toLocaleDateString('sv'), h: new Date().toTimeString().slice(0, 5), log: sumLog(), kg, reps: G.reps, nice: G.follow ? null : pct, min: mins }); u.hist = u.hist.slice(-200); if (u.course && !P.custom) u.n++; } const nx = ITEMS.find(x => x.kg > u.total), fin = u.course && !P.custom && u.n >= u.course * u.days;
   const fs = {}; G.log.forEach(l => Object.entries(l.f).forEach(([k, v]) => fs[k] = (fs[k] || 0) + v)); const top = Object.entries(fs).sort((a, b) => b[1] - a[1])[0], tip = top && Object.values(C).find(c => c.id === top[0]) || (top && top[0] === 'lean' ? C.lean(0) : null), best = Math.max(0, ...G.log.map(l => l.best));
   $('#done').innerHTML = `<div class="in"><div class="lift"><img src="${THUMB[it.id]}" alt="${it.n[0]}"></div><div><h2>今天你舉起了</h2><div class="kg">${kg.toLocaleString()}<small>公斤</small></div><h2>等於${it.n[0]}${n > 1 ? `，舉 ${n} 次` : ''}</h2>
   <ul><li>${mins} 分鐘，完成 ${G.sets} 組，共 ${G.reps} 下</li>${G.follow ? '' : `<li>姿勢漂亮的有 ${pct}%，最長連續 ${best} 下</li>`}${tip ? `<li>下次留意：${tip.say[0]}</li>` : ''}${demo ? '<li>這是模擬學員的成績，不會計入你的紀錄</li>' : nx ? `<li>累積 ${u.total.toLocaleString()} 公斤，下一個目標是${nx.n[0]}</li>` : ''}</ul>
-  ${u.course ? `<div class="weeks"><h3>${fin ? '課程完成，恭喜！' : '課程印章'}</h3>${stamps(u, u.n)}</div>` : ''}</div></div><div class="bar"><button class="big" id="dH">完成</button></div>`;
-  if (fin) { u.n = 0; Object.values(u.mv).forEach(s => s.slow = 0); } save(); show('done'); SND.win(); speak([`今天你一共舉起了${kg}公斤，等於${it.n[0]}。休息一天，再來`, `今日你一共舉起咗${kg}公斤，等於${it.n[1]}。抖一日，再嚟過`], 2); $('#dH').onclick = leave; Cam.stop(); Cam.sim = null;
+  ${u.course && !P.custom ? `<div class="weeks"><h3>${fin ? '課程完成，恭喜！' : '課程印章'}</h3>${stamps(u, u.n)}</div>` : ''}</div></div>${recap(u)}<div class="bar"><button class="big" id="dH">完成</button></div>`; $('#done').scrollTop = 0;
+  if (fin) { u.n = 0; Object.values(u.mv).forEach(s => s.slow = 0); } save(); show('done'); SND.win(); speak([`今天練完了，你舉起的重量，等於${it.n[0]}。休息一天，再來`, `今日你一共舉起咗${kg}公斤，等於${it.n[1]}。抖一日，再嚟過`], 2); $('#dH').onclick = leave; Cam.stop(); Cam.sim = null;
 }
 
 /* ---------- 暫停和彈窗 ---------- */
@@ -190,32 +203,40 @@ function pause(why) {
   if (G.scr !== 'work' || G.paused) return; const fall = why === 'fall'; if (fall) speak(['你還好嗎？不舒服就停下來，找人幫忙', '你冇事吖嘛？唔舒服就停低，搵人幫手'], 2); else hush(); G.paused = true;
   modal(`<h2>${fall ? '你還好嗎？' : '暫停'}</h2><p>${fall ? '看見你突然蹲低或者坐下。胸口痛、頭暈或者氣喘得很，請立即停止，找人幫忙，嚴重時打急救電話（香港 999，台灣和日本 119）。' : '胸口痛、頭暈、氣喘得說不出話，就不要再做，找人幫忙。'}</p><div class="chips"><button class="big" id="mC">繼續</button><button class="ghost" id="mS">跳過這個動作</button><button class="ghost" id="mQ">結束訓練</button></div><h3>文字大小</h3><div class="chips" id="mZ"></div><h3>聲音</h3><div class="chips" id="mV"></div>${Cam.list.length > 1 && !Cam.sim ? '<h3>鏡頭</h3><div class="chips" id="mL"></div>' : ''}`);
   chips($('#mZ'), [[0, '大'], [1, '特大'], [2, '超大']], () => DB.z, setZ); voiceChips($('#mV')); if ($('#mL')) chips($('#mL'), Cam.list.map((d, i) => [d.deviceId, esc(d.label || '鏡頭 ' + (i + 1))]), () => Cam.id, id => Cam.start(id).catch(() => toast('用不到這個鏡頭')));
-  $('#mC').onclick = () => { $('#modal').hidden = true; G.paused = false; }; $('#mQ').onclick = leave; $('#mS').onclick = () => { $('#modal').hidden = true; G.paused = false; if (G.run) { G.run.t = 1e6; G.run.idle = 1e6; G.run.held = MV[G.run.it.id].kind === 'hold' ? 1e6 : 0; } };
+  $('#mC').onclick = () => { $('#modal').hidden = true; G.paused = false; }; $('#mQ').onclick = leave; $('#mS').onclick = () => { $('#modal').hidden = true; G.paused = false; skipNow(); };
 }
 function chips(box, list, get, set, multi) { const dr = () => { box.innerHTML = ''; for (const [v, t] of list) { const b = el('button', t, 'chip'), on = multi ? get().includes(v) : get() === v; b.setAttribute('aria-pressed', on); b.onclick = () => { set(v); dr(); }; box.append(b); } }; dr(); }
-function voiceChips(box) { chips(box, [['yue', '廣東話'], ['cmn', '國語'], ['off', '不要語音']], () => U().voice, v => { U().voice = v; save(); if (v !== 'off') { getV(); if (voices.length && !findV(v)) toast(`這部裝置沒有${v === 'yue' ? '廣東話' : '國語'}語音，畫面文字照常顯示。可以在系統設定下載`, 7); else { audio(); speak(['你好，我們開始吧', '你好，我哋開始喇'], 2); } } }); }
-
+const HELLO = ['你好，我們開始吧', '你好，我哋開始喇'];
+function voiceChips(box) {
+  const u = U(), extra = el('div', '', 'chips vx'), draw = () => { extra.innerHTML = ''; extra.hidden = u.voice === 'off'; if (u.voice === 'off') return; if (u.voice === 'yue') { const l = Voice.all(), now = Voice.find(); if (!l.length) extra.append(el('p', '這部裝置沒有廣東話語音，會改用國語錄音。可以在系統設定下載香港語音。', 'note')); else l.slice(0, 5).forEach((v, i) => { const b = el('button', `廣東話聲 ${i + 1}`, 'chip'); b.setAttribute('aria-pressed', v === now); b.onclick = () => { DB.vn = v.name; save(); Voice.dead = 0; test(); draw(); }; extra.append(b); }); } const t = el('button', '試聽', 'chip'); t.onclick = test; extra.append(t, msg); };
+  const msg = el('p', '', 'note'), test = async () => { audio(); await Voice.pack(u.coach); Voice.dead = 0; msg.textContent = ''; Voice.onOk = () => { msg.textContent = ''; }; Voice.onDead = () => { msg.textContent = '廣東話聲線沒有反應，暫時改用國語錄音。關閉瀏覽器或 Claude app 再打開，通常會恢復。'; }; Voice.stop(); Voice.say(HELLO, 2); };
+  chips(box, [['yue', '廣東話'], ['cmn', '國語'], ['off', '不要語音']], () => u.voice, v => { u.voice = v; save(); draw(); if (v !== 'off') test(); else Voice.stop(); }); box.after(extra); draw(); setTimeout(() => extra.isConnected && !Voice.dead && draw(), 900);
+}
 /* ---------- 封面、設定、課表 ---------- */
-function home() { show('cover'); chips($('#who'), [...DB.users.map((u, i) => [i, esc(u.name)]), [-1, '＋ 加一位']], () => DB.cur, v => { if (v < 0) addUser(); else { DB.cur = v; save(); coverCoach(); } }); coverCoach(); $('#go').textContent = U().fresh ? '開始設定' : '今天的訓練'; }
+function home() { show('cover'); chips($('#who'), [...DB.users.map((u, i) => [i, esc(u.name)]), [-1, '＋ 加一位']], () => DB.cur, v => { if (v < 0) addUser(); else { DB.cur = v; save(); coverCoach(); vbtn(); $('#go').textContent = U().fresh ? '開始設定' : '今天的訓練'; } }); coverCoach(); $('#go').textContent = U().fresh ? '開始設定' : '今天的訓練'; vbtn(); }
+const vbtn = () => { $('#bV').textContent = { yue: '聲音：廣東話', cmn: '聲音：國語', off: '聲音：關' }[U().voice]; };
 function addUser() { modal('<h2>加一位學員</h2><p>每個人有自己的重量、進度和印章。</p><p style="margin-top:14px"><input type="text" id="nn" maxlength="8" placeholder="名字，例如媽媽" aria-label="名字"></p><div class="chips"><button class="big" id="nO">加入</button><button class="ghost" id="nX">取消</button></div>'); $('#nn').focus(); $('#nX').onclick = () => $('#modal').hidden = true; $('#nO').onclick = () => { const n = $('#nn').value.trim(); if (!n) return $('#nn').focus(); DB.users.push(NEWU(n)); DB.cur = DB.users.length - 1; save(); $('#modal').hidden = true; setup(); }; $('#nn').onkeydown = e => e.key === 'Enter' && $('#nO').click(); }
 function setup() {
-  const u = U(); show('setup'); $('#setup').innerHTML = `<div class="in"><h2>${esc(u.name === '我' ? '你' : u.name)}想怎樣練？</h2><div class="grid">${[['age', '年齡'], ['goal', '健身目的'], ['min', '今次的時間'], ['lvl', '難度'], ['seat', '站着還是坐着'], ['pain', '要保護的部位（可以多選）'], ['course', '課程'], ['coach', '教練'], ['voice', '語音'], ['z', '訓練時的文字大小'], ['music', '節拍音樂']].map(([k, t]) => `<div><h3>${t}</h3><div class="chips" id="s_${k}"></div>${k === 'min' ? '<p class="note">包括熱身、休息和收操。</p>' : k === 'course' ? '<p class="note">每週練兩至三天，中間休息一天。</p>' : k === 'z' ? '<p class="note">站到平時的位置看看，看不清楚就加大。</p>' : k === 'age' ? '<p class="note">8–12 歲只用 1 至 2 公斤，要有大人陪同。</p>' : ''}</div>`).join('')}</div></div><div class="bar"><button class="ghost" id="sB">返回</button><button class="big" id="sN">看教練的安排</button></div>`;
+  const u = U(); show('setup'); $('#setup').innerHTML = `<div class="in"><h2>${esc(u.name === '我' ? '你' : u.name)}想怎樣練？</h2><div class="who2"><label>名字 <input type="text" id="sName" maxlength="8" value="${esc(u.name)}"></label>${DB.users.length > 1 ? '<button class="ghost" id="sDel">刪除這位學員</button>' : ''}</div><div class="grid">${[['age', '年齡'], ['goal', '健身目的'], ['min', '今次的時間'], ['lvl', '難度'], ['seat', '站着還是坐着'], ['pain', '要保護的部位（可以多選）'], ['course', '課程'], ['coach', '教練'], ['voice', '語音'], ['z', '訓練時的文字大小'], ['music', '節拍音樂']].map(([k, t]) => `<div><h3>${t}</h3><div class="chips" id="s_${k}"></div>${k === 'min' ? '<p class="note">包括熱身、休息和收操。</p>' : k === 'course' ? '<p class="note">每週練兩至三天，中間休息一天。</p>' : k === 'z' ? '<p class="note">站到平時的位置看看，看不清楚就加大。</p>' : k === 'age' ? '<p class="note">8–12 歲只用 1 至 2 公斤，要有大人陪同。</p>' : ''}</div>`).join('')}</div></div><div class="bar"><button class="ghost" id="sB">返回</button><button class="big" id="sN">看教練的安排</button></div>`;
   const f = (k, l, multi) => chips($('#s_' + k), l, () => u[k], v => { if (multi) u[k] = u[k].includes(v) ? u[k].filter(x => x !== v) : [...u[k], v]; else { if (u[k] !== v && ['age', 'lvl', 'goal', 'seat'].includes(k)) u.mv = {}; u[k] = v; if (k === 'age' && (v === 's' || v === 'm') && u.fresh) { u.goal = 'func'; u.coach = 1; setZ(Math.max(DB.z, 1)); setup(); } if (k === 'course') u.n = 0; } save(); }, multi);
   f('age', AGES); f('goal', GOALS); f('min', MINS.map(m => [m, m + ' 分鐘'])); f('lvl', LVL.map((l, i) => [i, l])); f('seat', [[0, '站着'], [1, '全程坐椅子']]); f('pain', PAIN, true); f('course', [[0, '只練今天'], [4, '四星期'], [8, '八星期']]); f('coach', [[0, '阿晴，節奏明快'], [1, '力伯，七十二歲']]); voiceChips($('#s_voice')); chips($('#s_z'), [[0, '大'], [1, '特大'], [2, '超大']], () => DB.z, setZ); chips($('#s_music'), [[1, '開'], [0, '關']], () => DB.music, v => { DB.music = v; save(); });
+  $('#sName').onchange = e => { const n = e.target.value.trim(); if (n) { u.name = n; save(); } else e.target.value = u.name; };
+  if ($('#sDel')) $('#sDel').onclick = () => { modal(`<h2>刪除「${esc(u.name)}」？</h2><p>這位學員的設定、課程印章和訓練紀錄會一起刪除，不能還原。</p><div class="chips"><button class="big" id="dN">保留</button><button class="ghost" id="dY">確定刪除</button></div>`); $('#dN').onclick = () => $('#modal').hidden = true; $('#dY').onclick = () => { DB.users.splice(DB.cur, 1); DB.cur = 0; save(); $('#modal').hidden = true; home(); toast('已刪除'); }; };
   $('#sB').onclick = home; $('#sN').onclick = () => { u.fresh = 0; save(); plan(); };
 }
 /* 用教練的模型拍下每個動作的示範照 */
 const SHOT = {}; function shot(id, coach, seated) { const k = id + coach + seated; if (SHOT[k]) return SHOT[k]; const S = G.ps || (G.ps = new Stage(document.createElement('canvas'), { keep: 1 })); S.size(200, 200, 1); S.r.setClearColor('#dc3d22', 1); const H = G.ph && G.ph[coach] || ((G.ph = G.ph || [])[coach] = new Human(G.body[coach])); G.ph.forEach((h, i) => { h && (h.g.visible = i === coach); }); if (!H.g.parent) S.s.add(H.g); const m = MV[id], st = seated && (m.seat || id === 'march'), it = (START[id] || [0, 0])[1] ? 2 : 0; H.setLoad(it, it ? 2 : 0); H.pose({ ...poseOf(m, .92, 0, 0, st, !it), g1: m.g1 }); S.prop(m, st); S.yaw = S.tyaw = m.view; S.dist = id === 'press' || id === 'lateral' ? 3.6 : 3.1; S.cy = id === 'press' ? 1.05 : .82; S.wide = 1; S.render(); return SHOT[k] = S.cv.toDataURL('image/jpeg', .85); }
-function plan() {
-  const u = U(), P = build(u, u.n, u.course), W = u.course; show('plan'); const g = GOALS.find(x => x[0] === u.goal)[1];
+function plan(keep) {
+  if (!keep) G.pre = new Set(); G.nextCustom = null; const u = U(), P = build(u, u.n, u.course), W = u.course; show('plan'); const g = GOALS.find(x => x[0] === u.goal)[1];
   $('#plan').innerHTML = `<div class="in"><h2>${W ? `第 ${u.n + 1} 課，共 ${W * u.days} 課` : '今天的訓練'}</h2><p class="lead">${g}，約 ${Math.round(P.sec / 60)} 分鐘。${P.steps.filter(s => s.part === '熱身').length ? '先熱身，' : ''}主課做 ${P.mains.length} 個動作，最後伸展。${P.mains.length > 1 ? '兩個動作輪流做，一個練的時候另一個休息，省時間。' : ''}</p>
-  <div class="hero"><div>${P.mains.map(m => `<div class="mv"><img src="${shot(m.id, u.coach, m.seated)}" alt=""><div><b>${MV[m.id].n[0]}</b><span>${MV[m.id].why[0]}</span></div><em>${MV[m.id].kind === 'hold' ? '20' : m.reps}<small>${MV[m.id].kind === 'hold' ? '秒' : MV[m.id].kind === 'alt' || MV[m.id].alt ? '下，左右共' : '下'} × ${m.sets} 組<br>${loadTxt(m.load)}</small></em></div>`).join('')}</div>
+  <div class="hero"><div>${P.mains.map(m => `<div class="mv${G.pre.has(m.id) ? ' no' : ''}"><img src="${shot(m.id, u.coach, m.seated)}" alt=""><div><b>${MV[m.id].n[0]}</b><span>${MV[m.id].why[0]}</span><button class="sk" data-id="${m.id}">${G.pre.has(m.id) ? '加回來' : '今天跳過'}</button></div><em>${MV[m.id].kind === 'hold' ? '20' : m.reps}<small>${MV[m.id].kind === 'hold' ? '秒' : MV[m.id].kind === 'alt' || MV[m.id].alt ? '下，左右共' : '下'} × ${m.sets} 組<br>${loadTxt(m.load)}</small></em></div>`).join('')}</div>
   <div>${W ? `<div class="weeks"><h3>${W === 4 ? '四' : '八'}星期課程</h3><div class="chips" id="pD"></div>${stamps(u, u.n)}</div>` : ''}<h3 style="margin-top:22px">開始前</h3><p>${P.steps.some(s => MV[s.id].chair || MV[s.id].rail) || u.seat ? '準備一張穩固、沒有輪的椅子，貼着牆放。' : ''}穿鞋，清走地上雜物，放一杯水。鏡頭放到腰的高度，離你約兩米。${u.age === 'k' ? '要有大人在旁邊看着。' : ''}</p>${u.hist.length && u.hist[u.hist.length - 1].d === new Date().toLocaleDateString('sv') ? '<p style="margin-top:8px"><b>今天已經練過一次。肌肉要休息才會變強，明天或後天再練更好。</b></p>' : ''}<p style="margin-top:8px">有心臟病、近期做過手術或跌倒過，先問醫生。胸口痛、頭暈就停。</p></div></div></div>
   <div class="bar"><button class="ghost" id="pB">改設定</button><button class="big" id="pG">開啟鏡頭，開始</button><button class="ghost" id="pM">看示範</button></div>`;
+  document.querySelectorAll('#plan .sk').forEach(b => b.onclick = () => { const id = b.dataset.id; if (G.pre.has(id)) G.pre.delete(id); else if (G.pre.size < P.mains.length - 1) G.pre.add(id); else return toast('最少留一個動作'); const y = $('#plan').scrollTop; plan(1); $('#plan').scrollTop = y; });
   if (W) chips($('#pD'), [[2, '每週兩天'], [3, '每週三天']], () => u.days, v => { u.days = v; u.n = Math.min(u.n, W * v - 1); save(); plan(); }); $('#pB').onclick = setup; $('#pG').onclick = () => begin('cam'); $('#pM').onclick = () => begin('sim');
 }
 async function begin(mode) {
-  audio(); hush(); try { const a = new SpeechSynthesisUtterance(' '); a.volume = 0; speechSynthesis.speak(a); } catch { } G.follow = mode === 'follow'; const u = U(); setCoach(u.coach);
+  audio(); Voice.pack(U().coach); G.follow = mode === 'follow'; const u = U(); setCoach(u.coach);
   if (mode === 'cam') {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return noCam(); modal('<h2>正在開啟鏡頭</h2><p id="ld1">請在瀏覽器按「允許」。影像只在這部裝置處理，不會上傳或儲存。</p>');
     try { Cam.sim = null; await Cam.start(); } catch (e) { return noCam(); } try { await Cam.load(p => { const q = $('#ld1'); if (q) q.textContent = `正在載入姿勢模型 ${Math.round(p * 100)}%`; }); } catch (e) { console.warn(e); Cam.stop(); modal('<h2>載入不到姿勢模型</h2><p>請檢查網絡，再試一次。</p><div class="chips"><button class="big" id="x">知道了</button></div>'); $('#x').onclick = () => $('#modal').hidden = true; return; } $('#modal').hidden = true;
@@ -225,7 +246,7 @@ async function begin(mode) {
 function noCam() { Cam.stop(); modal('<h2>這裡用不到鏡頭</h2><p>請檢查鏡頭有沒有接好，並在瀏覽器允許使用鏡頭。如果是在 Claude 手機 app 內開啟，請改用 Chrome、Edge 或 Safari。</p><p style="margin-top:10px">沒有鏡頭也可以跟着教練做，但教練看不到你，次數按節拍計算。</p><div class="chips"><button class="big" id="fA">不用鏡頭跟做</button><button class="ghost" id="fB">看示範</button><button class="ghost" id="fC">返回</button></div>'); const c = f => () => { $('#modal').hidden = true; f && f(); }; $('#fA').onclick = c(() => begin('follow')); $('#fB').onclick = c(() => begin('sim')); $('#fC').onclick = c(); }
 const A_ = (t, u) => `<li><a href="${u}" target="_blank" rel="noopener">${t}</a></li>`;
 function sources() {
-  modal(`<h2>安全和資料來源</h2><h3>什麼時候要停</h3><p>胸口痛、頭暈、氣喘得很厲害，立即停止並求助。關節痛就停下，檢查姿勢再試；仍然痛就不要做。</p><h3>教練看得到什麼</h3><p>看得到：全身骨架、關節角度、次數、快慢、左右是否平均。看不到：背部有沒有彎曲、有沒有憋氣、啞鈴有多重。重量由教練指定，請拿對應的啞鈴。這是健身輔助工具，不能代替醫生或物理治療師。</p><h3>公斤怎樣計算</h3><p>啞鈴重量乘以次數。大動作每下另加 10 公斤，徒手小動作每下算 3 公斤，代表你自己的體重。動物和物件的重量是約數。</p><h3>私隱</h3><p>鏡頭影像只在這部裝置處理，不上傳、不儲存。紀錄存在這個瀏覽器，清除瀏覽資料就會消失。</p><h3>編課參考</h3><ul>${A_('美國運動醫學會（ACSM）2026 阻力訓練指引：持續最重要，每週至少兩次練到主要肌群', 'https://acsm.org/resistance-training-guidelines-update-2026/')}${A_('美國國家肌力與體能協會（NSCA）長者阻力訓練立場聲明', 'https://pubmed.ncbi.nlm.nih.gov/31343601/')}${A_('Otago 長者肌力和平衡練習（牛津大學醫院）', 'https://www.ouh.nhs.uk/media/5xydterh/85619otago.pdf')}${A_('美國兒科學會：兒童肌力訓練', 'https://www.healthychildren.org/English/healthy-living/sports/Pages/strength-training.aspx')}${A_('手機鏡頭位置和姿勢辨識準確度研究（JMIR mHealth 2026）', 'https://mhealth.jmir.org/2026/1/e82412/PDF')}</ul><h3>工具</h3><p>MediaPipe Pose（Google，Apache 2.0）、three.js（MIT）。教練和物件的立體模型是自製的。</p><div class="chips"><button class="big" id="x">關閉</button></div>`); $('#x').onclick = () => $('#modal').hidden = true;
+  modal(`<h2>安全和資料來源</h2><h3>什麼時候要停</h3><p>胸口痛、頭暈、氣喘得很厲害，立即停止並求助。關節痛就停下，檢查姿勢再試；仍然痛就不要做。</p><h3>教練看得到什麼</h3><p>看得到：全身骨架、關節角度、次數、快慢、左右是否平均。看不到：背部有沒有彎曲、有沒有憋氣、啞鈴有多重。重量由教練指定，請拿對應的啞鈴。這是健身輔助工具，不能代替醫生或物理治療師。</p><h3>公斤怎樣計算</h3><p>啞鈴重量乘以次數。大動作每下另加 10 公斤，徒手小動作每下算 3 公斤，代表你自己的體重。動物和物件的重量是約數。</p><h3>私隱</h3><p>鏡頭影像只在這部裝置處理，不上傳、不儲存。紀錄存在這個瀏覽器，清除瀏覽資料就會消失。</p><h3>編課參考</h3><ul>${A_('美國運動醫學會（ACSM）2026 阻力訓練指引：持續最重要，每週至少兩次練到主要肌群', 'https://acsm.org/resistance-training-guidelines-update-2026/')}${A_('美國國家肌力與體能協會（NSCA）長者阻力訓練立場聲明', 'https://pubmed.ncbi.nlm.nih.gov/31343601/')}${A_('Otago 長者肌力和平衡練習（牛津大學醫院）', 'https://www.ouh.nhs.uk/media/5xydterh/85619otago.pdf')}${A_('美國兒科學會：兒童肌力訓練', 'https://www.healthychildren.org/English/healthy-living/sports/Pages/strength-training.aspx')}${A_('手機鏡頭位置和姿勢辨識準確度研究（JMIR mHealth 2026）', 'https://mhealth.jmir.org/2026/1/e82412/PDF')}</ul><h3>工具</h3><p>MediaPipe Pose（Google，Apache 2.0）、three.js（MIT）、國語錄音用 Kokoro（Apache 2.0）。廣東話用裝置內置的香港聲線。教練和物件的立體模型是自製的。</p><div class="chips"><button class="big" id="x">關閉</button></div>`); $('#x').onclick = () => $('#modal').hidden = true;
 }
 
 /* ---------- 啟動和每格更新 ---------- */
@@ -236,15 +257,15 @@ let lastT = 0; function frame(now) {
   if (G.scr === 'cover' && G.cs) { G.cs.size(...fit($('#cvC'))); const t = now / 1000, b = Math.sin(t * 1.6) * .5 + .5, H = G.ch[U().coach], J = H.pose({ ...STAND, y: .88 + b * .014, lean: -2, head: -6, ft: WIDE, kp: [[.4, 0, 1], [-.4, 0, 1]], u: [.42, .95, .05], f: [.02, 1, 0], g: [-1, 0, .1] }, raw); H.g.position.y = 0; G.el.position.set(0, (J.haL.y + J.haR.y) / 2 + .035, 0); G.el.rotation.z = Math.sin(t * .8) * .025; G.cs.render(raw); }
   if (G.scr !== 'work' || !G.H) return; beat.step(); const N = FAST; for (let k = 0; k < N; k++) {
     const dt = raw; if (G.paused) break; G.T += dt; if (Cam.sim) Cam.sim.skip = k < N - 1; Cam.tick(now + k, dt); if (G.sayT > 0 && (G.sayT -= dt) <= 0) $('#say').hidden = true;
-    coachStep(dt); const ws = G.wait; G.wait = []; const keep = ws.filter(f => !f(dt)); G.wait.push(...keep); if (N > 1 && k % 4 === 3) { /* 測試加速時讓等待鏈前進 */ }
+    if (G.skOn && G.both >= 0 && !G.follow && !Cam.sim) { G.both = handUp(0) && handUp(1) ? G.both + dt : 0; $('#bK').style.setProperty('--p', clamp(G.both / 1.2)); if (G.both > 1.2) { G.both = -1; SND.pick(); skipNow(); } } coachStep(dt); const ws = G.wait; G.wait = []; const keep = ws.filter(f => !f(dt)); G.wait.push(...keep); if (N > 1 && k % 4 === 3) { /* 測試加速時讓等待鏈前進 */ }
   }
   if (Q.get('nr')) return; const cv = $('#cvV'), w = Math.round(cv.clientWidth * Math.min(pr, 1.5)), h = Math.round(cv.clientHeight * Math.min(pr, 1.5)); if (!G.follow && w > 2) { if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } drawCam(cv, { bad: G.live && G.run ? G.run.bad : [], good: G.live && G.run && !G.run.bad.length && G.run.s > G.run.hi }); }
   if (G.run) { const g = $('#gauge'); g.children[1].style.bottom = 8 + clamp(G.run.s) * 82 + '%'; g.children[2].style.bottom = 8 + A.s * 82 + '%'; g.children[0].style.height = (1 - G.run.hi) * 82 + 12 + '%'; }
   G.st.size(...fit($('#cvT'))); G.st.dist = 4.5; G.st.cy = A.m && ['press', 'reach'].includes(A.m.id) ? 1.0 : .88; G.st.render(raw);
 }
-$('#go').onclick = () => { audio(); U().fresh ? setup() : plan(); }; $('#bSet').onclick = () => { audio(); setup(); }; $('#bSrc').onclick = sources; $('#bP').onclick = () => pause();
+$('#go').onclick = () => { audio(); U().fresh ? setup() : plan(); }; $('#bSet').onclick = () => { audio(); setup(); }; $('#bSrc').onclick = sources; $('#bPick').onclick = () => { audio(); picker(); }; $('#bRec').onclick = records; $('#bP').onclick = () => pause(); $('#bK').onclick = skipNow; $('#bV').onclick = () => { const u = U(); audio(); if (u.voice === 'off') { u.voice = u.v0 || 'yue'; } else { u.v0 = u.voice; u.voice = 'off'; Voice.stop(); } save(); vbtn(); if (u.voice !== 'off') Voice.pack(u.coach).then(() => { Voice.dead = 0; Voice.onDead = () => toast('廣東話聲線沒有反應，改用國語錄音。關閉瀏覽器或 Claude app 再打開，通常會恢復。', 8); Voice.say(HELLO, 2); }); };
 addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; if (G.scr === 'work' && (e.key === ' ' || e.key === 'Escape')) { e.preventDefault(); G.paused ? $('#mC') && $('#mC').click() : pause(); } else if (e.key === 'Escape' && !$('#modal').hidden && G.scr !== 'work') { const x = $('#x,#nX,#fC'); x && x.click(); } });
 document.addEventListener('visibilitychange', () => { if (document.hidden && G.scr === 'work') pause(); });
 (async () => {
-  requestAnimationFrame(frame); try { let n = 0; const b = $('#go i'); G.body = await Promise.all([0, 1].map(i => getBody(i, () => { b.style.width = ++n * 45 + '%'; }))); await new Promise(r => setTimeout(r, 20)); thumbs(); setCoach(U().coach); home(); $('#go').disabled = false; window.ready = 1; } catch (e) { console.error(e); $('#go').textContent = '載入失敗，請重新整理'; }
+  requestAnimationFrame(frame); try { let n = 0; const b = $('#go i'); G.body = await Promise.all([0, 1].map(i => getBody(i, () => { b.style.width = ++n * 45 + '%'; }))); await new Promise(r => setTimeout(r, 20)); thumbs(); setCoach(U().coach); home(); $('#go').disabled = $('#bPick').disabled = false; window.ready = 1; } catch (e) { console.error(e); $('#go').textContent = '載入失敗，請重新整理'; }
 })();

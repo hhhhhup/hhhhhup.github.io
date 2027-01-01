@@ -27,6 +27,17 @@ function swap(id, u, used) {
   return r;
 }
 const off = id => MV[id].kind === 'alt' ? 6 : 0, fin = (id, r) => MV[id].kind === 'alt' || MV[id].alt ? Math.round(r / 2) * 2 + off(id) : r;
+function itemOf(u, id) {
+  const old = u.age === 's', mid = u.age === 'm', kid = u.age === 'k', burn = u.goal === 'burn', st = u.mv || {};
+    const lad = ladder(id).filter(l => KG(l)[0] <= LIM[u.age] && !(kid && u.lvl === 0 && KG(l)[0] > 1)), s0 = START[id] || [0, 0, 0, 0], s = st[id] || {}; let i = s.i ?? Math.max(0, (kid ? s0[0] : s0[1 + u.lvl]) - (old ? 1 : 0) - (mid && u.lvl > 1 ? 1 : 0)); i = clamp(i, 0, lad.length - 1);
+    const reps = s.reps ?? (kid ? 10 : burn ? 12 : u.goal === 'str' ? 8 : 10), gap = u.hist.length ? (Date.now() - new Date(u.hist[u.hist.length - 1].d)) / 864e5 : 0; if (gap > 14) i = Math.max(0, i - 1); /* 停了兩星期以上，先減一級 */ return { id, load: lad[i], i, lad, reps: fin(id, reps), slow: s.slow || 0, seated: !!u.seat };
+}
+/* 自選動作：輪流做，每個動作做指定組數 */
+function buildPick(u, L, sets, warm) {
+  const old = u.age === 's', rs = old ? 60 : 45, steps = warm ? [{ type: 'timed', id: 'march', sec: 30, load: '0', seated: !!u.seat }, { type: 'timed', id: 'open', sec: 20, load: '0', seated: !!u.seat }] : [];
+  for (let s = 0; s < sets; s++) for (const p of L) steps.push({ ...itemOf(u, p.id), ...p, type: MV[p.id].kind === 'hold' ? 'hold' : 'set', sec: 20, set: s + 1, sets, rest: L.length > 1 ? Math.round(rs * .65) : rs });
+  steps[steps.length - 1].rest = 0; return { steps, mains: L, custom: 1 };
+}
 function build(u, n = 0, course = 0) {
   const old = u.age === 's', mid = u.age === 'm', kid = u.age === 'k', wk = course ? Math.floor(n / u.days) : 1, burn = u.goal === 'burn', rs = burn ? [15, 30] : old ? [35, 60] : mid ? [30, 50] : [20, 45], budget = u.min * 60, st = u.mv || {};
   const warm = u.min <= 5 ? [['march', 25]] : [['march', 40], ['open', 30]], cool = u.min <= 5 ? [['reach', 20]] : [['side', 30], ['reach', 20]];
@@ -35,10 +46,7 @@ function build(u, n = 0, course = 0) {
   let base = PAIRS[u.goal].slice(), k = course ? n % 2 * 2 : 0; base = [...base.slice(k), ...base.slice(0, k)]; const used = new Set(), prs = []; if (old && !u.seat) { base = [['sts', 'row'], ['balance', 'press'], ...base]; } /* 七十歲以上每課都有坐站和平衡 */
   for (const p of base) { const q = p.map(x => swap(x, u)).filter(x => !used.has(x) && used.add(x)); if (q.length) prs.push(q); }
   const all = prs.flat(), two = []; for (let i = 0; i < all.length; i += 2) two.push(all.slice(i, i + 2));
-  const item = id => {
-    const lad = ladder(id).filter(l => KG(l)[0] <= LIM[u.age] && !(kid && u.lvl === 0 && KG(l)[0] > 1)), s0 = START[id] || [0, 0, 0, 0], s = st[id] || {}; let i = s.i ?? Math.max(0, (kid ? s0[0] : s0[1 + u.lvl]) - (old ? 1 : 0) - (mid && u.lvl > 1 ? 1 : 0)); i = clamp(i, 0, lad.length - 1);
-    const reps = s.reps ?? (kid ? 10 : burn ? 12 : u.goal === 'str' ? 8 : 10), gap = u.hist.length ? (Date.now() - new Date(u.hist[u.hist.length - 1].d)) / 864e5 : 0; if (gap > 14) i = Math.max(0, i - 1); /* 停了兩星期以上，先減一級 */ return { id, load: lad[i], i, lad, reps: fin(id, reps), slow: s.slow || 0, seated: !!u.seat };
-  };
+  const item = id => itemOf(u, id);
   const time = it => MV[it.id].kind === 'hold' ? 22 : it.reps * (MV[it.id].tempo + (it.slow ? 1.4 : 0)) * (old ? 1.15 : 1);
   /* 時間包括講解、倒數、問感覺和休息。先求每對動作兩組，再加新的一對，最後才加第三組 */
   const bw = [...warm, ...cool].reduce((a, w) => a + w[1] + 7, 0), pc = (p, n) => { let t = 0; for (let s = 0; s < n; s++) two[p].forEach((id, j) => { t += time(item(id)) + (s ? 7 : 18) + Math.max(17, j === two[p].length - 1 ? rs[1] : rs[0]); }); return t; }, tot = N => bw + N.reduce((a, n, p) => a + pc(p, n), 0);

@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Chiron+Hei+HK:wght@500;700;900&display=swap">
-<link rel="stylesheet" href="style.css?v=0.11">
+<link rel="stylesheet" href="style.css?v=0.12">
 <style>
 #home{position:absolute;right:18px;top:16px;z-index:6;display:grid;place-items:center;width:52px;height:52px;border-radius:14px;background:var(--ink);color:var(--cream)}
 #home svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}#home:focus-visible{outline:4px solid var(--cream);outline-offset:3px}
@@ -19,18 +19,20 @@
   <div class="sun"></div><canvas id="cvC" aria-hidden="true"></canvas>
   <div class="txt"><h1><span>舉重</span><span>若輕</span></h1><p>家用啞鈴的鏡頭教練，八歲到八十歲都練得起</p>
     <div id="who" class="chips" role="group" aria-label="誰來練"></div>
-    <button id="go" class="big" disabled>正在請教練出場<i></i></button>
-    <div class="links"><button id="bSet">訓練設定</button><button id="bSrc">安全和資料來源</button></div></div>
+    <div class="go2"><button id="go" class="big" disabled>正在請教練出場<i></i></button><button id="bPick" class="ghost" disabled>自選動作</button></div>
+    <div class="links"><button id="bRec">訓練紀錄</button><button id="bSet">訓練設定</button><button id="bV">聲音</button><button id="bSrc">安全和資料來源</button></div></div>
 </main>
 <section id="setup" class="scr page" hidden></section>
 <section id="plan" class="scr page" hidden></section>
 <section id="work" class="scr" hidden>
   <div id="cam"><canvas id="cvV" aria-label="鏡頭畫面"></canvas><div id="gauge"><div class="zone">到<br>位</div><div class="me"></div><div class="ring"></div></div><div id="cnt"><b>0</b><span></span></div><div id="simtag" hidden>示範：模擬學員</div></div>
   <div id="coach"><canvas id="cvT" aria-label="教練示範"></canvas><div id="combo" hidden></div><div id="say" hidden></div></div>
-  <header><div id="lab"><div id="nm"></div><div id="ld"></div></div><div class="sp"></div><div id="dots"></div><button id="bP" aria-label="暫停"><svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor"/></svg></button></header>
+  <header><div id="lab"><div id="nm"></div><div id="ld"></div></div><div class="sp"></div><div id="dots"></div><button id="bK" hidden>跳過<small>雙手舉高</small></button><button id="bP" aria-label="暫停"><svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor"/></svg></button></header>
   <div id="cue"></div>
   <div id="over" hidden></div>
 </section>
+<section id="pick" class="scr page" hidden></section>
+<section id="rec" class="scr page" hidden></section>
 <section id="done" class="scr page" hidden></section>
 <div id="modal" hidden><div id="sheet" role="dialog" aria-modal="true"></div></div>
 <div id="toast" role="status" hidden></div>
@@ -38,6 +40,6 @@
 /* 由哪個語言的主頁進來，就回到哪個主頁 */
 (function () { var zh = location.hash === '#zh'; try { if (zh) sessionStorage.setItem('home-zh', '1'); else if (location.hash === '#en') sessionStorage.removeItem('home-zh'); else zh = sessionStorage.getItem('home-zh') === '1'; } catch (e) {} if (zh) document.getElementById('home').href = '../zh/index.html'; })();
 </script>
-<script src="three.min.js?v=0.11"></script><script src="rig.js?v=0.11"></script><script src="items.js?v=0.11"></script><script src="moves.js?v=0.11"></script><script src="cam.js?v=0.11"></script><script src="plan.js?v=0.11"></script><script src="app.js?v=0.11"></script>
+<script src="three.min.js?v=0.12"></script><script src="rig.js?v=0.12"></script><script src="items.js?v=0.12"></script><script src="moves.js?v=0.12"></script><script src="cam.js?v=0.12"></script><script src="voice.js?v=0.12"></script><script src="plan.js?v=0.12"></script><script src="log.js?v=0.12"></script><script src="app.js?v=0.12"></script>
 </body>
 </html>

@@ -53,8 +53,9 @@ class Human {
     const key = kg + '|' + two; if (key === this.load) return; this.load = key; this.two = two;
     this.dbs.forEach((o, i) => { o.clear(); o.visible = !!kg && i < two; if (o.visible) o.add(dumbbell(kg)); });
   }
-  glow(list) {
-    for (const [n, k] of this.sk) { const a = k.geometry.attributes.aG; if (!a) continue; const p = k.geometry.attributes.position; for (let i = 0; i < p.count; i++) { let m = 0; for (const u of list) { const [c, r] = MUS[u]; const d = Math.hypot((Math.abs(p.getX(i)) - c[0]) / r[0], (p.getY(i) - c[1]) / r[1], (p.getZ(i) - c[2]) / r[2]); m = Math.max(m, 1.25 - d); } a.array[i] = Math.max(0, m); } a.needsUpdate = true; }
+  glow(list) { /* 名單，或者 {肌肉: 強弱 0 至 1} */
+    const W = Array.isArray(list) ? null : list; if (W) list = Object.keys(W);
+    for (const [n, k] of this.sk) { const a = k.geometry.attributes.aG; if (!a) continue; const p = k.geometry.attributes.position; for (let i = 0; i < p.count; i++) { let m = 0; for (const u of list) { const [c, r] = MUS[u]; const d = Math.hypot((Math.abs(p.getX(i)) - c[0]) / r[0], (p.getY(i) - c[1]) / r[1], (p.getZ(i) - c[2]) / r[2]); m = Math.max(m, W ? (1.25 - d > .15 ? clamp((1.25 - d) * 1.9) * (.3 + .5 * W[u]) : 0) : 1.25 - d); } a.array[i] = Math.max(0, m); } a.needsUpdate = true; }
   }
   put(n, pos, rot, rest, restRot) { const b = this.bone[n], m = new T.Matrix4().copy(rot); if (restRot) m.multiply(restRot.clone().transpose()); m.setPosition(0, 0, 0); m.setPosition(pos.clone().sub(rest.clone().applyMatrix4(m))); b.matrixWorld.copy(m); return m; }
   pose(p, dt = .016) {
