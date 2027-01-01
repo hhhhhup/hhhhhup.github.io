@@ -2,6 +2,7 @@
 const $ = q => document.querySelector(q), el = (t, h, c) => { const e = document.createElement(t); if (h != null) e.innerHTML = h; if (c) e.className = c; return e; }, esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])), Q = new URLSearchParams(location.search), FAST = +Q.get('fast') || 1;
 const NEWU = name => ({ name, age: 'a', goal: 'str', min: 10, lvl: 0, seat: 0, pain: [], coach: 0, voice: 'yue', course: 4, days: 2, n: 0, mv: {}, total: 0, hist: [], fresh: 1 });
 let DB = { users: [NEWU('我')], cur: 0, z: 1, music: 1 }; try { const o = JSON.parse(localStorage.getItem('lift-light')); if (o && o.users && o.users.length) DB = { ...DB, ...o }; } catch { }
+DB.users.forEach(u => { if (u.voice === 'cmn') u.voice = 'yue'; }); /* v0.13 起只有廣東話 */
 if (!DB.m2) { DB.m2 = 1; DB.users.forEach(u => { u.rom = {}; }); } /* 弓步換了量度方法，舊的幅度作廢 */
 const save = () => { try { localStorage.setItem('lift-light', JSON.stringify(DB)); } catch { } }, U = () => DB.users[DB.cur] || DB.users[DB.cur = 0];
 const ZS = [1, 1.18, 1.36], setZ = z => { DB.z = z; document.documentElement.style.setProperty('--z', ZS[z]); save(); }; setZ(DB.z || 0);
@@ -32,7 +33,7 @@ const NAMES = ['阿晴', '力伯'], LN = {
 /* ---------- 時間：所有等待都跟遊戲時鐘走，暫停和離開時一起停 ---------- */
 const until = (f, max = 1e9) => { const k = G.token; let t = 0; return new Promise((ok, no) => G.wait.push(dt => { if (k !== G.token) { no('stop'); return true; } t += dt; if (f && f(dt, t)) { ok(true); return true; } if (t >= max) { ok(false); return true; } return false; })); }, sleep = s => until(null, s);
 /* 示範和倒數時可以隨時跳過 */
-const nap = s => until(() => G.sk, s).then(() => { if (G.sk) throw 'skip'; });
+const nap = s => until((dt, t) => G.sk || t >= s && !(s > 1 && t < s + 4 && Voice.busy())).then(() => { if (G.sk) throw 'skip'; });
 const skipNow = () => { if (G.scr === 'work' && G.skOn) G.sk = 1; };
 
 /* ---------- 教練的動作 ---------- */
@@ -106,7 +107,7 @@ async function doStep(st, i, all) {
   } else { cue(kg ? `拿起 ${loadTxt(st.load)}` : m.cue[0][0]); say([`${m.n[0]}${kg ? `，${kg}公斤` : ''}`, `${m.n[1]}${kg ? `，${kg}公斤` : ''}`], 2); await nap(2.4); }
   const run = G.run = new Run(st); A.c = 0; A.n = 0; A.late = 0; A.side = 0; setMove(m, st.load, st.seated); G.H.pose({ ...poseOf(m, 0, 0, 0, A.seated, st.load === '0'), g1: m.g1 }, 0);
   /* 倒數 */
-  A.mode = 'idle'; for (const n of [3, 2, 1]) { cue(String(n)); SND.beep(); speak([CN[n], CN[n]], 2); await nap(.75); } SND.go(); speak(['開始', '開始'], 2);
+  A.mode = 'idle'; for (const n of [3, 2, 1]) { cue(String(n)); SND.beep(); if (n === 3) speak(['', '三，二，一，開始'], 2); await nap(.8); } SND.go();
   const goal = st.reps || 0; $('#cnt').dataset.on = 1; $('#gauge').dataset.on = timed || hold || G.follow ? 0 : 1; const show = () => { $('#cnt b').textContent = timed || hold ? Math.max(0, Math.ceil(st.sec - (hold ? run.held : run.t))) : run.reps; $('#cnt span').textContent = timed || hold ? '秒' : '/' + goal; }; show(); cue(m.cue[0][0]);
   A.mode = 'go'; G.live = true; if (Cam.sim) { Cam.sim.go = true; Cam.sim.rate = 1 / (u.age === 's' ? 1.15 : 1); Cam.sim.rom = timed ? 1 : .97; Cam.sim.pick = G.follow ? null : s => { const c = m.chk || []; s.fault = !timed && c.length && (s.n === 2 || s.n === 3) && st.set === 1 ? c[0] : !timed && m.deep && s.n === 5 && st.set === 1 ? 'shallow' : c[1] && s.n === 6 && st.set === 1 ? c[1] : null; }; }
   let cueT = 0, low = 0, nag = 0, half = 0, lost = 0, breath = 0, foot = 0, eased = 0; const setCue = (t, k, sec) => { cue(t, k); cueT = sec; };
@@ -173,7 +174,7 @@ async function session() {
   const u = U(), P = (G.custom = G.nextCustom || null) || build(u, u.n, u.course), S = P.steps; G.token++; G.wait.length = 0; Object.assign(G, { kg: 0, reps: 0, nice: 0, sets: 0, prev: { ...(u.last || {}) }, log: [], met: {}, skip: new Set(G.custom ? [] : G.pre || []), t0: G.T, paused: false, lost: false, tall: 0 }); show('work'); $('#work').classList.toggle('solo', !!G.follow); $('#simtag').hidden = !(Cam.sim && !G.follow); $('#nm').textContent = '準備'; $('#ld').textContent = ''; $('#say').hidden = true; dots(0, S);
   try { G.lock = await navigator.wakeLock.request('screen'); } catch { }
   try {
-    setMove(MV.march); A.mode = 'idle'; Voice.onDead = () => toast('廣東話聲線沒有反應，暫時改用國語錄音。關閉瀏覽器或 Claude app 再打開，通常會恢復。', 8); say(coachL('hi'), 2); await place(); over(null);
+    setMove(MV.march); A.mode = 'idle'; Voice.onDead = () => toast(DEADMSG, 9); say(coachL('hi'), 2); await place(); over(null);
     const nextOf = i => S.find((s, k) => k > i && !G.skip.has(s.id));
     for (let i = 0; i < S.length; i++) {
       if (G.skip.has(S[i].id)) continue; beat.on = true;
@@ -206,15 +207,16 @@ function pause(why) {
   $('#mC').onclick = () => { $('#modal').hidden = true; G.paused = false; }; $('#mQ').onclick = leave; $('#mS').onclick = () => { $('#modal').hidden = true; G.paused = false; skipNow(); };
 }
 function chips(box, list, get, set, multi) { const dr = () => { box.innerHTML = ''; for (const [v, t] of list) { const b = el('button', t, 'chip'), on = multi ? get().includes(v) : get() === v; b.setAttribute('aria-pressed', on); b.onclick = () => { set(v); dr(); }; box.append(b); } }; dr(); }
-const HELLO = ['你好，我們開始吧', '你好，我哋開始喇'];
+const HELLO = ['', '你好，我哋開始喇'], DEADMSG = '廣東話語音沒有反應。請關閉整個瀏覽器或 Claude app 再打開。畫面文字會照常顯示。';
 function voiceChips(box) {
-  const u = U(), extra = el('div', '', 'chips vx'), draw = () => { extra.innerHTML = ''; extra.hidden = u.voice === 'off'; if (u.voice === 'off') return; if (u.voice === 'yue') { const l = Voice.all(), now = Voice.find(); if (!l.length) extra.append(el('p', '這部裝置沒有廣東話語音，會改用國語錄音。可以在系統設定下載香港語音。', 'note')); else l.slice(0, 5).forEach((v, i) => { const b = el('button', `廣東話聲 ${i + 1}`, 'chip'); b.setAttribute('aria-pressed', v === now); b.onclick = () => { DB.vn = v.name; save(); Voice.dead = 0; test(); draw(); }; extra.append(b); }); } const t = el('button', '試聽', 'chip'); t.onclick = test; extra.append(t, msg); };
-  const msg = el('p', '', 'note'), test = async () => { audio(); await Voice.pack(u.coach); Voice.dead = 0; msg.textContent = ''; Voice.onOk = () => { msg.textContent = ''; }; Voice.onDead = () => { msg.textContent = '廣東話聲線沒有反應，暫時改用國語錄音。關閉瀏覽器或 Claude app 再打開，通常會恢復。'; }; Voice.stop(); Voice.say(HELLO, 2); };
-  chips(box, [['yue', '廣東話'], ['cmn', '國語'], ['off', '不要語音']], () => u.voice, v => { u.voice = v; save(); draw(); if (v !== 'off') test(); else Voice.stop(); }); box.after(extra); draw(); setTimeout(() => extra.isConnected && !Voice.dead && draw(), 900);
+  const u = U(), extra = el('div', '', 'chips vx'), msg = el('p', '', 'note');
+  const test = () => { audio(); Voice.retry(); msg.textContent = '準備發聲……'; Voice.onOk = v => { msg.textContent = `正在用：${v.name}`; }; Voice.onDead = () => { msg.textContent = `${DEADMSG}（${Voice.info()}）`; }; Voice.stop(); Voice.say(HELLO, 2); };
+  const draw = () => { extra.innerHTML = ''; extra.hidden = u.voice === 'off'; if (extra.hidden) return; const l = Voice.all(), now = Voice.find(); if (!l.length) { msg.textContent = '這部裝置沒有廣東話聲線。請在系統設定下載「中文（香港）」語音，再重新整理。'; extra.append(msg); return; } l.slice(0, 5).forEach((v, i) => { const b = el('button', `廣東話聲 ${i + 1}`, 'chip'); b.setAttribute('aria-pressed', v === now); b.onclick = () => { DB.vn = v.name; save(); draw(); test(); }; extra.append(b); }); const t = el('button', '試聽', 'chip'); t.onclick = test; extra.append(t, msg); };
+  chips(box, [['yue', '廣東話'], ['off', '不要語音']], () => u.voice, v => { u.voice = v; save(); draw(); if (v !== 'off') test(); else Voice.stop(); }); box.after(extra); draw(); setTimeout(() => extra.isConnected && !msg.textContent && draw(), 900);
 }
 /* ---------- 封面、設定、課表 ---------- */
 function home() { show('cover'); chips($('#who'), [...DB.users.map((u, i) => [i, esc(u.name)]), [-1, '＋ 加一位']], () => DB.cur, v => { if (v < 0) addUser(); else { DB.cur = v; save(); coverCoach(); vbtn(); $('#go').textContent = U().fresh ? '開始設定' : '今天的訓練'; } }); coverCoach(); $('#go').textContent = U().fresh ? '開始設定' : '今天的訓練'; vbtn(); }
-const vbtn = () => { $('#bV').textContent = { yue: '聲音：廣東話', cmn: '聲音：國語', off: '聲音：關' }[U().voice]; };
+const vbtn = () => { $('#bV').textContent = U().voice === 'off' ? '聲音：關' : '聲音：開'; };
 function addUser() { modal('<h2>加一位學員</h2><p>每個人有自己的重量、進度和印章。</p><p style="margin-top:14px"><input type="text" id="nn" maxlength="8" placeholder="名字，例如媽媽" aria-label="名字"></p><div class="chips"><button class="big" id="nO">加入</button><button class="ghost" id="nX">取消</button></div>'); $('#nn').focus(); $('#nX').onclick = () => $('#modal').hidden = true; $('#nO').onclick = () => { const n = $('#nn').value.trim(); if (!n) return $('#nn').focus(); DB.users.push(NEWU(n)); DB.cur = DB.users.length - 1; save(); $('#modal').hidden = true; setup(); }; $('#nn').onkeydown = e => e.key === 'Enter' && $('#nO').click(); }
 function setup() {
   const u = U(); show('setup'); $('#setup').innerHTML = `<div class="in"><h2>${esc(u.name === '我' ? '你' : u.name)}想怎樣練？</h2><div class="who2"><label>名字 <input type="text" id="sName" maxlength="8" value="${esc(u.name)}"></label>${DB.users.length > 1 ? '<button class="ghost" id="sDel">刪除這位學員</button>' : ''}</div><div class="grid">${[['age', '年齡'], ['goal', '健身目的'], ['min', '今次的時間'], ['lvl', '難度'], ['seat', '站着還是坐着'], ['pain', '要保護的部位（可以多選）'], ['course', '課程'], ['coach', '教練'], ['voice', '語音'], ['z', '訓練時的文字大小'], ['music', '節拍音樂']].map(([k, t]) => `<div><h3>${t}</h3><div class="chips" id="s_${k}"></div>${k === 'min' ? '<p class="note">包括熱身、休息和收操。</p>' : k === 'course' ? '<p class="note">每週練兩至三天，中間休息一天。</p>' : k === 'z' ? '<p class="note">站到平時的位置看看，看不清楚就加大。</p>' : k === 'age' ? '<p class="note">8–12 歲只用 1 至 2 公斤，要有大人陪同。</p>' : ''}</div>`).join('')}</div></div><div class="bar"><button class="ghost" id="sB">返回</button><button class="big" id="sN">看教練的安排</button></div>`;
@@ -236,7 +238,7 @@ function plan(keep) {
   if (W) chips($('#pD'), [[2, '每週兩天'], [3, '每週三天']], () => u.days, v => { u.days = v; u.n = Math.min(u.n, W * v - 1); save(); plan(); }); $('#pB').onclick = setup; $('#pG').onclick = () => begin('cam'); $('#pM').onclick = () => begin('sim');
 }
 async function begin(mode) {
-  audio(); Voice.pack(U().coach); G.follow = mode === 'follow'; const u = U(); setCoach(u.coach);
+  audio(); G.follow = mode === 'follow'; const u = U(); setCoach(u.coach);
   if (mode === 'cam') {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return noCam(); modal('<h2>正在開啟鏡頭</h2><p id="ld1">請在瀏覽器按「允許」。影像只在這部裝置處理，不會上傳或儲存。</p>');
     try { Cam.sim = null; await Cam.start(); } catch (e) { return noCam(); } try { await Cam.load(p => { const q = $('#ld1'); if (q) q.textContent = `正在載入姿勢模型 ${Math.round(p * 100)}%`; }); } catch (e) { console.warn(e); Cam.stop(); modal('<h2>載入不到姿勢模型</h2><p>請檢查網絡，再試一次。</p><div class="chips"><button class="big" id="x">知道了</button></div>'); $('#x').onclick = () => $('#modal').hidden = true; return; } $('#modal').hidden = true;
@@ -246,7 +248,7 @@ async function begin(mode) {
 function noCam() { Cam.stop(); modal('<h2>這裡用不到鏡頭</h2><p>請檢查鏡頭有沒有接好，並在瀏覽器允許使用鏡頭。如果是在 Claude 手機 app 內開啟，請改用 Chrome、Edge 或 Safari。</p><p style="margin-top:10px">沒有鏡頭也可以跟着教練做，但教練看不到你，次數按節拍計算。</p><div class="chips"><button class="big" id="fA">不用鏡頭跟做</button><button class="ghost" id="fB">看示範</button><button class="ghost" id="fC">返回</button></div>'); const c = f => () => { $('#modal').hidden = true; f && f(); }; $('#fA').onclick = c(() => begin('follow')); $('#fB').onclick = c(() => begin('sim')); $('#fC').onclick = c(); }
 const A_ = (t, u) => `<li><a href="${u}" target="_blank" rel="noopener">${t}</a></li>`;
 function sources() {
-  modal(`<h2>安全和資料來源</h2><h3>什麼時候要停</h3><p>胸口痛、頭暈、氣喘得很厲害，立即停止並求助。關節痛就停下，檢查姿勢再試；仍然痛就不要做。</p><h3>教練看得到什麼</h3><p>看得到：全身骨架、關節角度、次數、快慢、左右是否平均。看不到：背部有沒有彎曲、有沒有憋氣、啞鈴有多重。重量由教練指定，請拿對應的啞鈴。這是健身輔助工具，不能代替醫生或物理治療師。</p><h3>公斤怎樣計算</h3><p>啞鈴重量乘以次數。大動作每下另加 10 公斤，徒手小動作每下算 3 公斤，代表你自己的體重。動物和物件的重量是約數。</p><h3>私隱</h3><p>鏡頭影像只在這部裝置處理，不上傳、不儲存。紀錄存在這個瀏覽器，清除瀏覽資料就會消失。</p><h3>編課參考</h3><ul>${A_('美國運動醫學會（ACSM）2026 阻力訓練指引：持續最重要，每週至少兩次練到主要肌群', 'https://acsm.org/resistance-training-guidelines-update-2026/')}${A_('美國國家肌力與體能協會（NSCA）長者阻力訓練立場聲明', 'https://pubmed.ncbi.nlm.nih.gov/31343601/')}${A_('Otago 長者肌力和平衡練習（牛津大學醫院）', 'https://www.ouh.nhs.uk/media/5xydterh/85619otago.pdf')}${A_('美國兒科學會：兒童肌力訓練', 'https://www.healthychildren.org/English/healthy-living/sports/Pages/strength-training.aspx')}${A_('手機鏡頭位置和姿勢辨識準確度研究（JMIR mHealth 2026）', 'https://mhealth.jmir.org/2026/1/e82412/PDF')}</ul><h3>工具</h3><p>MediaPipe Pose（Google，Apache 2.0）、three.js（MIT）、國語錄音用 Kokoro（Apache 2.0）。廣東話用裝置內置的香港聲線。教練和物件的立體模型是自製的。</p><div class="chips"><button class="big" id="x">關閉</button></div>`); $('#x').onclick = () => $('#modal').hidden = true;
+  modal(`<h2>安全和資料來源</h2><h3>什麼時候要停</h3><p>胸口痛、頭暈、氣喘得很厲害，立即停止並求助。關節痛就停下，檢查姿勢再試；仍然痛就不要做。</p><h3>教練看得到什麼</h3><p>看得到：全身骨架、關節角度、次數、快慢、左右是否平均。看不到：背部有沒有彎曲、有沒有憋氣、啞鈴有多重。重量由教練指定，請拿對應的啞鈴。這是健身輔助工具，不能代替醫生或物理治療師。</p><h3>公斤怎樣計算</h3><p>啞鈴重量乘以次數。大動作每下另加 10 公斤，徒手小動作每下算 3 公斤，代表你自己的體重。動物和物件的重量是約數。</p><h3>私隱</h3><p>鏡頭影像只在這部裝置處理，不上傳、不儲存。紀錄存在這個瀏覽器，清除瀏覽資料就會消失。</p><h3>編課參考</h3><ul>${A_('美國運動醫學會（ACSM）2026 阻力訓練指引：持續最重要，每週至少兩次練到主要肌群', 'https://acsm.org/resistance-training-guidelines-update-2026/')}${A_('美國國家肌力與體能協會（NSCA）長者阻力訓練立場聲明', 'https://pubmed.ncbi.nlm.nih.gov/31343601/')}${A_('Otago 長者肌力和平衡練習（牛津大學醫院）', 'https://www.ouh.nhs.uk/media/5xydterh/85619otago.pdf')}${A_('美國兒科學會：兒童肌力訓練', 'https://www.healthychildren.org/English/healthy-living/sports/Pages/strength-training.aspx')}${A_('手機鏡頭位置和姿勢辨識準確度研究（JMIR mHealth 2026）', 'https://mhealth.jmir.org/2026/1/e82412/PDF')}</ul><h3>工具</h3><p>MediaPipe Pose（Google，Apache 2.0）、three.js（MIT）、語音用裝置內置的香港聲線。教練和物件的立體模型是自製的。</p><div class="chips"><button class="big" id="x">關閉</button></div>`); $('#x').onclick = () => $('#modal').hidden = true;
 }
 
 /* ---------- 啟動和每格更新 ---------- */
@@ -263,7 +265,7 @@ let lastT = 0; function frame(now) {
   if (G.run) { const g = $('#gauge'); g.children[1].style.bottom = 8 + clamp(G.run.s) * 82 + '%'; g.children[2].style.bottom = 8 + A.s * 82 + '%'; g.children[0].style.height = (1 - G.run.hi) * 82 + 12 + '%'; }
   G.st.size(...fit($('#cvT'))); G.st.dist = 4.5; G.st.cy = A.m && ['press', 'reach'].includes(A.m.id) ? 1.0 : .88; G.st.render(raw);
 }
-$('#go').onclick = () => { audio(); U().fresh ? setup() : plan(); }; $('#bSet').onclick = () => { audio(); setup(); }; $('#bSrc').onclick = sources; $('#bPick').onclick = () => { audio(); picker(); }; $('#bRec').onclick = records; $('#bP').onclick = () => pause(); $('#bK').onclick = skipNow; $('#bV').onclick = () => { const u = U(); audio(); if (u.voice === 'off') { u.voice = u.v0 || 'yue'; } else { u.v0 = u.voice; u.voice = 'off'; Voice.stop(); } save(); vbtn(); if (u.voice !== 'off') Voice.pack(u.coach).then(() => { Voice.dead = 0; Voice.onDead = () => toast('廣東話聲線沒有反應，改用國語錄音。關閉瀏覽器或 Claude app 再打開，通常會恢復。', 8); Voice.say(HELLO, 2); }); };
+$('#go').onclick = () => { audio(); U().fresh ? setup() : plan(); }; $('#bSet').onclick = () => { audio(); setup(); }; $('#bSrc').onclick = sources; $('#bPick').onclick = () => { audio(); picker(); }; $('#bRec').onclick = records; $('#bP').onclick = () => pause(); $('#bK').onclick = skipNow; $('#bV').onclick = () => { const u = U(); audio(); u.voice = u.voice === 'off' ? 'yue' : 'off'; save(); vbtn(); if (u.voice === 'off') { Voice.stop(); return; } Voice.retry(); Voice.onOk = null; Voice.onDead = () => toast(DEADMSG, 9); Voice.say(HELLO, 2); };
 addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; if (G.scr === 'work' && (e.key === ' ' || e.key === 'Escape')) { e.preventDefault(); G.paused ? $('#mC') && $('#mC').click() : pause(); } else if (e.key === 'Escape' && !$('#modal').hidden && G.scr !== 'work') { const x = $('#x,#nX,#fC'); x && x.click(); } });
 document.addEventListener('visibilitychange', () => { if (document.hidden && G.scr === 'work') pause(); });
 (async () => {

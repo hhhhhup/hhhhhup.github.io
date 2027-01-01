@@ -15,7 +15,7 @@ Clocks, games and other small things. Everything here is a static web page, with
 | Journey West, *Journey to the West* in thirteen episodes, played by one or two people with the whole body through a camera (in written Chinese, with Cantonese or Mandarin voices) | `journey-west/` |
 | Foxlock Holmes, a detective adventure with felt animals, played with the whole body through a camera (in written Chinese, with Cantonese or Mandarin voices) | `foxlock/` |
 | Thousand Fathoms, an ocean detective adventure played with the whole body through a camera, or with a home-made Bluetooth controller (in written Chinese, with Cantonese or Mandarin voices) | `fathom/` |
-| Lift Light, a dumbbell coach that checks form and counts reps through a camera (in written Chinese, with Cantonese or Mandarin voices) | `lift-light/` |
+| Lift Light, a dumbbell coach that checks form and counts reps through a camera (in written Chinese, with a Cantonese voice) | `lift-light/` |
 | Camera Arcade, nine camera games | its own repository, [camera-game](https://github.com/hhhhhup/camera-game) |
 | Micron Voyage, a 3D trip through the body (in Mandarin, Cantonese or English) | `micron-voyage/` |
 | Micron Voyage: Body Edition, sixteen levels played with the whole body through a camera (in written Chinese or English) | `micron-body/` |
@@ -37,7 +37,7 @@ A Chinese version of the site is in `zh/`, and of four works in their `zh.html`.
 - Block Clock, Cat Company, Lift Light, Rain Window, Light-Year Voyage, Meridian Voyage and both Micron Voyage games load a typeface from Google Fonts.
 - Cat Company, Journey West, Lift Light, Light-Year Voyage, Meridian Voyage and both Micron Voyage games include three.js (MIT) in their folders.
 - Journey West, Micron Voyage: Body Edition and Light-Year Voyage include MediaPipe and its two detection models (Apache 2.0) in their `mp/` folders. The camera picture is processed on the device.
-- Lift Light includes MediaPipe and its lite pose model (Apache 2.0) in `lift-light/mp/`. The camera picture is processed on the device. Its coaches (`coach1.bin`, `coach2.bin`) were modelled for it. Cantonese uses the device's own voice; its Mandarin voices were made with Kokoro (Apache 2.0) and are in `lift-light/vox/`, one clip per clause, so a changed line has to be recorded again. After an update, raise the `?v=` number in its `index.html`.
+- Lift Light includes MediaPipe and its lite pose model (Apache 2.0) in `lift-light/mp/`. The camera picture is processed on the device. Its coaches (`coach1.bin`, `coach2.bin`) were modelled for it. It speaks with the device's own Cantonese voice; `voice.js` never cancels a line that has not started, because that jams the browser's speech engine. After an update, raise the `?v=` number in its `index.html`.
 - Light-Year Voyage's English voices were made with Kokoro-82M (Apache 2.0) and are in `light-year-voyage/vo/`. A changed English line has to be recorded again.
 - Journey West's Mandarin voices were made with Kokoro (Apache 2.0) and are in `journey-west/vox/`. A changed line has to be recorded again. Its two typefaces (SIL OFL 1.1) are cut down to the characters it uses, so new characters need new font files. After an update, raise the `?v=` number in its `index.html`.
 - Cat Company's calls are cut from CC0 recordings on Freesound, taken from the ESC-50 dataset. The recordists are credited at the top of `cat-company/voices.js`.

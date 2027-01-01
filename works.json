@@ -106,6 +106,12 @@
    },
    "versions": [
     {
+     "v": "0.13",
+     "date": "2027-01-01",
+     "en": "The Cantonese voice no longer gets stuck. The Mandarin voice is gone.",
+     "zh": "修正廣東話語音卡住、沒有聲音的問題，並取消國語語音。"
+    },
+    {
      "v": "0.12",
      "date": "2027-01-01",
      "en": "Pick your own moves from the home page, keep a log of every set, and see the muscles you worked on a body map. Moves can be skipped. Clearer voices, and lunges now count.",
